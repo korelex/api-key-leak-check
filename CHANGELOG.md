@@ -1,0 +1,36 @@
+# Changelog
+
+## 1.1.0 — unreleased
+
+Fixes from internal testing of v1. On Ubuntu/Debian with ripgrep from apt, v1 caught 4 of 7 planted leaks and reported no errors. v1.1 catches 7 of 7 there, and with grep only.
+
+### Fixed
+- **Most checks silently did nothing when ripgrep lacked PCRE2** (Ubuntu/Debian apt builds). The scanner no longer uses `-P`; all patterns are POSIX ERE and work with any ripgrep, GNU grep or BSD grep.
+- **Key in git history missed when gitleaks was installed.** The built-in history scan now always runs, and gitleaks adds to it. gitleaks findings that duplicate built-in ones are dropped.
+- **Snap gitleaks could not write its report to `/tmp`.** The report is now read from stdout.
+- **gitleaks failures were invisible.** gitleaks exits 0 even when it cannot read the repo; its stderr is now checked and reported.
+- `COPY --chown=… . .`, `COPY ./ /app` and `ADD . .` are now detected by `docker-copies-env`.
+- The same repo gave different results with ripgrep and grep (ripgrep skipped gitignored files). Both now scan the same files; keys in gitignored local files are reported as Low.
+- The `.gitignore` check now asks git itself, so `*.env`, `.env*`, `**/.env` and global excludes count.
+- Keys are no longer passed to `git log -S` as an argument, where `ps` could show them.
+- History findings now show the file and commit (`.env@5c2e74b3`).
+
+### Added
+- `ERROR` severity for checks that could not run, an `errors=` count in `SUMMARY`, and exit codes (0 clean, 1 findings, 2 errors).
+- A startup self-test of the search tool and a check for required tools.
+- `--no-gitleaks`, `--help`, `--version`, and `LEAKCHECK_ENGINE` to force a search tool.
+- Build output in monorepo sub-apps (`apps/web/dist`) and minified `dangerouslyAllowBrowser:!0`.
+- An INFO line when the scanned folder is inside a larger git repo.
+- `.leakcheckignore` to hide findings by path glob, with an `ignored=` count in `SUMMARY`.
+- Frontend and logging findings in test paths are Low instead of High/Medium.
+- GitHub token pattern for fine-grained PATs (`github_pat_`), and OpenAI `sk-admin-` keys.
+- Regression tests and a CI matrix (Ubuntu and macOS; ripgrep and grep; with and without gitleaks; bash 3.2).
+
+### Changed
+- Documentation files (`.md`, `.txt`, `.rst`) are skipped by the frontend checks, which removes noise from READMEs that mention `dangerouslyAllowBrowser`.
+- Token patterns match on a token boundary, so strings like `disk-…` are not read as OpenAI keys.
+- Findings in root-level `test/` and `tests/` folders are Medium, as in nested ones.
+
+## 1.0.0 — 2026-12-02
+
+First internal release.

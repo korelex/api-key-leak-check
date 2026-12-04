@@ -1,0 +1,2 @@
+# Test fixtures build fake leaks on purpose.
+tests/*

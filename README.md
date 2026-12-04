@@ -1,0 +1,85 @@
+# API Key Leak Check
+
+A Claude skill and a standalone bash scanner that find the common ways LLM and cloud API keys leak from a codebase: git history, frontend builds, Docker images, CI logs and application logs.
+
+It runs locally and only reads. Keys are always masked (`sk-ant…9wip`) and are never passed on a command line. Nothing leaves your machine.
+
+Built by [Korelex](https://korelex.ai) after a founder in our community lost about $700 in Anthropic and Gemini credits to leaked keys.
+
+## What it checks
+
+| Check | Severity | Finds |
+|---|---|---|
+| `secret-in-file` | High / Medium / Low | Anthropic, OpenAI, Google (Gemini/Maps/Firebase), AWS, Hugging Face and GitHub keys, GCP service-account JSON and private keys in your files |
+| `secret-in-git-history` | High | Keys in any commit, even if the file was deleted later |
+| `env-file-in-git`, `env-file-in-git-history` | High | `.env` files that are, or ever were, committed |
+| `public-env-prefix` | High | Secret-looking `VITE_`, `NEXT_PUBLIC_`, `REACT_APP_`, `EXPO_PUBLIC_` and similar variables, which are inlined into browser code |
+| `llm-call-from-browser` | High | `dangerouslyAllowBrowser: true` in source or built bundles |
+| `secret-in-build-output` | High | Keys inside `dist/`, `build/`, `.next/` and other build output, including monorepo sub-apps |
+| `docker-copies-env` | High | `COPY . .` (with or without flags) and no `.env` in `.dockerignore` |
+| `docker-secret-in-layer` | Medium | Secrets passed through `ENV` or `ARG` |
+| `ci-may-print-secrets` | Medium | `printenv`, `env`, `set -x` or echoing secrets in CI config |
+| `logs-env` | Medium | Logging `process.env`, `os.environ` or key variables |
+| `gitignore` | Medium | `.env` not ignored by git |
+| `key-sprawl` | Low | The same key variable used in many files |
+
+Severity for `secret-in-file`: High in source, Medium in test or example paths, Low in gitignored local files. The frontend and logging checks drop to Low in test paths.
+
+See [`api-key-leak-check/reference.md`](api-key-leak-check/reference.md) for why each check matters and how to fix it.
+
+## Install
+
+```bash
+git clone https://github.com/Korelex-AI-Org/api-key-leak-check.git
+cp -r api-key-leak-check/api-key-leak-check ~/.claude/skills/
+```
+
+Start a new Claude Code session, open your repo and ask: **"check this repo for API key leaks"**.
+
+### Requirements
+
+- bash 3.2 or later (the macOS default works), git, and the usual Unix tools (`awk`, `sed`, `find`, `sort`, `cut`)
+- `ripgrep` (any build) or `grep` (GNU or BSD). No PCRE2 needed.
+- Optional: [gitleaks](https://github.com/gitleaks/gitleaks) adds about 150 more key types to the history scan. On macOS: `brew install gitleaks`. On Linux, prefer the release binary. The snap package cannot read repos in hidden folders or outside `$HOME`; the scanner reports an ERROR line if that happens.
+- Optional: `python3`, needed only to read gitleaks output.
+
+## Use the scanner without Claude
+
+```bash
+bash ~/.claude/skills/api-key-leak-check/scripts/scan_code.sh /path/to/repo
+```
+
+For frontend projects, run your build first (`npm run build`) so the shipped bundle is scanned.
+
+```
+HIGH | secret-in-git-history | .env@5c2e74b3 | Anthropic API key (sk-ant…9wip) — in history even if the file was deleted later
+HIGH | public-env-prefix | src/app.ts:3 | VITE_ANTHROPIC_KEY — this prefix ships the value to the browser
+MEDIUM | ci-may-print-secrets | .github/workflows/ci.yml:7 | may print secrets into CI logs: - run: printenv
+SUMMARY | findings=3 (high=2 medium=1 low=0) | errors=0 | ignored=0 | repo=/path/to/repo | engine=rg | gitleaks=yes | version=1.1.0
+```
+
+| Option | Effect |
+|---|---|
+| `--no-gitleaks` | Skip gitleaks even if installed |
+| `LEAKCHECK_ENGINE=grep` or `rg` | Force one search tool |
+| `--help`, `--version` | |
+| `.leakcheckignore` file in the repo | One glob per line (`tests/*`, `docs/examples/*`). Matching findings are hidden, and counted as `ignored=` in the SUMMARY |
+
+Exit codes: `0` no findings, `1` findings, `2` a check failed to run. You can use the scanner as a CI gate.
+
+**An `ERROR` line means a check did not run.** A result with errors is incomplete, not clean.
+
+## If it finds a real key
+
+1. Revoke and rotate it at the provider now. Rotation comes first, cleanup second.
+2. Check the provider's usage page for that key for activity you did not make.
+3. Rotate every other secret stored in the same place.
+4. Removing the key from git history is optional cleanup. The key is already exposed.
+
+## What it does not cover
+
+Cloud IAM (who can read your secrets), API-key restrictions in Google Cloud, developer laptops, third-party tools that hold your keys, and runtime logs outside the repo. A clean result means none of the common patterns were found, not that no key has leaked.
+
+## Contributing
+
+New patterns, new leak paths and false-positive reports are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem in the scanner itself, see [SECURITY.md](SECURITY.md). Never paste a real key into an issue or pull request.

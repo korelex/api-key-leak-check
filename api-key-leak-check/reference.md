@@ -1,0 +1,35 @@
+# Checks reference
+
+| Check | Severity | Why it matters | Fix |
+|---|---|---|---|
+| secret-in-file | High (Medium in test/example paths, Low in gitignored files) | A real key is sitting in source. Anyone with repo access, or any leak of the repo, has it. A gitignored local file is only a risk if it gets copied (images, backups). | Rotate the key. Move it to a secret manager or server-side env var. |
+| secret-in-git-history | High | Deleting a file doesn't remove the key; it stays in every clone and fork. | Rotate the key (required). Optionally purge history with `git filter-repo`. |
+| env-file-in-git / env-file-in-git-history | High | `.env` files usually hold every secret at once — one leak exposes all of them. | Rotate everything that was in it. `git rm --cached .env`, add to `.gitignore`. |
+| public-env-prefix | High | `NEXT_PUBLIC_`, `VITE_`, `REACT_APP_`, `EXPO_PUBLIC_` etc. are inlined into browser JS. Anyone can read them in DevTools. | Call the LLM from your backend; keep the key in a server-only variable. |
+| llm-call-from-browser | High | `dangerouslyAllowBrowser: true` sends the API key to every visitor. | Proxy requests through your backend with auth and rate limits. |
+| secret-in-build-output | High | The key is in the files you deploy. This is exactly what scrapers harvest. | Rotate. Remove from client code, rebuild, redeploy. |
+| docker-copies-env | High | `COPY . .` without `.dockerignore` bakes `.env` into the image; anyone who pulls it gets the keys. | Add `.env*` to `.dockerignore`. Inject secrets at runtime. |
+| docker-secret-in-layer | Medium | `ENV`/`ARG` values are stored in image metadata (`docker history`). | Use runtime env vars or BuildKit secrets (`--mount=type=secret`). |
+| ci-may-print-secrets | Medium | `printenv`, `set -x`, or echoing secrets writes them into CI logs that many people can read. | Remove the command; rely on the CI tool's secret masking. |
+| logs-env | Medium | Logging env or key variables puts secrets in log storage and error trackers (Sentry etc.). | Remove the log line; scrub secrets in logger config. |
+| gitignore | Medium | `.env` isn't ignored, so the next `git add .` commits it. | Add `.env` and `.env.*` (keep `!.env.example`). |
+| key-sprawl | Low | One key used everywhere means one leak takes down everything and you can't tell which service leaked. | One key per service and environment, with spend limits on each. |
+
+## Provider notes
+- **Anthropic:** set spend limits per workspace in the Console; check Usage grouped by API key after any suspected leak.
+- **Google (Gemini):** any `AIza…` key in the project may be able to call Gemini if the Generative Language API is enabled — including old Maps or Firebase keys. Restrict every key to the APIs it needs. Budget alerts warn but do not cap spend.
+- **OpenAI:** use project-scoped keys and set project budgets.
+
+## Scanner errors
+
+| Check in an ERROR line | What it means | What to do |
+|---|---|---|
+| setup | A required tool is missing, or no search tool passed the self-test. Nothing was scanned. | Install the tools named in the message (`ripgrep`, or GNU/BSD `grep`). |
+| gitleaks | gitleaks ran but could not read the repo. The built-in history scan still ran. | Snap gitleaks: move the repo into a non-hidden folder in `$HOME`, or install the release binary. |
+| any other check | A search failed for that check only. | Rerun; if it repeats, open an issue with the message (never with a key). |
+
+Exit codes: 0 = no findings, 1 = findings, 2 = at least one ERROR.
+
+## Ignoring findings
+
+A `.leakcheckignore` file in the scanned repo lists path globs, one per line (`tests/*`). Matching findings are hidden and counted as `ignored=` in the SUMMARY. When reporting, mention how many findings were ignored. Never suggest ignoring a real key: rotate it instead.
