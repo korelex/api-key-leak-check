@@ -23,7 +23,7 @@ Built by [Korelex](https://korelex.ai) after a founder in our community lost abo
 | `gitignore` | Medium | `.env` not ignored by git |
 | `key-sprawl` | Low | The same key variable used in many files |
 
-Severity for `secret-in-file`: High in source, Medium in test or example paths, Low in gitignored local files. The frontend and logging checks drop to Low in test paths.
+Severity for `secret-in-file` and `secret-in-git-history`: High in source, Medium in test or example paths. Keys in gitignored local files are Low. The frontend, Docker and logging checks drop to Low in test paths and gitignored folders, except `.env` files, whose public-prefix values are bundled even when gitignored. A folder named `build/`, `out/` or `dist/` counts as website output only if it holds `.js` or `.html` files; otherwise it is scanned as ordinary files. Every line the scanner prints is masked, including quoted CI commands.
 
 See [`api-key-leak-check/reference.md`](api-key-leak-check/reference.md) for why each check matters and how to fix it.
 

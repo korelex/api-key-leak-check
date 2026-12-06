@@ -174,6 +174,78 @@ scan "$R" --no-gitleaks
 expect_not public-env-prefix "examples/demo.ts"
 if printf '%s\n' "$OUTPUT" | grep -q 'ignored=1 '; then ok "$CASE: ignored count"; else bad "$CASE: ignored count" "$OUTPUT"; fi
 
+# --- 10. No output line may ever show a full key ---
+CASE="masking"; R=$(new_repo masking); mkdir -p "$R/.github/workflows"
+K=$(anthropic_key); G="tok$(rand 37)9"          # G: a secret no provider pattern knows
+printf 'on: push\njobs:\n  b:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo %s $API_KEY\n      - run: echo %s $DEPLOY_TOKEN\n' "$K" "$G" > "$R/.github/workflows/ci.yml"
+printf '.env\n' > "$R/.gitignore"; commit "$R"
+scan "$R" --no-gitleaks
+expect ci-may-print-secrets "ci.yml:6" MEDIUM
+expect ci-may-print-secrets "ci.yml:7" MEDIUM
+expect_masked "$K"
+expect_masked "$G"
+expect_masked "${K:0:40}"                        # not even a long fragment of it
+
+# --- 11. History: test files are MEDIUM, real code stays HIGH ---
+CASE="history-tests"; R=$(new_repo histtests); mkdir -p "$R/tests" "$R/src"
+KT=$(anthropic_key); KS=$(openai_key)
+echo "FAKE = \"$KT\"" > "$R/tests/test_redact.py"
+echo "KEY = \"$KS\"" > "$R/src/settings.py"
+printf '.env\n' > "$R/.gitignore"; commit "$R" add
+git -C "$R" rm -q src/settings.py; commit "$R" remove
+scan "$R"
+expect secret-in-git-history "tests/test_redact.py@" MEDIUM
+expect secret-in-git-history "src/settings.py@" HIGH
+if printf '%s\n' "$OUTPUT" | grep -qE '^HIGH \| secret-in-git-history \| tests/'; then bad "$CASE: test-path history hit still HIGH" "$OUTPUT"; else ok "$CASE: no HIGH history hit in tests/"; fi
+expect_masked "$KT"; expect_masked "$KS"
+
+# --- 12. Gitignored folders: every check is LOW, except what really leaks ---
+CASE="ignored"; R=$(new_repo ignored); V="$R/third_party/demo"; mkdir -p "$V/src" "$R/web"
+printf '.env\n.env.*\nthird_party/\n' > "$R/.gitignore"
+printf 'const c = new X({ apiKey: import.meta.env.VITE_OPENAI_KEY, dangerouslyAllowBrowser: true });\n' > "$V/src/app.ts"
+printf 'FROM node:20\nCOPY . .\nARG NPM_TOKEN\n' > "$V/Dockerfile"
+printf 'console.log(process.env)\n' > "$V/src/log.js"
+for i in 1 2 3 4; do echo "k = process.env.OPENAI_API_KEY" > "$V/src/m$i.js"; done
+printf 'const t = import.meta.env.VITE_SHARED_KEY\n' > "$V/src/tracked.ts"
+echo "VITE_OPENAI_KEY=$(openai_key)" > "$R/web/.env.local"     # gitignored, but Vite still bundles it
+for i in $(seq 1 60); do echo "console.log(process.env)" > "$V/src/noise$i.js"; done
+printf 'console.log(process.env)\n' > "$R/web/real.js"
+mkdir -p "$V/tests"; echo "k = \"$(google_key)\"" > "$V/tests/test_keys.py"   # test file inside ignored folder: LOW
+git -C "$R" add .gitignore web/real.js; git -C "$R" add -f third_party/demo/src/tracked.ts; git -C "$R" commit -qm c
+scan "$R" --no-gitleaks
+expect public-env-prefix "third_party/demo/src/app.ts:1" LOW
+expect llm-call-from-browser "third_party/demo/src/app.ts:1" LOW
+expect docker-copies-env "third_party/demo/Dockerfile" LOW
+expect docker-secret-in-layer "third_party/demo/Dockerfile:3" LOW
+expect logs-env "third_party/demo/src/log.js:1" LOW
+expect_not key-sprawl ""
+expect public-env-prefix "third_party/demo/src/tracked.ts:1" HIGH   # committed with -f: shared, so HIGH
+expect public-env-prefix "web/.env.local:1" HIGH                     # .env feeds the build
+expect logs-env "web/real.js:1" MEDIUM                               # never pushed off by LOW noise
+expect secret-in-file "web/.env.local:1" LOW
+expect secret-in-file "third_party/demo/tests/test_keys.py:1" LOW
+
+# --- 13. Only folders with web files count as shipped build output ---
+CASE="build-kinds"; R=$(new_repo buildkinds); mkdir -p "$R/tool/build" "$R/site/dist"
+printf -- '-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----\n' > "$R/tool/build/results.json"
+K=$(anthropic_key); printf 'var k="%s";\n' "$K" > "$R/site/dist/main.js"
+printf 'build/\ndist/\n.env\n' > "$R/.gitignore"; commit "$R"
+scan "$R" --no-gitleaks
+expect_not secret-in-build-output "tool/build"
+expect secret-in-file "tool/build/results.json:1" LOW               # still reported, never dropped
+expect secret-in-build-output "site/dist/main.js" HIGH
+expect_masked "$K"
+
+# --- 14. PUBLIC_ prefix: frontend only, and never PUBLIC_KEY ---
+CASE="public-prefix"; R=$(new_repo publicprefix); mkdir -p "$R/crypto" "$R/src"
+printf 'PUBLIC_KEY = load()\nPUBLIC_KEY_PEM = b""\nPUBLIC_OPENAI_KEY = 1\n' > "$R/crypto/keys.py"
+printf 'import { PUBLIC_OPENAI_KEY } from "$env/static/public";\nconst k = PUBLIC_KEY;\n' > "$R/src/page.ts"
+printf '.env\n' > "$R/.gitignore"; commit "$R"
+scan "$R" --no-gitleaks
+expect_not public-env-prefix "crypto/keys.py"
+expect public-env-prefix "src/page.ts:1" HIGH
+expect_not public-env-prefix "src/page.ts:2"
+
 # --- 9. Clean repo and non-git folder ---
 CASE="clean"; R=$(new_repo clean); printf '.env\n' > "$R/.gitignore"; echo 'print("hi")' > "$R/main.py"; commit "$R"
 scan "$R" --no-gitleaks; expect_rc 0
