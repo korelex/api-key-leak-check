@@ -33,7 +33,7 @@ The scanner must run on macOS's default bash 3.2, BSD grep, mawk and Ubuntu's ap
 ## Adding a key pattern
 
 1. Add a line to `PATTERNS` in `scan_code.sh`: `"Name|ERE|token"` (a key value, shown masked) or `"Name|ERE|marker"` (a structural match such as a PEM header).
-2. If gitleaks has a matching rule, add it to `MAP` in the gitleaks section so findings are not reported twice.
+2. If gitleaks has a matching rule, add it to `MAP` in `gitleaks_scan` so findings are not reported twice.
 3. Add a fake-key generator and a test case to `tests/run_tests.sh`, including one string that looks similar but must not match.
 4. Add a row to the README table if it is a new provider.
 

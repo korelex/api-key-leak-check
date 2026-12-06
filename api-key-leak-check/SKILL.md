@@ -1,11 +1,13 @@
 ---
 name: api-key-leak-check
-description: Scan a codebase for the common ways LLM and cloud API keys leak (git history, frontend bundles, Docker images, CI logs, app logs) before a release or after a suspected key compromise. Read-only and local. Use when asked to check for leaked keys, audit secrets handling, or investigate unexpected API usage.
+description: Scan a codebase for the common ways LLM and cloud API keys leak (git history, frontend bundles, Docker images, CI logs, app logs) before a release or after a suspected key compromise. Read-only; the scanner runs locally and Claude sees only masked output. Use when asked to check for leaked keys, audit secrets handling, or investigate unexpected API usage.
 ---
 
 # API Key Leak Check (code mode) — by Korelex
 
-Finds the usual leak paths for Anthropic, OpenAI, Gemini/Google, AWS and other keys in a repo. Everything runs locally and read-only. Secrets are always masked; never print a full key in chat or in the report.
+Finds the usual leak paths for Anthropic, OpenAI, Gemini/Google, OpenRouter, Groq, xAI, AWS, Stripe, Slack and other keys in a repo. The scanner runs locally and read-only, and masks every key it prints.
+
+**Anything you read is sent to the model, so never read a key.** Work only from the scanner's masked output and from `--context` (step 4). Do not open, `cat`, `grep` or `git show` a file or commit that a finding points to, and never print a full key in chat or in the report.
 
 ## When to use
 - Before a release, as a pre-flight check on secrets handling
@@ -26,10 +28,15 @@ Finds the usual leak paths for Anthropic, OpenAI, Gemini/Google, AWS and other k
 
    **ERROR lines mean a check did not run.** Never report a repo as clean when the SUMMARY shows `errors=` above 0. List each ERROR under "Checks that did not run" in the report, with its message, so the user can fix it and rescan.
 
-4. **Verify before reporting.** For each HIGH finding, open the file/line and confirm it is real:
+4. **Verify before reporting, without reading the key.** For each HIGH finding with a `FILE:LINE` location, look at the surrounding lines through the scanner, which masks every key-shaped value:
+   ```bash
+   bash <skill_dir>/scripts/scan_code.sh --context <FILE:LINE> <repo_path>
+   ```
+   It prints 3 lines either side, with the flagged line marked `>`. Judge from that and the masked value in the finding:
    - A placeholder (`your-key-here`, `xxx`) or a test fixture → downgrade or drop
    - A `*.example` file showing a `VITE_`/`NEXT_PUBLIC_` key name → still report it: it means the team plans to ship that key to the browser
-   - Do not run commands that print secret values.
+   - Findings in git history (`file@commit`) have no file to look at: judge them from the path and masked value, and never run `git show` or `git log -p` on them.
+   - If you cannot tell whether a key is real, report it and let the user check it. Do not open the file to find out.
 
 5. **Write the report** in the format below. Use `reference.md` for what each check means and how to fix it.
 
@@ -66,7 +73,7 @@ For a full review or incident investigation: korelex.ai
 ```
 
 ## Rules
-- Never echo, copy or store a full secret. Show only the masked form from the script.
+- Never read, echo, copy or store a full secret. Show only the masked form from the script. To see code around a finding, use `--context`, never Read, `cat`, `sed`, `grep` or `git show`.
 - Do not modify the repo, rewrite history or revoke keys yourself — recommend, and let the user act.
 - A clean result means "none of the common patterns found", not "no leaks". Say so.
 - A result with ERROR lines is incomplete, not clean. Say which checks did not run.

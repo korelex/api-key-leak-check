@@ -2,7 +2,9 @@
 
 A Claude skill and a standalone bash scanner that find the common ways LLM and cloud API keys leak from a codebase: git history, frontend builds, Docker images, CI logs and application logs.
 
-It runs locally and only reads. Keys are always masked (`sk-ant…9wip`) and are never passed on a command line. Nothing leaves your machine.
+The scanner runs locally and only reads. Keys are always masked (`sk-ant…9wip`) and are never passed on a command line. Run on its own, the scanner sends nothing anywhere.
+
+**What Claude sees.** When you use it as a Claude skill, Claude reads the scanner's output and, to check a finding, the lines around it through `scan_code.sh --context`. Both are masked by the scanner, and the skill tells Claude never to open a flagged file or commit directly. What Claude reads is sent to the model, as with any file Claude reads. Masking catches known key formats and any long token, but no masking is perfect. If even masked context must not leave your machine, run the scanner without Claude.
 
 Built by [Korelex](https://korelex.ai) after a founder in our community lost about $700 in Anthropic and Gemini credits to leaked keys.
 
@@ -10,7 +12,7 @@ Built by [Korelex](https://korelex.ai) after a founder in our community lost abo
 
 | Check | Severity | Finds |
 |---|---|---|
-| `secret-in-file` | High / Medium / Low | Anthropic, OpenAI, Google (Gemini/Maps/Firebase), AWS, Hugging Face and GitHub keys, GCP service-account JSON and private keys in your files |
+| `secret-in-file` | High / Medium / Low | Anthropic, OpenAI, OpenRouter, Google (Gemini/Maps/Firebase), Groq, xAI, AWS, Hugging Face, GitHub, Stripe (live) and Slack keys, GCP service-account JSON and private keys in your files. With gitleaks installed, also its ~150 other key types, such as SendGrid, Supabase service-role keys and generic keys (Mistral, Azure OpenAI) |
 | `secret-in-git-history` | High | Keys in any commit, even if the file was deleted later |
 | `env-file-in-git`, `env-file-in-git-history` | High | `.env` files that are, or ever were, committed |
 | `public-env-prefix` | High | Secret-looking `VITE_`, `NEXT_PUBLIC_`, `REACT_APP_`, `EXPO_PUBLIC_` and similar variables, which are inlined into browser code |
@@ -40,7 +42,7 @@ Start a new Claude Code session, open your repo and ask: **"check this repo for 
 
 - bash 3.2 or later (the macOS default works), git, and the usual Unix tools (`awk`, `sed`, `find`, `sort`, `cut`)
 - `ripgrep` (any build) or `grep` (GNU or BSD). No PCRE2 needed.
-- Optional: [gitleaks](https://github.com/gitleaks/gitleaks) adds about 150 more key types to the history scan. On macOS: `brew install gitleaks`. On Linux, prefer the release binary. The snap package cannot read repos in hidden folders or outside `$HOME`; the scanner reports an ERROR line if that happens.
+- Optional: [gitleaks](https://github.com/gitleaks/gitleaks) adds about 150 more key types to the scan of current files and of git history. Without it, keys with no fixed prefix (Mistral, Azure OpenAI, Supabase service-role JWTs) are not found. On macOS: `brew install gitleaks`. On Linux, prefer the release binary. The snap package cannot read repos in hidden folders or outside `$HOME`; the scanner reports an ERROR line if that happens.
 - Optional: `python3`, needed only to read gitleaks output.
 
 ## Use the scanner without Claude
@@ -61,6 +63,7 @@ SUMMARY | findings=3 (high=2 medium=1 low=0) | errors=0 | ignored=0 | repo=/path
 | Option | Effect |
 |---|---|
 | `--no-gitleaks` | Skip gitleaks even if installed |
+| `--context FILE:LINE` | Print the 3 lines either side of a finding, masked, and do nothing else. `FILE` is relative to the repo |
 | `LEAKCHECK_ENGINE=grep` or `rg` | Force one search tool |
 | `--help`, `--version` | |
 | `.leakcheckignore` file in the repo | One glob per line (`tests/*`, `docs/examples/*`). Matching findings are hidden, and counted as `ignored=` in the SUMMARY |
@@ -83,3 +86,7 @@ Cloud IAM (who can read your secrets), API-key restrictions in Google Cloud, dev
 ## Contributing
 
 New patterns, new leak paths and false-positive reports are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem in the scanner itself, see [SECURITY.md](SECURITY.md). Never paste a real key into an issue or pull request.
+
+## License
+
+[MIT](LICENSE)
