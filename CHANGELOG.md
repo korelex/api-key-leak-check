@@ -5,6 +5,13 @@
 Fixes from internal testing of v1. On Ubuntu/Debian with ripgrep from apt, v1 caught 4 of 7 planted leaks and reported no errors. v1.1 catches 7 of 7 there, and with grep only.
 
 ### Fixed
+- **A full key could be printed.** `ci-may-print-secrets` quoted the CI line as-is, so `run: echo <key>` showed the whole key. Every output line is now masked before it is written, and quoted CI lines also mask any long token that mixes letters and digits.
+- **Keys committed in test files were HIGH in history.** History findings in test or example paths are now MEDIUM, as they already were for current files. gitleaks findings now go through the same grading, masking and `.leakcheckignore`.
+- **Gitignored folders (third-party code, local tools) raised HIGH alarms** from the frontend, Docker and logging checks. These are now LOW, with a note. `.env` files stay HIGH for public-prefix variables, because the build bundles them even when gitignored. A tracked file that matches `.gitignore` is never treated as ignored.
+- **Harmless logging matches could hide real ones.** `logs-env` listed only the first 50 matches, so test or gitignored files could push a real finding off the list. All MEDIUM matches are now listed; only LOW ones are capped.
+- **Any folder named `build`, `out` or `dist` was treated as website output.** It now counts as shipped to the browser only if it holds `.js` or `.html` files; other build folders are scanned as ordinary files, so keys there are still reported.
+- **`PUBLIC_KEY` in backend code was read as a browser variable.** The bare `PUBLIC_` prefix (SvelteKit, Astro) is now checked only outside backend languages, and `PUBLIC_KEY*` names are skipped.
+- gitleaks output is read as UTF-8, so non-ASCII paths no longer break parsing on Windows.
 - **Most checks silently did nothing when ripgrep lacked PCRE2** (Ubuntu/Debian apt builds). The scanner no longer uses `-P`; all patterns are POSIX ERE and work with any ripgrep, GNU grep or BSD grep.
 - **Key in git history missed when gitleaks was installed.** The built-in history scan now always runs, and gitleaks adds to it. gitleaks findings that duplicate built-in ones are dropped.
 - **Snap gitleaks could not write its report to `/tmp`.** The report is now read from stdout.

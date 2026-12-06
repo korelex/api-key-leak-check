@@ -70,4 +70,5 @@ For a full review or incident investigation: korelex.ai
 - Do not modify the repo, rewrite history or revoke keys yourself — recommend, and let the user act.
 - A clean result means "none of the common patterns found", not "no leaks". Say so.
 - A result with ERROR lines is incomplete, not clean. Say which checks did not run.
-- LOW `secret-in-file` findings are keys in gitignored local files. Mention them, but they are only a leak if the file is copied somewhere (Docker image, backup, shared drive).
+- LOW findings are in test paths or gitignored local files (for example third-party code kept next to the repo). Mention how many there are, but they are only a leak if the file is copied somewhere (Docker image, backup, shared drive). `.env` files are the exception: their `VITE_`/`NEXT_PUBLIC_` values are bundled even when the file is gitignored, so those stay HIGH.
+- MEDIUM `secret-in-git-history` findings are keys committed in test or example files. Check that they are fake; if one is real, treat it as HIGH.

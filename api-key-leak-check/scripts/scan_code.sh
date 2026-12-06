@@ -54,7 +54,12 @@ emit() {
       case "$path" in $g) echo x >> "$WORK/ignored"; return;; esac
     done;;
   esac
-  printf '%s | %s | %s | %s\n' "$1" "$2" "$3" "$4" >> "$OUT"
+  # Last line of defence: no output field may ever carry a full key.
+  # (mask_set works in place: a $(...) per finding is slow where fork is, e.g. Git Bash.)
+  local loc det
+  mask_set "$3"; loc="$MASKED"
+  mask_set "$4"; det="$MASKED"
+  printf '%s | %s | %s | %s\n' "$1" "$2" "$loc" "$det" >> "$OUT"
 }
 info()  { emit "INFO"  "$1" "-" "$2"; }
 fail()  { emit "ERROR" "$1" "-" "$2"; }
@@ -63,6 +68,44 @@ fail()  { emit "ERROR" "$1" "-" "$2"; }
 mask() {
   local s="$1" n=${#1}
   if [ "$n" -le 12 ]; then echo "****"; else echo "${s:0:6}…${s:$((n-4))}"; fi
+}
+
+# Replace every provider-key-shaped token in a string with its masked form.
+# Cheap prefix check first, so ordinary lines cost no extra processes.
+# Same as mask, but sets $MASK_ONE instead of printing (no subshell).
+mask_one() {
+  local n=${#1}
+  if [ "$n" -le 12 ]; then MASK_ONE="****"; else MASK_ONE="${1:0:6}…${1:$((n-4))}"; fi
+}
+TOKEN_RX=""   # all token patterns as one ERE, built on first use
+# mask_set STRING: sets $MASKED to STRING with every provider-key-shaped token
+# masked. Uses bash's own regex match, so ordinary text costs no process.
+mask_set() {
+  local p v
+  MASKED="$1"
+  if [ -z "$TOKEN_RX" ]; then
+    for p in "${PATTERNS[@]}"; do
+      [ "${p##*|}" = "token" ] || continue
+      v="${p#*|}"; v="${v%|*}"
+      TOKEN_RX="${TOKEN_RX:+$TOKEN_RX|}($v)"
+    done
+  fi
+  [[ $MASKED =~ $TOKEN_RX ]] || return 0
+  while IFS= read -r v; do
+    [ -n "$v" ] || continue
+    mask_one "$v"; MASKED="${MASKED//"$v"/$MASK_ONE}"
+  done < <(printf '%s\n' "$MASKED" | grep -oE -e "$TOKEN_RX" 2>/dev/null)
+}
+mask_text() { mask_set "$1"; printf '%s' "$MASKED"; }
+# For free text quoted from files (CI lines): also mask any long token that
+# mixes letters and digits, since a secret need not match a known provider.
+mask_quote() {
+  local s v
+  s=$(mask_text "$1")
+  while IFS= read -r v; do
+    [ -n "$v" ] && s="${s//"$v"/$(mask "$v")}"
+  done < <(printf '%s\n' "$s" | grep -oE '[A-Za-z0-9_+/=-]{20,}' | grep '[0-9]' | grep '[A-Za-z]')
+  printf '%s' "$s"
 }
 
 # ---------------------------------------------------------------------------
@@ -184,8 +227,33 @@ if [ $IS_GIT -eq 1 ]; then
   [ -n "$TOP" ] && [ "$TOP" != "$(pwd -P)" ] && info "git" "this folder is inside the git repo at $TOP; history checks cover that whole repo"
 fi
 
-# Paths ignored by git (to grade findings in local-only files).
-is_ignored() { [ $IS_GIT -eq 1 ] && git check-ignore -q --no-index -- "$1" 2>/dev/null; }
+# Paths ignored by git (to grade findings in local-only files). Without
+# --no-index, a tracked file is never "ignored", even if a pattern matches it:
+# a committed file is shared, whatever .gitignore says now.
+# Answers are cached: prime_hits asks git once for every file in a search
+# result, instead of starting git once per finding. (bash 3.2: no assoc arrays,
+# so the cache is a newline-delimited string.)
+NL='
+'
+IGN_YES="$NL"; IGN_CHECKED="$NL"
+prime_hits() { # search output (file:line:match) -> cache ignore status of each file
+  [ $IS_GIT -eq 1 ] && [ -n "$1" ] || return 0
+  local all yes f
+  all=$(printf '%s\n' "$1" | cut -d: -f1 | sed 's#^\./##' | grep -v '^$' | sort -u)
+  [ -n "$all" ] || return 0
+  yes=$(printf '%s\n' "$all" | git check-ignore --stdin 2>/dev/null)
+  while IFS= read -r f; do [ -n "$f" ] && IGN_YES="$IGN_YES$f$NL"; done <<< "$yes"
+  while IFS= read -r f; do IGN_CHECKED="$IGN_CHECKED$f$NL"; done <<< "$all"
+}
+is_ignored() {
+  [ $IS_GIT -eq 1 ] || return 1
+  case "$IGN_YES" in *"$NL$1$NL"*) return 0;; esac
+  case "$IGN_CHECKED" in *"$NL$1$NL"*) return 1;; esac
+  git check-ignore -q -- "$1" 2>/dev/null
+}
+IGNORED_NOTE="gitignored local file; only a risk if it is copied, built or deployed from this machine"
+# .env files feed the build: Vite/Next inline their public-prefix values even when the file is gitignored.
+is_env_file() { case "${1##*/}" in .env|.env.*) return 0;; esac; return 1; }
 
 is_doc() { case "$1" in *.md|*.mdx|*.txt|*.rst|*.adoc) return 0;; esac; return 1; }
 path_is_test() {
@@ -199,13 +267,14 @@ path_is_test() {
 for p in "${PATTERNS[@]}"; do
   name=$(p_name "$p"); kind=$(p_kind "$p")
   hits=$(search "$(p_full_rx "$p")" .) || { fail "secret-in-file" "search failed for $name"; continue; }
+  prime_hits "$hits"
   while IFS= read -r hit; do
     [ -z "$hit" ] && continue
     file="${hit%%:*}"; rest="${hit#*:}"; line="${rest%%:*}"; val=$(clean_val "${rest#*:}")
     skip_val "$name" "$val" && continue
     file="${file#./}"
-    if path_is_test "$file"; then sev="MEDIUM"; note=" (test/example path; confirm it is fake)"
-    elif is_ignored "$file"; then sev="LOW"; note=" (gitignored local file; fine if it never leaves this machine)"
+    if is_ignored "$file"; then sev="LOW"; note=" ($IGNORED_NOTE)"
+    elif path_is_test "$file"; then sev="MEDIUM"; note=" (test/example path; confirm it is fake)"
     else sev="HIGH"; note=""; fi
     emit "$sev" "secret-in-file" "$file:$line" "$(describe "$name" "$kind" "$val")$note"
   done <<< "$hits"
@@ -218,6 +287,15 @@ if [ $IS_GIT -eq 1 ]; then
   # temp file, then each pattern is matched against it. The commit and file
   # of each hit are recovered with awk, so no key is ever put in argv.
   LOG="$WORK/history.patch"; SEEN="$WORK/history.keys"; : > "$SEEN"
+  # A key committed in a test or example file is still in history, so it is
+  # reported, but as MEDIUM: those files usually hold fake keys on purpose.
+  emit_history() { # file commit what
+    if path_is_test "$1"; then
+      emit "MEDIUM" "secret-in-git-history" "$1@${2:0:8}" "$3 — in history; test/example path, confirm it is fake"
+    else
+      emit "HIGH" "secret-in-git-history" "$1@${2:0:8}" "$3 — in history even if the file was deleted later"
+    fi
+  }
   if git log --all -p --reverse --no-color --no-ext-diff --format='commit %H' > "$LOG" 2>/dev/null; then
     for p in "${PATTERNS[@]}"; do
       name=$(p_name "$p"); kind=$(p_kind "$p")
@@ -236,7 +314,7 @@ if [ $IS_GIT -eq 1 ]; then
       while IFS="$(printf '\t')" read -r c f val; do
         val=$(clean_val "$val"); [ -z "$val" ] && continue; skip_val "$name" "$val" && continue
         printf '%s\t%s\t%s\n' "$name" "$f" "$c" >> "$SEEN"
-        emit "HIGH" "secret-in-git-history" "$f@${c:0:8}" "$(describe "$name" "$kind" "$val") — in history even if the file was deleted later"
+        emit_history "$f" "$c" "$(describe "$name" "$kind" "$val")"
       done < "$WORK/hist"
     done
   else
@@ -265,8 +343,11 @@ if [ $IS_GIT -eq 1 ]; then
       fail "gitleaks" "gitleaks could not scan this repo (exit $rc): ${msg:-no message}. If gitleaks is a snap, it cannot read repos in hidden folders or outside \$HOME"
     else
       GITLEAKS_STATE="yes"
-      python3 -I - "$WORK/gl.json" "$SEEN" >> "$OUT" <<'PY'
+      # Python only parses JSON into path<TAB>commit<TAB>description lines;
+      # severity, masking and .leakcheckignore are applied by emit like any finding.
+      python3 -I - "$WORK/gl.json" "$SEEN" > "$WORK/gl.tsv" <<'PY'
 import json, sys
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")  # no CRLF or code-page errors on Windows
 # Map gitleaks rules to built-in pattern names so the same leak is not reported twice.
 MAP = {
   "anthropic-api-key": "Anthropic API key", "anthropic-admin-api-key": "Anthropic API key",
@@ -276,23 +357,30 @@ MAP = {
   "github-app-token": "GitHub token", "github-refresh-token": "GitHub token", "private-key": "Private key",
 }
 seen = set()
-for line in open(sys.argv[2]):
+for line in open(sys.argv[2], encoding="utf-8", errors="replace"):
     parts = line.rstrip("\n").split("\t")
     if len(parts) == 3:
         seen.add(tuple(parts))
-data = json.load(open(sys.argv[1])) or []
+data = json.load(open(sys.argv[1], encoding="utf-8")) or []
 out = set()
 for f in data:
     rule, path, commit = f.get("RuleID", ""), f.get("File", ""), f.get("Commit", "")
     if (MAP.get(rule), path, commit) in seen:
         continue
-    out.add(f"HIGH | secret-in-git-history | {path}@{commit[:8]} | {f.get('Description', rule)} (gitleaks rule {rule}; value redacted)")
-for l in sorted(out):
-    print(l)
+    desc = " ".join(str(f.get("Description") or rule).split())
+    out.add((path.replace("\t", " "), commit, f"{desc} (gitleaks rule {rule}; value redacted)"))
+for p, c, d in sorted(out):
+    print(f"{p}\t{c}\t{d}")
 PY
-      [ $? -ne 0 ] && fail "gitleaks" "could not parse gitleaks output"
+      if [ $? -ne 0 ]; then
+        fail "gitleaks" "could not parse gitleaks output"
+      else
+        while IFS="$(printf '\t')" read -r f c d; do
+          [ -n "$f" ] && emit_history "$f" "$c" "$d"
+        done < "$WORK/gl.tsv"
+      fi
     fi
-    rm -f "$WORK/gl.json" "$WORK/gl.err"
+    rm -f "$WORK/gl.json" "$WORK/gl.err" "$WORK/gl.tsv"
   fi
 
   # .env files tracked by git now, or added at any point in history
@@ -319,11 +407,20 @@ fi
 # Secret-looking env vars with public prefixes (inlined into client JS at build time)
 PUB_RX='(^|[^A-Za-z0-9_])(NEXT_PUBLIC|VITE|REACT_APP|EXPO_PUBLIC|NUXT_PUBLIC|PUBLIC|GATSBY)_[A-Z0-9_]*(KEY|SECRET|TOKEN|ANTHROPIC|OPENAI|GEMINI|CLAUDE)[A-Z0-9_]*'
 if hits=$(search "$PUB_RX" .); then
+  prime_hits "$hits"
   while IFS= read -r hit; do
     [ -z "$hit" ] && continue
     file="${hit%%:*}"; rest="${hit#*:}"; line="${rest%%:*}"; var="${rest#*:}"; var="${var#[!A-Z]}"
     is_doc "$file" && continue; file="${file#./}"
+    # The bare PUBLIC_ prefix (SvelteKit, Astro) only reaches a browser from
+    # frontend code. PUBLIC_KEY* is a public key, which is meant to be public,
+    # and backend languages use PUBLIC_ for ordinary constants.
+    case "$var" in
+      PUBLIC_KEY|PUBLIC_KEY_*) continue;;
+      PUBLIC_*) case "$file" in *.py|*.go|*.java|*.kt|*.rb|*.rs|*.php|*.cs|*.swift|*.c|*.h|*.cc|*.cpp|*.hpp|*.scala) continue;; esac;;
+    esac
     if path_is_test "$file"; then emit "LOW" "public-env-prefix" "$file:$line" "$var (test/example path)"
+    elif ! is_env_file "$file" && is_ignored "$file"; then emit "LOW" "public-env-prefix" "$file:$line" "$var ($IGNORED_NOTE)"
     else emit "HIGH" "public-env-prefix" "$file:$line" "$var — this prefix ships the value to the browser"; fi
   done < <(printf '%s\n' "$hits" | sort -u)
 else fail "public-env-prefix" "search failed"; fi
@@ -331,11 +428,13 @@ else fail "public-env-prefix" "search failed"; fi
 # LLM SDKs in browser mode (source: true, minified bundles: !0)
 BROWSER_RX='dangerouslyAllowBrowser"?[[:space:]]*:[[:space:]]*(true|!0)'
 if hits=$(search "$BROWSER_RX" .); then
+  prime_hits "$hits"
   while IFS= read -r hit; do
     [ -z "$hit" ] && continue
     file="${hit%%:*}"; rest="${hit#*:}"
     is_doc "$file" && continue; file="${file#./}"
     if path_is_test "$file"; then emit "LOW" "llm-call-from-browser" "$file:${rest%%:*}" "dangerouslyAllowBrowser in a test/example path"
+    elif is_ignored "$file"; then emit "LOW" "llm-call-from-browser" "$file:${rest%%:*}" "dangerouslyAllowBrowser ($IGNORED_NOTE)"
     else emit "HIGH" "llm-call-from-browser" "$file:${rest%%:*}" "dangerouslyAllowBrowser enabled — the API key is exposed to every user"; fi
   done <<< "$hits"
 else fail "llm-call-from-browser" "search failed"; fi
@@ -346,7 +445,35 @@ find_args=(. -maxdepth 4 \( -name node_modules -o -name .git \) -prune -o -type 
 first=1; for b in "${BUILD_NAMES[@]}"; do
   [ $first -eq 1 ] && first=0 || find_args+=(-o); find_args+=(-name "$b")
 done; find_args+=(\) -print -prune)
-while IFS= read -r d; do [ -n "$d" ] && BUILD_DIRS+=("$d"); done < <(find "${find_args[@]}" 2>/dev/null)
+OTHER_BUILD_DIRS=()
+# A folder named build/out/dist is only website output if it holds web files.
+# Others (Python build/, Java out/, tool output) are still scanned, as ordinary
+# files, so a key there is reported but not called "shipped to the browser".
+while IFS= read -r d; do
+  [ -n "$d" ] || continue
+  if [ -n "$(find "$d" -type f \( -name '*.js' -o -name '*.mjs' -o -name '*.cjs' -o -name '*.html' -o -name '*.htm' \) -print 2>/dev/null | head -1)" ]; then
+    BUILD_DIRS+=("$d")
+  else
+    OTHER_BUILD_DIRS+=("$d")
+  fi
+done < <(find "${find_args[@]}" 2>/dev/null)
+if [ ${#OTHER_BUILD_DIRS[@]} -gt 0 ]; then
+  for p in "${PATTERNS[@]}"; do
+    name=$(p_name "$p"); kind=$(p_kind "$p")
+    hits=$(search_raw "$(p_full_rx "$p")" "${OTHER_BUILD_DIRS[@]}") || { fail "secret-in-file" "search failed for $name in build folders"; continue; }
+    prime_hits "$hits"
+    while IFS= read -r hit; do
+      [ -z "$hit" ] && continue
+      file="${hit%%:*}"; rest="${hit#*:}"; line="${rest%%:*}"; val=$(clean_val "${rest#*:}")
+      skip_val "$name" "$val" && continue
+      file="${file#./}"
+      if is_ignored "$file"; then sev="LOW"; note=" (build output, not website files; $IGNORED_NOTE)"
+      elif path_is_test "$file"; then sev="MEDIUM"; note=" (test/example path; confirm it is fake)"
+      else sev="HIGH"; note=" (build output, not website files)"; fi
+      emit "$sev" "secret-in-file" "$file:$line" "$(describe "$name" "$kind" "$val")$note"
+    done <<< "$hits"
+  done
+fi
 if [ ${#BUILD_DIRS[@]} -gt 0 ]; then
   for p in "${PATTERNS[@]}"; do
     name=$(p_name "$p"); kind=$(p_kind "$p")
@@ -365,21 +492,24 @@ if [ ${#BUILD_DIRS[@]} -gt 0 ]; then
     done < <(printf '%s\n' "$hits" | cut -d: -f1 | sort -u)
   fi
 else
-  info "build-output" "no build folder found (dist/, build/, .next/ …); run your build first to check what ships to the browser"
+  info "build-output" "no website build folder found (dist/, build/, .next/ … with .js or .html files); run your build first to check what ships to the browser"
 fi
 
 # ---------- 4. Containers ----------
 COPY_ALL_RX='^[[:space:]]*(COPY|ADD)([[:space:]]+--[^[:space:]]+)*[[:space:]]+\./?[[:space:]]'
 while IFS= read -r df; do
   [ -z "$df" ] && continue
+  df="${df#./}"
+  if is_ignored "$df"; then dsev_copy="LOW"; dsev_layer="LOW"; dnote=" ($IGNORED_NOTE)"
+  else dsev_copy="HIGH"; dsev_layer="MEDIUM"; dnote=""; fi
   if grep -qiE "$COPY_ALL_RX" "$df"; then
     dir=$(dirname "$df")
     if [ ! -f "$dir/.dockerignore" ] || ! grep -qE '\.env' "$dir/.dockerignore"; then
-      emit "HIGH" "docker-copies-env" "${df#./}" "copies the whole folder without .env in .dockerignore — env files get baked into the image"
+      emit "$dsev_copy" "docker-copies-env" "$df" "copies the whole folder without .env in .dockerignore — env files get baked into the image$dnote"
     fi
   fi
   grep -niE '^[[:space:]]*(ENV|ARG)[[:space:]]+[A-Za-z0-9_]*(KEY|SECRET|TOKEN|PASSWORD)[A-Za-z0-9_]*' "$df" 2>/dev/null | while IFS= read -r l; do
-    emit "MEDIUM" "docker-secret-in-layer" "${df#./}:${l%%:*}" "secret passed via ENV/ARG is visible in image history (docker history)"
+    emit "$dsev_layer" "docker-secret-in-layer" "$df:${l%%:*}" "secret passed via ENV/ARG is visible in image history (docker history)$dnote"
   done
 done < <(find . \( -name node_modules -o -name .git \) -prune -o -type f \( -name 'Dockerfile*' -o -name '*.dockerfile' -o -name 'Containerfile' \) -print 2>/dev/null)
 
@@ -388,31 +518,41 @@ CI_RX='(printenv|(^|[[:space:]:;&|])env[[:space:]]*$|set[[:space:]]+-[a-z]*x|ech
 for f in .github/workflows/*.yml .github/workflows/*.yaml .gitlab-ci.yml bitbucket-pipelines.yml cloudbuild.yml cloudbuild.yaml .circleci/config.yml Jenkinsfile azure-pipelines.yml; do
   [ -f "$f" ] || continue
   grep -nE "$CI_RX" "$f" 2>/dev/null | while IFS= read -r l; do
-    emit "MEDIUM" "ci-may-print-secrets" "$f:${l%%:*}" "may print secrets into CI logs: $(echo "${l#*:}" | sed 's/^ *//' | cut -c1-80)"
+    # Mask before cutting, so a key split by the cut is never half-shown.
+    q=$(mask_quote "$(printf '%s' "${l#*:}" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')")
+    [ ${#q} -gt 80 ] && q="${q:0:80}…"
+    emit "MEDIUM" "ci-may-print-secrets" "$f:${l%%:*}" "may print secrets into CI logs: $q"
   done
 done
 
 # ---------- 6. Logging of secrets / env ----------
 LOG_RX='(console\.(log|error|warn|info|debug)|(^|[^A-Za-z0-9_.])print|logger\.[a-z]+|logging\.[a-z]+)[[:space:]]*\(.*(process\.env[[:space:]]*\)|os\.environ[[:space:]]*\)|API_KEY|SECRET|ANTHROPIC|OPENAI_API|GEMINI_API)'
 if hits=$(search "$LOG_RX" .); then
+  prime_hits "$hits"
   hits=$(printf '%s\n' "$hits" | grep -vE '^[^:]*\.(md|txt|rst)(:|$)')
-  total=$(printf '%s\n' "$hits" | grep -c . )
-  printf '%s\n' "$hits" | head -50 | while IFS= read -r hit; do
+  # Every MEDIUM (shared code) is listed. Only LOW ones (tests, gitignored) are
+  # capped at 50, so local noise can never push a real finding off the list.
+  low=0
+  while IFS= read -r hit; do
     [ -z "$hit" ] && continue
     file="${hit%%:*}"; rest="${hit#*:}"; file="${file#./}"
-    if path_is_test "$file"; then emit "LOW" "logs-env" "$file:${rest%%:*}" "logs environment or key variables (test path)"
-    else emit "MEDIUM" "logs-env" "$file:${rest%%:*}" "logs environment or key variables"; fi
-  done
-  [ "$total" -gt 50 ] && info "logs-env" "$total matches; only the first 50 are listed"
+    if path_is_test "$file"; then lsev="LOW"; lnote=" (test path)"
+    elif is_ignored "$file"; then lsev="LOW"; lnote=" ($IGNORED_NOTE)"
+    else lsev="MEDIUM"; lnote=""; fi
+    if [ "$lsev" = "LOW" ]; then low=$((low+1)); [ $low -gt 50 ] && continue; fi
+    emit "$lsev" "logs-env" "$file:${rest%%:*}" "logs environment or key variables$lnote"
+  done <<< "$hits"
+  [ $low -gt 50 ] && info "logs-env" "$low low-severity matches in test or gitignored files; only the first 50 are listed"
 else fail "logs-env" "search failed"; fi
 
 # ---------- 7. Key-sharing hygiene ----------
 for v in ANTHROPIC_API_KEY OPENAI_API_KEY GEMINI_API_KEY GOOGLE_API_KEY; do
   hits=$(search "(^|[^A-Za-z0-9_])$v([^A-Za-z0-9_]|$)" .) || { fail "key-sprawl" "search failed"; break; }
+  prime_hits "$hits"
   n=0
   while IFS= read -r f; do
     [ -z "$f" ] && continue; f="${f#./}"
-    is_doc "$f" || path_is_test "$f" || n=$((n+1))
+    is_doc "$f" || path_is_test "$f" || is_ignored "$f" || n=$((n+1))
   done < <(printf '%s\n' "$hits" | cut -d: -f1 | sort -u)
   [ "$n" -ge 4 ] && emit "LOW" "key-sprawl" "$n files" "$v referenced in $n files — consider one key per service so a leak has a smaller blast radius"
 done
