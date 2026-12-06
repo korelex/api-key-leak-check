@@ -38,7 +38,7 @@ Fixes from internal testing of v1. On Ubuntu/Debian with ripgrep from apt, v1 ca
 - `.leakcheckignore` to hide findings by path glob, with an `ignored=` count in `SUMMARY`.
 - Frontend and logging findings in test paths are Low instead of High/Medium.
 - GitHub token pattern for fine-grained PATs (`github_pat_`), and OpenAI `sk-admin-` keys.
-- Regression tests and a CI matrix (Ubuntu and macOS; ripgrep and grep; with and without gitleaks; bash 3.2).
+- Regression tests, `tests/run_all.sh` to run them in every local setup (bash 3.2 and 5, ripgrep and grep, with and without gitleaks), and `tests/run_linux.sh` to run the same on Ubuntu in Docker. There is no hosted CI: tests run on the contributor's machine.
 
 ### Changed
 - Documentation files (`.md`, `.txt`, `.rst`) are skipped by the frontend checks, which removes noise from READMEs that mention `dangerouslyAllowBrowser`.

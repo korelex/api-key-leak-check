@@ -34,6 +34,13 @@ stripe_key()     { echo "sk_""live_$(rand 99)"; }
 slack_key()      { echo "xoxb-$(digits 13)-$(digits 13)-$(rand 24)"; }
 openrouter_key() { echo "sk-or-v1-$(hexs 64)"; }
 sendgrid_key()   { echo "SG.$(rand 22).$(rand 43)"; }
+# A 32-character key with no prefix (Mistral, Azure OpenAI). Letters and digits
+# alternate: gitleaks' generic rule drops values that contain an English word,
+# and a fully random value does so about 1 time in 150, which made tests flaky.
+plain_key() { local L D i s=""
+  L=$(letters 16); D=$(digits 16)
+  for i in 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do s="$s${L:$i:1}${D:$i:1}"; done
+  echo "$s"; }
 
 new_repo() { local d="$BASE/$1"; mkdir -p "$d"; git -C "$d" init -q; git -C "$d" config user.email t@example.com; git -C "$d" config user.name test; echo "$d"; }
 commit()   { git -C "$1" add -A && git -C "$1" commit -qm "${2:-c}"; }
@@ -292,7 +299,7 @@ for k in "$KG" "$KX" "$KS" "$KR" "$KL" "$KO"; do expect_masked "$k"; done
 # --- 16. gitleaks also scans current files, without repeating built-in finds ---
 if command -v gitleaks >/dev/null 2>&1; then
   CASE="gitleaks-dir"; R=$(new_repo gldir); mkdir -p "$R/src" "$R/tests" "$R/local"
-  KSG=$(sendgrid_key); KG=$(groq_key); KA=$(anthropic_key); KM="$(rand 28)a1B2"   # KM: a plain 32-character key
+  KSG=$(sendgrid_key); KG=$(groq_key); KA=$(anthropic_key); KM=$(plain_key)
   printf 'sg = "%s"\ngroq = "%s"\nmistral_api_key = "%s"\nant = "%s"\n' "$KSG" "$KG" "$KM" "$KA" > "$R/src/app.py"
   K2=$(sendgrid_key); printf 'sg = "%s"\n' "$K2" > "$R/tests/test_x.py"
   K3=$(sendgrid_key); printf 'sg = "%s"\n' "$K3" > "$R/local/k.py"

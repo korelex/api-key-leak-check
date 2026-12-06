@@ -3,13 +3,14 @@
 #
 # Usage: bash tests/run_all.sh
 #
-# Made for checking a Mac before a release (CI covers the same matrix when it
-# runs), but works on any machine with bash 3.2+. It runs:
+# This and tests/run_linux.sh (the same run, on Ubuntu in Docker) are how
+# changes are tested; there is no hosted CI. Works on any machine with
+# bash 3.2+. It runs:
 #   1. tests/run_tests.sh for each combination of
 #        bash:      /bin/bash (3.2 on macOS) and the bash on PATH, if different
 #        engine:    grep, and ripgrep if installed
 #        gitleaks:  installed (if it is) and hidden from PATH
-#   2. shellcheck -S error, as CI does (if shellcheck is installed)
+#   2. shellcheck -S error (if shellcheck is installed)
 #   3. a scan of this repo itself, which must report no findings
 #
 # Optional tools widen the matrix (macOS: brew install ripgrep gitleaks shellcheck).
@@ -116,10 +117,10 @@ for b in "${BASHES[@]}"; do
 done
 echo
 
-# --- 2. shellcheck, as in CI --------------------------------------------------
+# --- 2. shellcheck ------------------------------------------------------------
 echo "2. shellcheck"
 if command -v shellcheck >/dev/null 2>&1; then
-  if shellcheck -S error "$SCAN" "$TESTS" "$ROOT/tests/run_all.sh" > "$LOGS/shellcheck.log" 2>&1; then
+  if shellcheck -S error "$SCAN" "$TESTS" "$ROOT/tests/run_all.sh" "$ROOT/tests/run_linux.sh" > "$LOGS/shellcheck.log" 2>&1; then
     echo "   ok"; add_row "PASS  shellcheck -S error"
   else
     FAILED=$((FAILED+1)); echo "   FAILED"; sed 's/^/        /' "$LOGS/shellcheck.log" | head -20
