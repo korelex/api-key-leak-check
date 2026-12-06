@@ -2,6 +2,7 @@
 # api-key-leak-check: code-mode scanner (read-only, local)
 #
 # Usage: scan_code.sh [--no-gitleaks] [repo_path]
+#        scan_code.sh --context FILE:LINE [repo_path]   (lines around a finding, masked)
 #        LEAKCHECK_ENGINE=grep scan_code.sh ...   (force grep or rg)
 #
 # Output: one line per finding:  SEVERITY | CHECK | LOCATION | DETAIL
@@ -21,10 +22,13 @@ VERSION="1.1.0"
 
 USE_GITLEAKS=1
 REPO="."
+CONTEXT=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --no-gitleaks) USE_GITLEAKS=0 ;;
-    -h|--help) sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --context) [ $# -ge 2 ] || { echo "ERROR | setup | --context | needs FILE:LINE"; exit 2; }
+      CONTEXT="$2"; shift ;;
+    -h|--help) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     --version) echo "$VERSION"; exit 0 ;;
     -*) echo "ERROR | setup | $1 | unknown option"; exit 2 ;;
     *) REPO="$1" ;;
@@ -97,14 +101,15 @@ mask_set() {
   done < <(printf '%s\n' "$MASKED" | grep -oE -e "$TOKEN_RX" 2>/dev/null)
 }
 mask_text() { mask_set "$1"; printf '%s' "$MASKED"; }
-# For free text quoted from files (CI lines): also mask any long token that
-# mixes letters and digits, since a secret need not match a known provider.
+# For free text quoted from files (CI lines, --context): also mask any token of
+# 20+ characters that mixes letters and digits, and any token of 32+ characters,
+# since a secret need not match a known provider.
 mask_quote() {
   local s v
   s=$(mask_text "$1")
   while IFS= read -r v; do
     [ -n "$v" ] && s="${s//"$v"/$(mask "$v")}"
-  done < <(printf '%s\n' "$s" | grep -oE '[A-Za-z0-9_+/=-]{20,}' | grep '[0-9]' | grep '[A-Za-z]')
+  done < <(printf '%s\n' "$s" | grep -oE '[A-Za-z0-9_+/=-]{20,}' | awk 'length($0) >= 32 || (/[0-9]/ && /[A-Za-z]/)')
   printf '%s' "$s"
 }
 
@@ -116,11 +121,16 @@ mask_quote() {
 # ---------------------------------------------------------------------------
 PATTERNS=(
   "Anthropic API key|sk-ant-[A-Za-z0-9_-]{20,}|token"
+  "OpenRouter API key|sk-or-v1-[A-Za-z0-9]{32,}|token"
   "OpenAI API key|sk-(proj-|svcacct-|admin-)?[A-Za-z0-9_-]{32,}|token"
   "Google API key (Gemini/Maps/Firebase)|AIza[0-9A-Za-z_-]{35}|token"
+  "Groq API key|gsk_[A-Za-z0-9]{40,}|token"
+  "xAI API key|xai-[A-Za-z0-9]{60,}|token"
   "AWS access key|(AKIA|ASIA)[0-9A-Z]{16}|token"
   "Hugging Face token|hf_[A-Za-z0-9]{30,}|token"
   "GitHub token|(gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{60,})|token"
+  "Stripe live secret key|(sk|rk)_live_[A-Za-z0-9]{20,}|token"
+  "Slack token|(xox[abposr]-|xapp-)[A-Za-z0-9-]{20,}|token"
   "GCP service-account JSON|\"type\"[[:space:]]*:[[:space:]]*\"service_account\"|marker"
   "Private key|-----BEGIN ([A-Z]+ )?PRIVATE KEY-----|marker"
 )
@@ -133,15 +143,36 @@ p_full_rx() {
 }
 # Strip the one boundary character the token regex may have captured.
 clean_val() { local v="$1"; case "$v" in [!A-Za-z0-9_-]*) v="${v#?}";; esac; echo "$v"; }
-# OpenAI's pattern also matches Anthropic keys; drop those (no lookahead in ERE).
-skip_val() { [ "$1" = "OpenAI API key" ] && case "$2" in sk-ant-*) return 0;; esac; return 1; }
+# OpenAI's pattern also matches Anthropic and OpenRouter keys; drop those (no lookahead in ERE).
+skip_val() { [ "$1" = "OpenAI API key" ] && case "$2" in sk-ant-*|sk-or-*) return 0;; esac; return 1; }
 describe() { # name kind value
   if [ "$2" = "token" ]; then echo "$1 ($(mask "$3"))"; else echo "$1"; fi
 }
 
+# --context FILE:LINE prints the lines around a finding, every one masked, so a
+# finding can be checked without the key itself ever being read. FILE is
+# relative to the repo. Nothing else runs.
+if [ -n "$CONTEXT" ]; then
+  cf="${CONTEXT%:*}"; cl="${CONTEXT##*:}"
+  case "$CONTEXT" in *:*) ;; *) cl="";; esac
+  case "$cl" in ''|*[!0-9]*)
+    echo "ERROR | setup | $CONTEXT | --context needs FILE:LINE (findings in git history have no file on disk; judge them from the scan output)"; exit 2;; esac
+  [ -f "$cf" ] || { echo "ERROR | setup | $cf | file not found"; exit 2; }
+  from=$((cl > 3 ? cl - 3 : 1)); to=$((cl + 3)); n=0
+  while IFS= read -r l || [ -n "$l" ]; do
+    n=$((n + 1)); [ $n -lt $from ] && continue; [ $n -gt $to ] && break
+    # Mask before cutting, so a key split by the cut is never half-shown.
+    q=$(mask_quote "$l"); [ ${#q} -gt 200 ] && q="${q:0:200}…"
+    if [ $n -eq "$cl" ]; then m=">"; else m=" "; fi
+    printf '%s %5d | %s\n' "$m" "$n" "$q"
+  done < "$cf"
+  exit 0
+fi
+
 # Directories never scanned as source. Build output is scanned on its own (check 3).
 EXCLUDE_DIRS=(.git node_modules .venv venv __pycache__ vendor .next .nuxt .output .vercel .svelte-kit dist build out coverage)
 BUILD_NAMES=(dist build out .next .output .vercel .svelte-kit)
+in_excluded_dir() { local d; for d in "${EXCLUDE_DIRS[@]}"; do case "/$1" in */"$d"/*) return 0;; esac; done; return 1; }
 
 # ---------------------------------------------------------------------------
 # Search engine. ripgrep (default Rust regex, never -P) or grep -E.
@@ -263,7 +294,95 @@ path_is_test() {
   esac; return 1
 }
 
+# ---------- gitleaks: optional, adds ~150 key types to checks 1 and 2 ----------
+GITLEAKS_STATE="no"; GL_READY=0
+if [ $USE_GITLEAKS -eq 0 ]; then
+  GITLEAKS_STATE="off"
+elif ! command -v gitleaks >/dev/null 2>&1; then
+  info "gitleaks" "gitleaks not installed; built-in patterns only (install gitleaks for ~150 more key types in files and history)"
+elif ! command -v python3 >/dev/null 2>&1; then
+  GITLEAKS_STATE="failed"; fail "gitleaks" "python3 is needed to read gitleaks output; gitleaks skipped"
+else
+  GL_READY=1
+fi
+# gitleaks_scan dir|git SEEN -> $WORK/gl.tsv: path<TAB>line (dir) or commit (git)<TAB>description.
+# SEEN lists name<TAB>path<TAB>line-or-commit already found by the built-in
+# patterns, so the same leak is not reported twice.
+gitleaks_scan() {
+  local mode="$1" seen="$2" rc msg what="history"
+  local -a GL
+  # Report to stdout: snap-packaged gitleaks cannot write to /tmp or to
+  # hidden folders. --exit-code 3 separates "leaks found" (3) from errors (1).
+  if [ "$mode" = "dir" ]; then
+    what="files"
+    if gitleaks dir --help >/dev/null 2>&1; then GL=(gitleaks dir .); else GL=(gitleaks detect --no-git --source .); fi
+  else
+    if gitleaks git --help >/dev/null 2>&1; then GL=(gitleaks git .); else GL=(gitleaks detect --source .); fi
+  fi
+  "${GL[@]}" --redact --no-banner --log-level error --report-format json --report-path - --exit-code 3 \
+    > "$WORK/gl.json" 2> "$WORK/gl.err"
+  rc=$?
+  # gitleaks exits 0 even when git fails, so any ERR/FTL on stderr is a failure.
+  if { [ $rc -ne 0 ] && [ $rc -ne 3 ]; } || grep -qE '(ERR|FTL)' "$WORK/gl.err"; then
+    GITLEAKS_STATE="failed"
+    msg=$(sed "s/$(printf '\033')\[[0-9;]*m//g" "$WORK/gl.err" | grep -E 'ERR|FTL' | head -1 | cut -c1-140)
+    fail "gitleaks" "gitleaks could not scan this repo's $what (exit $rc): ${msg:-no message}. If gitleaks is a snap, it cannot read repos in hidden folders or outside \$HOME"
+    rm -f "$WORK/gl.json" "$WORK/gl.err"; return 1
+  fi
+  # Python only parses JSON into path<TAB>where<TAB>description lines;
+  # severity, masking and .leakcheckignore are applied by emit like any finding.
+  python3 -I - "$mode" "$WORK/gl.json" "$seen" > "$WORK/gl.tsv" <<'PY'
+import json, sys
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")  # no CRLF or code-page errors on Windows
+mode, report, seen_file = sys.argv[1:4]
+# Map gitleaks rules to built-in pattern names so the same leak is not reported twice.
+MAP = {
+  "anthropic-api-key": "Anthropic API key", "anthropic-admin-api-key": "Anthropic API key",
+  "openai-api-key": "OpenAI API key", "gcp-api-key": "Google API key (Gemini/Maps/Firebase)",
+  "aws-access-token": "AWS access key", "huggingface-access-token": "Hugging Face token",
+  "github-pat": "GitHub token", "github-fine-grained-pat": "GitHub token", "github-oauth": "GitHub token",
+  "github-app-token": "GitHub token", "github-refresh-token": "GitHub token", "private-key": "Private key",
+  "stripe-access-token": "Stripe live secret key", "slack-bot-token": "Slack token",
+  "slack-user-token": "Slack token", "slack-app-token": "Slack token",
+  "slack-legacy-bot-token": "Slack token", "slack-legacy-workspace-token": "Slack token",
+}
+seen, seen_at = set(), set()
+for line in open(seen_file, encoding="utf-8", errors="replace"):
+    parts = line.rstrip("\n").split("\t")
+    if len(parts) == 3:
+        seen.add(tuple(parts))
+        seen_at.add((parts[1], parts[2]))
+data = json.load(open(report, encoding="utf-8")) or []
+out = set()
+for f in data:
+    rule, path = f.get("RuleID", ""), f.get("File", "")
+    if path.startswith("./"):
+        path = path[2:]
+    where = str(f.get("StartLine", "")) if mode == "dir" else f.get("Commit", "")
+    if (MAP.get(rule), path, where) in seen:
+        continue
+    # The generic rule also fires on keys a built-in pattern already named
+    # (OPENAI_API_KEY = "sk-…"). Drop it where a built-in finding exists.
+    if rule == "generic-api-key" and (path, where) in seen_at:
+        continue
+    desc = " ".join(str(f.get("Description") or rule).split())
+    out.add((path.replace("\t", " "), where, f"{desc} (gitleaks rule {rule}; value redacted)"))
+for p, w, d in sorted(out):
+    print(f"{p}\t{w}\t{d}")
+PY
+  rc=$?
+  rm -f "$WORK/gl.json" "$WORK/gl.err"
+  if [ $rc -ne 0 ]; then GITLEAKS_STATE="failed"; fail "gitleaks" "could not parse gitleaks output"; return 1; fi
+  [ "$GITLEAKS_STATE" = "failed" ] || GITLEAKS_STATE="yes"
+}
+
 # ---------- 1. Secrets in current files ----------
+grade_file() { # file -> sets $sev and $note
+  if is_ignored "$1"; then sev="LOW"; note=" ($IGNORED_NOTE)"
+  elif path_is_test "$1"; then sev="MEDIUM"; note=" (test/example path; confirm it is fake)"
+  else sev="HIGH"; note=""; fi
+}
+FILE_SEEN="$WORK/files.keys"; : > "$FILE_SEEN"
 for p in "${PATTERNS[@]}"; do
   name=$(p_name "$p"); kind=$(p_kind "$p")
   hits=$(search "$(p_full_rx "$p")" .) || { fail "secret-in-file" "search failed for $name"; continue; }
@@ -273,15 +392,24 @@ for p in "${PATTERNS[@]}"; do
     file="${hit%%:*}"; rest="${hit#*:}"; line="${rest%%:*}"; val=$(clean_val "${rest#*:}")
     skip_val "$name" "$val" && continue
     file="${file#./}"
-    if is_ignored "$file"; then sev="LOW"; note=" ($IGNORED_NOTE)"
-    elif path_is_test "$file"; then sev="MEDIUM"; note=" (test/example path; confirm it is fake)"
-    else sev="HIGH"; note=""; fi
+    printf '%s\t%s\t%s\n' "$name" "$file" "$line" >> "$FILE_SEEN"
+    grade_file "$file"
     emit "$sev" "secret-in-file" "$file:$line" "$(describe "$name" "$kind" "$val")$note"
   done <<< "$hits"
 done
+# gitleaks on the files as they are now. Same folders as the built-in scan:
+# dependency and build folders are skipped (build output is check 3).
+if [ $GL_READY -eq 1 ] && gitleaks_scan dir "$FILE_SEEN"; then
+  while IFS="$(printf '\t')" read -r f l d; do
+    [ -n "$f" ] || continue
+    in_excluded_dir "$f" && continue
+    grade_file "$f"
+    emit "$sev" "secret-in-file" "$f:$l" "$d$note"
+  done < "$WORK/gl.tsv"
+  rm -f "$WORK/gl.tsv"
+fi
 
 # ---------- 2. Secrets in git history ----------
-GITLEAKS_STATE="no"
 if [ $IS_GIT -eq 1 ]; then
   # Built-in scan: always runs. One pass of the full history into a private
   # temp file, then each pattern is matched against it. The commit and file
@@ -322,65 +450,12 @@ if [ $IS_GIT -eq 1 ]; then
   fi
   rm -f "$LOG" "$WORK/hits" "$WORK/hist"
 
-  # gitleaks: optional, adds its ~150 rules on top of the built-in scan.
-  if [ $USE_GITLEAKS -eq 0 ]; then
-    GITLEAKS_STATE="off"
-  elif ! command -v gitleaks >/dev/null 2>&1; then
-    info "git-history" "gitleaks not installed; built-in history scan only (install gitleaks for ~150 more key types)"
-  elif ! command -v python3 >/dev/null 2>&1; then
-    GITLEAKS_STATE="failed"; fail "gitleaks" "python3 is needed to read gitleaks output; gitleaks skipped"
-  else
-    # Report to stdout: snap-packaged gitleaks cannot write to /tmp or to
-    # hidden folders. --exit-code 3 separates "leaks found" (3) from errors (1).
-    # gitleaks exits 0 even when git fails, so any ERR/FTL on stderr is a failure.
-    if gitleaks git --help >/dev/null 2>&1; then GL=(gitleaks git .); else GL=(gitleaks detect --source .); fi
-    "${GL[@]}" --redact --no-banner --log-level error --report-format json --report-path - --exit-code 3 \
-      > "$WORK/gl.json" 2> "$WORK/gl.err"
-    rc=$?
-    if { [ $rc -ne 0 ] && [ $rc -ne 3 ]; } || grep -qE '(ERR|FTL)' "$WORK/gl.err"; then
-      GITLEAKS_STATE="failed"
-      msg=$(sed "s/$(printf '\033')\[[0-9;]*m//g" "$WORK/gl.err" | grep -E 'ERR|FTL' | head -1 | cut -c1-140)
-      fail "gitleaks" "gitleaks could not scan this repo (exit $rc): ${msg:-no message}. If gitleaks is a snap, it cannot read repos in hidden folders or outside \$HOME"
-    else
-      GITLEAKS_STATE="yes"
-      # Python only parses JSON into path<TAB>commit<TAB>description lines;
-      # severity, masking and .leakcheckignore are applied by emit like any finding.
-      python3 -I - "$WORK/gl.json" "$SEEN" > "$WORK/gl.tsv" <<'PY'
-import json, sys
-sys.stdout.reconfigure(encoding="utf-8", newline="\n")  # no CRLF or code-page errors on Windows
-# Map gitleaks rules to built-in pattern names so the same leak is not reported twice.
-MAP = {
-  "anthropic-api-key": "Anthropic API key", "anthropic-admin-api-key": "Anthropic API key",
-  "openai-api-key": "OpenAI API key", "gcp-api-key": "Google API key (Gemini/Maps/Firebase)",
-  "aws-access-token": "AWS access key", "huggingface-access-token": "Hugging Face token",
-  "github-pat": "GitHub token", "github-fine-grained-pat": "GitHub token", "github-oauth": "GitHub token",
-  "github-app-token": "GitHub token", "github-refresh-token": "GitHub token", "private-key": "Private key",
-}
-seen = set()
-for line in open(sys.argv[2], encoding="utf-8", errors="replace"):
-    parts = line.rstrip("\n").split("\t")
-    if len(parts) == 3:
-        seen.add(tuple(parts))
-data = json.load(open(sys.argv[1], encoding="utf-8")) or []
-out = set()
-for f in data:
-    rule, path, commit = f.get("RuleID", ""), f.get("File", ""), f.get("Commit", "")
-    if (MAP.get(rule), path, commit) in seen:
-        continue
-    desc = " ".join(str(f.get("Description") or rule).split())
-    out.add((path.replace("\t", " "), commit, f"{desc} (gitleaks rule {rule}; value redacted)"))
-for p, c, d in sorted(out):
-    print(f"{p}\t{c}\t{d}")
-PY
-      if [ $? -ne 0 ]; then
-        fail "gitleaks" "could not parse gitleaks output"
-      else
-        while IFS="$(printf '\t')" read -r f c d; do
-          [ -n "$f" ] && emit_history "$f" "$c" "$d"
-        done < "$WORK/gl.tsv"
-      fi
-    fi
-    rm -f "$WORK/gl.json" "$WORK/gl.err" "$WORK/gl.tsv"
+  # gitleaks adds its rules on top of the built-in history scan.
+  if [ $GL_READY -eq 1 ] && gitleaks_scan git "$SEEN"; then
+    while IFS="$(printf '\t')" read -r f c d; do
+      [ -n "$f" ] && emit_history "$f" "$c" "$d"
+    done < "$WORK/gl.tsv"
+    rm -f "$WORK/gl.tsv"
   fi
 
   # .env files tracked by git now, or added at any point in history
@@ -529,7 +604,9 @@ done
 LOG_RX='(console\.(log|error|warn|info|debug)|(^|[^A-Za-z0-9_.])print|logger\.[a-z]+|logging\.[a-z]+)[[:space:]]*\(.*(process\.env[[:space:]]*\)|os\.environ[[:space:]]*\)|API_KEY|SECRET|ANTHROPIC|OPENAI_API|GEMINI_API)'
 if hits=$(search "$LOG_RX" .); then
   prime_hits "$hits"
-  hits=$(printf '%s\n' "$hits" | grep -vE '^[^:]*\.(md|txt|rst)(:|$)')
+  # Sorted by path and line: ripgrep's file order changes between runs, and the
+  # cap below must keep the same 50 every time.
+  hits=$(printf '%s\n' "$hits" | grep -vE '^[^:]*\.(md|txt|rst)(:|$)' | LC_ALL=C sort -t: -k1,1 -k2,2n)
   # Every MEDIUM (shared code) is listed. Only LOW ones (tests, gitignored) are
   # capped at 50, so local noise can never push a real finding off the list.
   low=0
@@ -542,7 +619,7 @@ if hits=$(search "$LOG_RX" .); then
     if [ "$lsev" = "LOW" ]; then low=$((low+1)); [ $low -gt 50 ] && continue; fi
     emit "$lsev" "logs-env" "$file:${rest%%:*}" "logs environment or key variables$lnote"
   done <<< "$hits"
-  [ $low -gt 50 ] && info "logs-env" "$low low-severity matches in test or gitignored files; only the first 50 are listed"
+  [ $low -gt 50 ] && info "logs-env" "$low low-severity matches in test or gitignored files; only the first 50 (by path) are listed"
 else fail "logs-env" "search failed"; fi
 
 # ---------- 7. Key-sharing hygiene ----------
@@ -558,8 +635,9 @@ for v in ANTHROPIC_API_KEY OPENAI_API_KEY GEMINI_API_KEY GOOGLE_API_KEY; do
 done
 
 # ---------- Output ----------
+# By severity, then by text, so the same repo always gives the same output.
 awk -F' [|] ' '!seen[$0]++ { o=($1=="ERROR")?0:($1=="HIGH")?1:($1=="MEDIUM")?2:($1=="LOW")?3:4; print o "\t" $0 }' "$OUT" \
-  | sort -s -n -k1,1 | cut -f2-
+  | LC_ALL=C sort -t"$(printf '\t')" -k1,1n -k2 | cut -f2-
 H=$(grep -c '^HIGH ' "$OUT"); M=$(grep -c '^MEDIUM ' "$OUT"); L=$(grep -c '^LOW ' "$OUT"); E=$(grep -c '^ERROR ' "$OUT")
 FOUND=$((H + M + L))
 IGN=0; [ -f "$WORK/ignored" ] && IGN=$(grep -c . "$WORK/ignored")

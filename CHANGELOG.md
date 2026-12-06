@@ -5,6 +5,9 @@
 Fixes from internal testing of v1. On Ubuntu/Debian with ripgrep from apt, v1 caught 4 of 7 planted leaks and reported no errors. v1.1 catches 7 of 7 there, and with grep only.
 
 ### Fixed
+- **The Claude skill read flagged files, so full keys reached the model.** Step 4 told Claude to open each HIGH finding. Claude now checks findings only through `scan_code.sh --context`, which masks every line, and is told never to open flagged files or commits. The README now says what Claude sees instead of "nothing leaves your machine".
+- **OpenRouter keys were labeled as OpenAI keys**, so users would rotate a key at the wrong provider. They now have their own pattern.
+- **Results changed from run to run with ripgrep.** ripgrep searches files in parallel, so when `logs-env` had more than 50 LOW matches, which 50 were listed was random, and one regression test failed about 1 run in 20. Matches are now sorted before the cap, and all output is sorted.
 - **A full key could be printed.** `ci-may-print-secrets` quoted the CI line as-is, so `run: echo <key>` showed the whole key. Every output line is now masked before it is written, and quoted CI lines also mask any long token that mixes letters and digits.
 - **Keys committed in test files were HIGH in history.** History findings in test or example paths are now MEDIUM, as they already were for current files. gitleaks findings now go through the same grading, masking and `.leakcheckignore`.
 - **Gitignored folders (third-party code, local tools) raised HIGH alarms** from the frontend, Docker and logging checks. These are now LOW, with a note. `.env` files stay HIGH for public-prefix variables, because the build bundles them even when gitignored. A tracked file that matches `.gitignore` is never treated as ignored.
@@ -23,6 +26,10 @@ Fixes from internal testing of v1. On Ubuntu/Debian with ripgrep from apt, v1 ca
 - History findings now show the file and commit (`.env@5c2e74b3`).
 
 ### Added
+- Patterns for Groq (`gsk_`), xAI (`xai-`), OpenRouter (`sk-or-v1-`), Stripe live keys (`sk_live_`, `rk_live_`) and Slack tokens (`xox…-`, `xapp-`).
+- gitleaks now also scans current files (`gitleaks dir`), not only git history, so its ~150 key types (SendGrid, Supabase, generic keys such as Mistral and Azure OpenAI) are found on disk too. Findings the built-in patterns already made are not repeated.
+- `--context FILE:LINE` prints the lines around a finding with every key-shaped value masked, and also any token of 32 or more characters.
+- MIT license.
 - `ERROR` severity for checks that could not run, an `errors=` count in `SUMMARY`, and exit codes (0 clean, 1 findings, 2 errors).
 - A startup self-test of the search tool and a check for required tools.
 - `--no-gitleaks`, `--help`, `--version`, and `LEAKCHECK_ENGINE` to force a search tool.
@@ -31,7 +38,7 @@ Fixes from internal testing of v1. On Ubuntu/Debian with ripgrep from apt, v1 ca
 - `.leakcheckignore` to hide findings by path glob, with an `ignored=` count in `SUMMARY`.
 - Frontend and logging findings in test paths are Low instead of High/Medium.
 - GitHub token pattern for fine-grained PATs (`github_pat_`), and OpenAI `sk-admin-` keys.
-- Regression tests and a CI matrix (Ubuntu and macOS; ripgrep and grep; with and without gitleaks; bash 3.2).
+- Regression tests, `tests/run_all.sh` to run them in every local setup (bash 3.2 and 5, ripgrep and grep, with and without gitleaks), and `tests/run_linux.sh` to run the same on Ubuntu in Docker. There is no hosted CI: tests run on the contributor's machine.
 
 ### Changed
 - Documentation files (`.md`, `.txt`, `.rst`) are skipped by the frontend checks, which removes noise from READMEs that mention `dangerouslyAllowBrowser`.

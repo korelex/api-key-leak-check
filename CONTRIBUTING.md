@@ -17,7 +17,8 @@ api-key-leak-check/          the skill folder users copy to ~/.claude/skills/
   reference.md               what each check means and how to fix it
   scripts/scan_code.sh       the scanner
 tests/run_tests.sh           regression tests (fixture repos built at runtime)
-.github/workflows/test.yml   CI: Ubuntu + macOS, rg + grep, with/without gitleaks
+tests/run_all.sh             every test, in every setup this machine supports
+tests/run_linux.sh           run_all.sh on Ubuntu, in Docker
 ```
 
 ## Portability rules for scan_code.sh
@@ -33,7 +34,7 @@ The scanner must run on macOS's default bash 3.2, BSD grep, mawk and Ubuntu's ap
 ## Adding a key pattern
 
 1. Add a line to `PATTERNS` in `scan_code.sh`: `"Name|ERE|token"` (a key value, shown masked) or `"Name|ERE|marker"` (a structural match such as a PEM header).
-2. If gitleaks has a matching rule, add it to `MAP` in the gitleaks section so findings are not reported twice.
+2. If gitleaks has a matching rule, add it to `MAP` in `gitleaks_scan` so findings are not reported twice.
 3. Add a fake-key generator and a test case to `tests/run_tests.sh`, including one string that looks similar but must not match.
 4. Add a row to the README table if it is a new provider.
 
@@ -61,9 +62,17 @@ To run everything this machine supports in one go (each bash, grep and ripgrep, 
 bash tests/run_all.sh
 ```
 
-It ends with `ALL PASSED` or a list of failures, and lists any optional tool it skipped. On a Mac, `brew install ripgrep gitleaks shellcheck` first for full coverage; this is how the macOS setups are checked when CI can't run.
+It ends with `ALL PASSED` or a list of failures, and lists any optional tool it skipped. On a Mac, `brew install ripgrep gitleaks shellcheck` first for full coverage, and `brew install bash` to test bash 5 as well as the built-in 3.2.
 
-Before opening a pull request, run the tests with both search tools. CI runs the full matrix on Ubuntu and macOS.
+To test Linux from a Mac (or anywhere with Docker), run:
+
+```bash
+bash tests/run_linux.sh
+```
+
+It runs `run_all.sh` in an Ubuntu container with Ubuntu's own ripgrep (no PCRE2), GNU grep and mawk, the setup that broke v1.
+
+There is no hosted CI, so tests run on your machine. Before opening a pull request, run both `tests/run_all.sh` and `tests/run_linux.sh`, and paste their `Summary` sections into the pull request description.
 
 ## Reporting a false alarm or a miss
 

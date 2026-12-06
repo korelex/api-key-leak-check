@@ -25,6 +25,22 @@ anthropic_key() { echo "sk-ant-api03-$(rand 93)AA"; }   # real length, matches g
 short_key()     { echo "sk-ant-api03-$(rand 40)"; }      # the v1 test-instructions key
 openai_key()    { echo "sk-proj-$(rand 48)"; }
 google_key()    { echo "AIza$(rand 35)"; }
+digits() { LC_ALL=C tr -dc '0-9' < /dev/urandom | head -c "$1"; }
+hexs()   { LC_ALL=C tr -dc 'a-f0-9' < /dev/urandom | head -c "$1"; }
+letters() { LC_ALL=C tr -dc 'A-Za-z' < /dev/urandom | head -c "$1"; }
+groq_key()       { echo "gsk_$(rand 52)"; }
+xai_key()        { echo "xai-$(rand 80)"; }
+stripe_key()     { echo "sk_""live_$(rand 99)"; }
+slack_key()      { echo "xoxb-$(digits 13)-$(digits 13)-$(rand 24)"; }
+openrouter_key() { echo "sk-or-v1-$(hexs 64)"; }
+sendgrid_key()   { echo "SG.$(rand 22).$(rand 43)"; }
+# A 32-character key with no prefix (Mistral, Azure OpenAI). Letters and digits
+# alternate: gitleaks' generic rule drops values that contain an English word,
+# and a fully random value does so about 1 time in 150, which made tests flaky.
+plain_key() { local L D i s=""
+  L=$(letters 16); D=$(digits 16)
+  for i in 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do s="$s${L:$i:1}${D:$i:1}"; done
+  echo "$s"; }
 
 new_repo() { local d="$BASE/$1"; mkdir -p "$d"; git -C "$d" init -q; git -C "$d" config user.email t@example.com; git -C "$d" config user.name test; echo "$d"; }
 commit()   { git -C "$1" add -A && git -C "$1" commit -qm "${2:-c}"; }
@@ -47,6 +63,13 @@ expect_count() { # check-name n
 }
 expect_masked() { # full-key
   if grep -qF -- "$1" <<< "$OUTPUT"; then bad "$CASE: full key printed"; else ok "$CASE: key masked"; fi
+}
+expect_has() { # literal text that some output line must contain
+  if grep -qF -- "$1" <<< "$OUTPUT"; then ok "$CASE: has '$1'"; else bad "$CASE: expected a line with '$1'" "$OUTPUT"; fi
+}
+expect_lines() { # literal text, n: exactly n output lines contain it
+  local n; n=$(grep -cF -- "$1" <<< "$OUTPUT")
+  if [ "$n" -eq "$2" ]; then ok "$CASE: '$1' x$2"; else bad "$CASE: expected '$1' x$2, got $n" "$OUTPUT"; fi
 }
 expect_rc() { if [ "$RC" -eq "$1" ]; then ok "$CASE: exit $1"; else bad "$CASE: expected exit $1, got $RC" "$OUTPUT"; fi; }
 
@@ -220,12 +243,17 @@ expect llm-call-from-browser "third_party/demo/src/app.ts:1" LOW
 expect docker-copies-env "third_party/demo/Dockerfile" LOW
 expect docker-secret-in-layer "third_party/demo/Dockerfile:3" LOW
 expect logs-env "third_party/demo/src/log.js:1" LOW
+expect_not logs-env "third_party/demo/src/noise9.js"                 # the cap keeps the first 50 in path order
 expect_not key-sprawl ""
 expect public-env-prefix "third_party/demo/src/tracked.ts:1" HIGH   # committed with -f: shared, so HIGH
 expect public-env-prefix "web/.env.local:1" HIGH                     # .env feeds the build
 expect logs-env "web/real.js:1" MEDIUM                               # never pushed off by LOW noise
 expect secret-in-file "web/.env.local:1" LOW
 expect secret-in-file "third_party/demo/tests/test_keys.py:1" LOW
+# ripgrep searches in parallel, so its file order changes between runs; the output must not.
+FIRST="$OUTPUT"; same=1
+for i in 1 2 3; do scan "$R" --no-gitleaks; [ "$OUTPUT" = "$FIRST" ] || same=0; done
+if [ $same -eq 1 ]; then ok "$CASE: same output on every run"; else bad "$CASE: output changed between runs" "$OUTPUT"; fi
 
 # --- 13. Only folders with web files count as shipped build output ---
 CASE="build-kinds"; R=$(new_repo buildkinds); mkdir -p "$R/tool/build" "$R/site/dist"
@@ -247,6 +275,69 @@ scan "$R" --no-gitleaks
 expect_not public-env-prefix "crypto/keys.py"
 expect public-env-prefix "src/page.ts:1" HIGH
 expect_not public-env-prefix "src/page.ts:2"
+
+# --- 15. More providers, each named correctly ---
+CASE="providers"; R=$(new_repo providers); mkdir -p "$R/src"
+KG=$(groq_key); KX=$(xai_key); KS=$(stripe_key); KR="rk_""live_$(rand 99)"; KL=$(slack_key); KO=$(openrouter_key)
+printf 'a = "%s"\nb = "%s"\nc = "%s"\nd = "%s"\ne = "%s"\nf = "%s"\n' "$KG" "$KX" "$KS" "$KR" "$KL" "$KO" > "$R/src/keys.py"
+# Look-alikes that must not match: Stripe test key, short xai-/gsk_ ids, a word ending in "sk_live_".
+printf 'g = "%s"\nh = "xai-%s"\ni = "gsk_%s"\nj = "task_live_%s"\n' "sk_""test_$(rand 99)" "$(rand 20)" "$(rand 20)" "$(rand 30)" > "$R/src/near.py"
+printf '.env\n' > "$R/.gitignore"; commit "$R"
+scan "$R" --no-gitleaks
+expect_has "HIGH | secret-in-file | src/keys.py:1 | Groq API key"
+expect_has "HIGH | secret-in-file | src/keys.py:2 | xAI API key"
+expect_has "HIGH | secret-in-file | src/keys.py:3 | Stripe live secret key"
+expect_has "HIGH | secret-in-file | src/keys.py:4 | Stripe live secret key"
+expect_has "HIGH | secret-in-file | src/keys.py:5 | Slack token"
+expect_has "HIGH | secret-in-file | src/keys.py:6 | OpenRouter API key"
+expect_not secret-in-file "src/near.py"
+expect_not secret-in-file "OpenAI"                   # an OpenRouter key is not an OpenAI key
+expect_not secret-in-git-history "OpenAI"
+expect_lines "secret-in-git-history | src/keys.py@" 6
+for k in "$KG" "$KX" "$KS" "$KR" "$KL" "$KO"; do expect_masked "$k"; done
+
+# --- 16. gitleaks also scans current files, without repeating built-in finds ---
+if command -v gitleaks >/dev/null 2>&1; then
+  CASE="gitleaks-dir"; R=$(new_repo gldir); mkdir -p "$R/src" "$R/tests" "$R/local"
+  KSG=$(sendgrid_key); KG=$(groq_key); KA=$(anthropic_key); KM=$(plain_key)
+  printf 'sg = "%s"\ngroq_api_key = "%s"\nmistral_api_key = "%s"\nanthropic_api_key = "%s"\n' "$KSG" "$KG" "$KM" "$KA" > "$R/src/app.py"
+  KO=$(openai_key); printf 'openai_api_key = "%s"\n' "$KO" > "$R/src/only.py"   # generic rule fires here too
+  K2=$(sendgrid_key); printf 'sg = "%s"\n' "$K2" > "$R/tests/test_x.py"
+  K3=$(sendgrid_key); printf 'sg = "%s"\n' "$K3" > "$R/local/k.py"
+  printf 'local/\n.env\n' > "$R/.gitignore"; commit "$R"
+  scan "$R"
+  if grep -q 'gitleaks=yes' <<< "$OUTPUT"; then
+    expect secret-in-file "src/app.py:1" HIGH                       # SendGrid: gitleaks only
+    expect_has "gitleaks rule sendgrid-api-token"
+    expect secret-in-file "src/app.py:3" HIGH                       # plain key: gitleaks generic rule
+    expect secret-in-file "tests/test_x.py:1" MEDIUM
+    expect secret-in-file "local/k.py:1" LOW
+    expect_lines "secret-in-file | src/app.py:4 |" 1                # built-in and gitleaks: listed once
+    expect_lines "secret-in-file | src/app.py:2 |" 1                # gitleaks' generic rule does not repeat a built-in find
+    expect_lines "secret-in-file | src/only.py:1 |" 1
+    expect_lines "secret-in-git-history | src/only.py@" 1
+  else
+    expect gitleaks "" ERROR
+  fi
+  for k in "$KSG" "$KG" "$KM" "$KA" "$K2" "$K3" "$KO"; do expect_masked "$k"; done
+else
+  echo "  skip gitleaks-dir case (gitleaks not installed)"
+fi
+
+# --- 17. --context shows the lines around a finding, masked ---
+CASE="context"; R=$(new_repo context); mkdir -p "$R/src"
+K=$(anthropic_key); KL=$(letters 40)                 # KL: letters only, no provider shape
+printf 'line1\nline2\nline3\nline4\nkey = "%s"\nother = "%s"\nline7\nline8\nline9\n' "$K" "$KL" > "$R/src/c.py"
+OUTPUT=$("${BASH_BIN:-bash}" "$SCAN" --context src/c.py:5 "$R" 2>&1); RC=$?
+expect_rc 0
+expect_has ">     5 | key = \"sk-ant"
+expect_has "      2 | line2"
+expect_has "      8 | line8"
+expect_lines "line1" 0; expect_lines "line9" 0
+expect_masked "$K"; expect_masked "$KL"
+OUTPUT=$("${BASH_BIN:-bash}" "$SCAN" --context src/c.py "$R" 2>&1); RC=$?; expect_rc 2
+OUTPUT=$("${BASH_BIN:-bash}" "$SCAN" --context nope.py:1 "$R" 2>&1); RC=$?; expect_rc 2
+OUTPUT=$("${BASH_BIN:-bash}" "$SCAN" --context "src/c.py@1234abcd" "$R" 2>&1); RC=$?; expect_rc 2
 
 # --- 9. Clean repo and non-git folder ---
 CASE="clean"; R=$(new_repo clean); printf '.env\n' > "$R/.gitignore"; echo 'print("hi")' > "$R/main.py"; commit "$R"
