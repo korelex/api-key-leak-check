@@ -55,6 +55,14 @@ LEAKCHECK_ENGINE=rg   bash tests/run_tests.sh          # force ripgrep
 TEST_TMP=~/leakcheck-tmp bash tests/run_tests.sh       # snap gitleaks: run fixtures in $HOME
 ```
 
+To run everything this machine supports in one go (each bash, grep and ripgrep, with and without gitleaks, shellcheck, and a scan of the repo itself), use:
+
+```bash
+bash tests/run_all.sh
+```
+
+It ends with `ALL PASSED` or a list of failures, and lists any optional tool it skipped. On a Mac, `brew install ripgrep gitleaks shellcheck` first for full coverage; this is how the macOS setups are checked when CI can't run.
+
 Before opening a pull request, run the tests with both search tools. CI runs the full matrix on Ubuntu and macOS.
 
 ## Reporting a false alarm or a miss
