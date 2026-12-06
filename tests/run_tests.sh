@@ -37,14 +37,16 @@ expect()    { # check-name [location-substring] [severity]
   if [ -n "$line" ]; then ok "$CASE: $1 ${2:-}"; else bad "$CASE: expected $1 ${2:-} ${3:-}" "$OUTPUT"; fi
 }
 expect_not() { # check-name [location-substring]
-  if printf '%s\n' "$OUTPUT" | grep -E "^[A-Z]+ \| $1 \|" | grep -qF -- "${2:-}"; then bad "$CASE: unexpected $1 ${2:-}" "$OUTPUT"; else ok "$CASE: no $1 ${2:-}"; fi
+  # No pipe into grep -q: with pipefail, an early exit can flip the result.
+  local m; m=$(grep -E "^[A-Z]+ \| $1 \|" <<< "$OUTPUT")
+  if [ -n "$m" ] && grep -qF -- "${2:-}" <<< "$m"; then bad "$CASE: unexpected $1 ${2:-}" "$OUTPUT"; else ok "$CASE: no $1 ${2:-}"; fi
 }
 expect_count() { # check-name n
   local n; n=$(printf '%s\n' "$OUTPUT" | grep -cE "^[A-Z]+ \| $1 \|")
   if [ "$n" -eq "$2" ]; then ok "$CASE: $1 x$2"; else bad "$CASE: expected $1 x$2, got $n" "$OUTPUT"; fi
 }
 expect_masked() { # full-key
-  if printf '%s\n' "$OUTPUT" | grep -qF -- "$1"; then bad "$CASE: full key printed"; else ok "$CASE: key masked"; fi
+  if grep -qF -- "$1" <<< "$OUTPUT"; then bad "$CASE: full key printed"; else ok "$CASE: key masked"; fi
 }
 expect_rc() { if [ "$RC" -eq "$1" ]; then ok "$CASE: exit $1"; else bad "$CASE: expected exit $1, got $RC" "$OUTPUT"; fi; }
 
@@ -86,7 +88,7 @@ if command -v gitleaks >/dev/null 2>&1; then
   echo "ANTHROPIC_API_KEY=$K" > "$R/.env"; commit "$R" add
   git -C "$R" rm -q .env; commit "$R" remove
   scan "$R"
-  if printf '%s\n' "$OUTPUT" | grep -q 'gitleaks=yes'; then
+  if grep -q 'gitleaks=yes' <<< "$OUTPUT"; then
     expect secret-in-git-history ".env@" HIGH
     expect_count secret-in-git-history 1      # gitleaks finding de-duplicated
   else
@@ -172,7 +174,7 @@ expect public-env-prefix "examples/demo.ts" HIGH
 printf '# demo code\nexamples/*\n' > "$R/.leakcheckignore"
 scan "$R" --no-gitleaks
 expect_not public-env-prefix "examples/demo.ts"
-if printf '%s\n' "$OUTPUT" | grep -q 'ignored=1 '; then ok "$CASE: ignored count"; else bad "$CASE: ignored count" "$OUTPUT"; fi
+if grep -q 'ignored=1 ' <<< "$OUTPUT"; then ok "$CASE: ignored count"; else bad "$CASE: ignored count" "$OUTPUT"; fi
 
 # --- 10. No output line may ever show a full key ---
 CASE="masking"; R=$(new_repo masking); mkdir -p "$R/.github/workflows"
@@ -196,7 +198,7 @@ git -C "$R" rm -q src/settings.py; commit "$R" remove
 scan "$R"
 expect secret-in-git-history "tests/test_redact.py@" MEDIUM
 expect secret-in-git-history "src/settings.py@" HIGH
-if printf '%s\n' "$OUTPUT" | grep -qE '^HIGH \| secret-in-git-history \| tests/'; then bad "$CASE: test-path history hit still HIGH" "$OUTPUT"; else ok "$CASE: no HIGH history hit in tests/"; fi
+if grep -qE '^HIGH \| secret-in-git-history \| tests/' <<< "$OUTPUT"; then bad "$CASE: test-path history hit still HIGH" "$OUTPUT"; else ok "$CASE: no HIGH history hit in tests/"; fi
 expect_masked "$KT"; expect_masked "$KS"
 
 # --- 12. Gitignored folders: every check is LOW, except what really leaks ---
