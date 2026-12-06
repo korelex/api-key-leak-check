@@ -346,11 +346,12 @@ MAP = {
   "slack-user-token": "Slack token", "slack-app-token": "Slack token",
   "slack-legacy-bot-token": "Slack token", "slack-legacy-workspace-token": "Slack token",
 }
-seen = set()
+seen, seen_at = set(), set()
 for line in open(seen_file, encoding="utf-8", errors="replace"):
     parts = line.rstrip("\n").split("\t")
     if len(parts) == 3:
         seen.add(tuple(parts))
+        seen_at.add((parts[1], parts[2]))
 data = json.load(open(report, encoding="utf-8")) or []
 out = set()
 for f in data:
@@ -359,6 +360,10 @@ for f in data:
         path = path[2:]
     where = str(f.get("StartLine", "")) if mode == "dir" else f.get("Commit", "")
     if (MAP.get(rule), path, where) in seen:
+        continue
+    # The generic rule also fires on keys a built-in pattern already named
+    # (OPENAI_API_KEY = "sk-…"). Drop it where a built-in finding exists.
+    if rule == "generic-api-key" and (path, where) in seen_at:
         continue
     desc = " ".join(str(f.get("Description") or rule).split())
     out.add((path.replace("\t", " "), where, f"{desc} (gitleaks rule {rule}; value redacted)"))

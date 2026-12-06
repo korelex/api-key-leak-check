@@ -300,7 +300,8 @@ for k in "$KG" "$KX" "$KS" "$KR" "$KL" "$KO"; do expect_masked "$k"; done
 if command -v gitleaks >/dev/null 2>&1; then
   CASE="gitleaks-dir"; R=$(new_repo gldir); mkdir -p "$R/src" "$R/tests" "$R/local"
   KSG=$(sendgrid_key); KG=$(groq_key); KA=$(anthropic_key); KM=$(plain_key)
-  printf 'sg = "%s"\ngroq = "%s"\nmistral_api_key = "%s"\nant = "%s"\n' "$KSG" "$KG" "$KM" "$KA" > "$R/src/app.py"
+  printf 'sg = "%s"\ngroq_api_key = "%s"\nmistral_api_key = "%s"\nanthropic_api_key = "%s"\n' "$KSG" "$KG" "$KM" "$KA" > "$R/src/app.py"
+  KO=$(openai_key); printf 'openai_api_key = "%s"\n' "$KO" > "$R/src/only.py"   # generic rule fires here too
   K2=$(sendgrid_key); printf 'sg = "%s"\n' "$K2" > "$R/tests/test_x.py"
   K3=$(sendgrid_key); printf 'sg = "%s"\n' "$K3" > "$R/local/k.py"
   printf 'local/\n.env\n' > "$R/.gitignore"; commit "$R"
@@ -312,10 +313,13 @@ if command -v gitleaks >/dev/null 2>&1; then
     expect secret-in-file "tests/test_x.py:1" MEDIUM
     expect secret-in-file "local/k.py:1" LOW
     expect_lines "secret-in-file | src/app.py:4 |" 1                # built-in and gitleaks: listed once
+    expect_lines "secret-in-file | src/app.py:2 |" 1                # gitleaks' generic rule does not repeat a built-in find
+    expect_lines "secret-in-file | src/only.py:1 |" 1
+    expect_lines "secret-in-git-history | src/only.py@" 1
   else
     expect gitleaks "" ERROR
   fi
-  for k in "$KSG" "$KG" "$KM" "$KA" "$K2" "$K3"; do expect_masked "$k"; done
+  for k in "$KSG" "$KG" "$KM" "$KA" "$K2" "$K3" "$KO"; do expect_masked "$k"; done
 else
   echo "  skip gitleaks-dir case (gitleaks not installed)"
 fi
