@@ -1,2 +1,4 @@
 # Test fixtures build fake leaks on purpose.
 tests/*
+# The benchmark builds fake leaks at run time and quotes leak patterns in its docs.
+benchmark/*
