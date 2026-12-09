@@ -12,16 +12,16 @@ Built by [Korelex](https://korelex.ai) after a founder in our community lost abo
 
 | Check | Severity | Finds |
 |---|---|---|
-| `secret-in-file` | High / Medium / Low | Anthropic, OpenAI, OpenRouter, Google (Gemini/Maps/Firebase), Groq, xAI, AWS, Hugging Face, GitHub, Stripe (live) and Slack keys, GCP service-account JSON and private keys in your files. With gitleaks installed, also its ~150 other key types, such as SendGrid, Supabase service-role keys and generic keys (Mistral, Azure OpenAI) |
+| `secret-in-file` | High / Medium / Low | Anthropic, OpenAI, OpenRouter, Google (Gemini/Maps/Firebase), Groq, xAI, Perplexity, Replicate, Fireworks, LangSmith, Pinecone, ElevenLabs, AWS, Hugging Face, GitHub, Stripe (live) and Slack keys, GCP service-account JSON and private keys in your files. Placeholders such as `sk-xxxx…` are skipped. With gitleaks installed, also its ~150 other key types, such as SendGrid, Supabase service-role keys and most generic keys (Mistral, Cohere, Together; Azure OpenAI's 32-hex keys only sometimes) |
 | `secret-in-git-history` | High | Keys in any commit, even if the file was deleted later |
 | `env-file-in-git`, `env-file-in-git-history` | High | `.env` files that are, or ever were, committed |
-| `public-env-prefix` | High | Secret-looking `VITE_`, `NEXT_PUBLIC_`, `REACT_APP_`, `EXPO_PUBLIC_` and similar variables, which are inlined into browser code |
+| `public-env-prefix` | High / Low | Secret-looking `VITE_`, `NEXT_PUBLIC_`, `REACT_APP_`, `EXPO_PUBLIC_` and similar variables, which are inlined into browser code. Keys that are public by design (Supabase anon, Stripe publishable, Firebase web) are Low, with what to check; a Supabase `service_role` key is High |
 | `llm-call-from-browser` | High | `dangerouslyAllowBrowser: true` in source or built bundles |
 | `secret-in-build-output` | High | Keys inside `dist/`, `build/`, `.next/` and other build output, including monorepo sub-apps |
 | `docker-copies-env` | High | `COPY . .` (with or without flags) and no `.env` in `.dockerignore` |
 | `docker-secret-in-layer` | Medium | Secrets passed through `ENV` or `ARG` |
 | `ci-may-print-secrets` | Medium | `printenv`, `env`, `set -x` or echoing secrets in CI config |
-| `logs-env` | Medium | Logging `process.env`, `os.environ` or key variables |
+| `logs-env` | Medium | Logging `process.env`, `os.environ`, a key variable or an env lookup of a key. A message that only names the variable (`"OPENAI_API_KEY is not set"`) is not a finding |
 | `gitignore` | Medium | `.env` not ignored by git |
 | `key-sprawl` | Low | The same key variable used in many files |
 
@@ -42,7 +42,7 @@ Start a new Claude Code session, open your repo and ask: **"check this repo for 
 
 - bash 3.2 or later (the macOS default works), git, and the usual Unix tools (`awk`, `sed`, `find`, `sort`, `cut`)
 - `ripgrep` (any build) or `grep` (GNU or BSD). No PCRE2 needed.
-- Optional: [gitleaks](https://github.com/gitleaks/gitleaks) adds about 150 more key types to the scan of current files and of git history. Without it, keys with no fixed prefix (Mistral, Azure OpenAI, Supabase service-role JWTs) are not found. On macOS: `brew install gitleaks`. On Linux, prefer the release binary. The snap package cannot read repos in hidden folders or outside `$HOME`; the scanner reports an ERROR line if that happens.
+- Optional: [gitleaks](https://github.com/gitleaks/gitleaks) adds about 150 more key types to the scan of current files and of git history. Without it, keys with no fixed prefix (Mistral, Cohere, Together, Azure OpenAI, Supabase service-role JWTs) are not found. On macOS: `brew install gitleaks`. On Linux, prefer the release binary. The snap package cannot read repos in hidden folders or outside `$HOME`; the scanner reports an ERROR line if that happens.
 - Optional: `python3`, needed only to read gitleaks output.
 
 ## Use the scanner without Claude
@@ -82,6 +82,10 @@ Exit codes: `0` no findings, `1` findings, `2` a check failed to run. You can us
 ## What it does not cover
 
 Cloud IAM (who can read your secrets), API-key restrictions in Google Cloud, developer laptops, third-party tools that hold your keys, and runtime logs outside the repo. A clean result means none of the common patterns were found, not that no key has leaked.
+
+## How it compares
+
+See [`benchmark/RESULTS.md`](benchmark/RESULTS.md) for a reproducible comparison with gitleaks, TruffleHog and detect-secrets. In short: it finds AI-app leak paths those tools don't look for (browser-exposed keys, Docker, CI and logging), and uses gitleaks for broad key coverage. It works best alongside gitleaks, not instead of it.
 
 ## Contributing
 

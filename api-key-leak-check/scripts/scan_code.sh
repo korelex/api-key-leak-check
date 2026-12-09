@@ -129,11 +129,20 @@ PATTERNS=(
   "AWS access key|(AKIA|ASIA)[0-9A-Z]{16}|token"
   "Hugging Face token|hf_[A-Za-z0-9]{30,}|token"
   "GitHub token|(gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{60,})|token"
+  "Perplexity API key|pplx-[A-Za-z0-9]{40,}|token"
+  "Replicate API token|r8_[A-Za-z0-9]{30,}|token"
+  "Fireworks AI API key|fw_[A-Za-z0-9]{20,}|token"
+  "LangSmith API key|lsv2_(pt|sk)_[a-f0-9]{32}_[a-f0-9]{10}|token"
+  "Pinecone API key|pcsk_[A-Za-z0-9]{4,}_[A-Za-z0-9]{40,}|token"
+  "ElevenLabs API key|sk_[a-f0-9]{48}|token"
   "Stripe live secret key|(sk|rk)_live_[A-Za-z0-9]{20,}|token"
   "Slack token|(xox[abposr]-|xapp-)[A-Za-z0-9-]{20,}|token"
   "GCP service-account JSON|\"type\"[[:space:]]*:[[:space:]]*\"service_account\"|marker"
-  "Private key|-----BEGIN ([A-Z]+ )?PRIVATE KEY-----|marker"
+  "Private key|-----BEGIN ([A-Z]+ )?PRIVATE KEY-----([[:space:]]*$|(\\\\)+n)|marker"
 )
+# The private-key marker must end its line or be followed by an escaped
+# newline (a key inside JSON), so code that only checks for the header
+# (if "-----BEGIN PRIVATE KEY-----" in s) is not a finding.
 p_name() { echo "${1%%|*}"; }
 p_rx()   { local r="${1#*|}"; echo "${r%|*}"; }
 p_kind() { echo "${1##*|}"; }
@@ -144,7 +153,18 @@ p_full_rx() {
 # Strip the one boundary character the token regex may have captured.
 clean_val() { local v="$1"; case "$v" in [!A-Za-z0-9_-]*) v="${v#?}";; esac; echo "$v"; }
 # OpenAI's pattern also matches Anthropic and OpenRouter keys; drop those (no lookahead in ERE).
-skip_val() { [ "$1" = "OpenAI API key" ] && case "$2" in sk-ant-*|sk-or-*) return 0;; esac; return 1; }
+# Placeholders (sk-xxxx…, sk-proj-XXXXXXXX…, …EXAMPLE) are not keys: a run of
+# 8 identical characters, a counting sequence or a placeholder word. A random
+# key almost never has these. The value goes through a pipe, never argv.
+is_placeholder() {
+  case "$1" in *[Ee][Xx][Aa][Mm][Pp][Ll][Ee]*|*[Pp][Ll][Aa][Cc][Ee][Hh][Oo][Ll][Dd][Ee][Rr]*|*[Yy][Oo][Uu][Rr][_-][Kk][Ee][Yy]*|*0123456789*|*1234567890*|*abcdefghij*|*ABCDEFGHIJ*) return 0;; esac
+  printf '%s\n' "$1" | grep -qE '(.)\1{7}'
+}
+skip_val() {
+  [ "$1" = "OpenAI API key" ] && case "$2" in sk-ant-*|sk-or-*) return 0;; esac
+  case "$2" in -----BEGIN*|*'"service_account"'*|*"'service_account'"*) return 1;; esac
+  is_placeholder "$2"
+}
 describe() { # name kind value
   if [ "$2" = "token" ]; then echo "$1 ($(mask "$3"))"; else echo "$1"; fi
 }
@@ -287,6 +307,8 @@ IGNORED_NOTE="gitignored local file; only a risk if it is copied, built or deplo
 is_env_file() { case "${1##*/}" in .env|.env.*) return 0;; esac; return 1; }
 
 is_doc() { case "$1" in *.md|*.mdx|*.txt|*.rst|*.adoc) return 0;; esac; return 1; }
+# Saved data, not code that runs in a browser (eval results, scraped snippets).
+is_data() { case "$1" in *.json|*.jsonl|*.ndjson|*.csv|*.tsv|*.log|*.ipynb|*.parquet) return 0;; esac; return 1; }
 path_is_test() {
   case "$1" in
     *.example|*.sample|*.template|*.dist) return 0;;
@@ -494,7 +516,19 @@ if hits=$(search "$PUB_RX" .); then
       PUBLIC_KEY|PUBLIC_KEY_*) continue;;
       PUBLIC_*) case "$file" in *.py|*.go|*.java|*.kt|*.rb|*.rs|*.php|*.cs|*.swift|*.c|*.h|*.cc|*.cpp|*.hpp|*.scala) continue;; esac;;
     esac
-    if path_is_test "$file"; then emit "LOW" "public-env-prefix" "$file:$line" "$var (test/example path)"
+    # Names like NEXT_PUBLIC_OPENAI_ORGANIZATION_ID or VITE_OPENAI_BASE_URL hold no secret.
+    case "$var" in *KEY*|*SECRET*|*TOKEN*) ;;
+      *_ID|*_IDS|*_URL|*_URI|*_ORG|*_ORGANIZATION*|*_MODEL*|*_ENDPOINT|*_REGION|*_VERSION|*_BASE*|*_HOST|*_ENABLED|*_DEPLOYMENT*) continue;; esac
+    pub_note=""
+    case "$var" in
+      *SERVICE_ROLE*|*SERVICE_KEY*)
+        emit "HIGH" "public-env-prefix" "$file:$line" "$var — a service-role key in browser code bypasses Row Level Security; use it only on the server"; continue;;
+      *SUPABASE*ANON*|*ANON_KEY*) pub_note="Supabase anon keys are public by design; safe only if Row Level Security is on for every table";;
+      *FIREBASE*) pub_note="Firebase web keys are public by design; restrict the key in Google Cloud, and note it can call Gemini if that API is enabled on the project";;
+      *PUBLISHABLE*|*SITE_KEY*|*POSTHOG*|*SEARCH_ONLY*|*SEARCH_KEY*|*MAPBOX*|*MAPS*) pub_note="meant to be public; check it is the public variant of the key";;
+    esac
+    if [ -n "$pub_note" ]; then emit "LOW" "public-env-prefix" "$file:$line" "$var ($pub_note)"
+    elif path_is_test "$file"; then emit "LOW" "public-env-prefix" "$file:$line" "$var (test/example path)"
     elif ! is_env_file "$file" && is_ignored "$file"; then emit "LOW" "public-env-prefix" "$file:$line" "$var ($IGNORED_NOTE)"
     else emit "HIGH" "public-env-prefix" "$file:$line" "$var — this prefix ships the value to the browser"; fi
   done < <(printf '%s\n' "$hits" | sort -u)
@@ -507,7 +541,7 @@ if hits=$(search "$BROWSER_RX" .); then
   while IFS= read -r hit; do
     [ -z "$hit" ] && continue
     file="${hit%%:*}"; rest="${hit#*:}"
-    is_doc "$file" && continue; file="${file#./}"
+    is_doc "$file" && continue; is_data "$file" && continue; file="${file#./}"
     if path_is_test "$file"; then emit "LOW" "llm-call-from-browser" "$file:${rest%%:*}" "dangerouslyAllowBrowser in a test/example path"
     elif is_ignored "$file"; then emit "LOW" "llm-call-from-browser" "$file:${rest%%:*}" "dangerouslyAllowBrowser ($IGNORED_NOTE)"
     else emit "HIGH" "llm-call-from-browser" "$file:${rest%%:*}" "dangerouslyAllowBrowser enabled — the API key is exposed to every user"; fi
@@ -601,8 +635,48 @@ for f in .github/workflows/*.yml .github/workflows/*.yaml .gitlab-ci.yml bitbuck
 done
 
 # ---------- 6. Logging of secrets / env ----------
-LOG_RX='(console\.(log|error|warn|info|debug)|(^|[^A-Za-z0-9_.])print|logger\.[a-z]+|logging\.[a-z]+)[[:space:]]*\(.*(process\.env[[:space:]]*\)|os\.environ[[:space:]]*\)|API_KEY|SECRET|ANTHROPIC|OPENAI_API|GEMINI_API)'
+# Stage 1 (search): a log call, then anything env- or key-like on the same line.
+# Stage 2 (log_filter): read the line from the log call on, blank out string
+# literals (keeping f-string and template ${} parts), and keep the hit only if
+# the call logs the env object, a key variable, or an env lookup of a key.
+# So a message that only names a key variable is not a finding; logging the variable is.
+LOG_CALL='(console\.[a-z]+|(^|[^A-Za-z0-9_.])(print|println|printf|pprint|puts)|(^|[^A-Za-z0-9_])(logger|logging|log|LOGGER|LOG)\.[A-Za-z]+|fmt\.Print[a-z]*)[[:space:]]*\('
+LOG_RX="$LOG_CALL.*(process\.env|os\.environ|getenv|[Aa][Pp][Ii]_?[Kk][Ee][Yy]|SECRET|[Ss]ecret[A-Z_]|_TOKEN|ANTHROPIC|OPENAI_API|GEMINI_API)"
+log_filter() { # file:line:match lines on stdin -> the ones that really log a secret
+  awk '
+    function strip(s,   o, i, n, c, q, d) {
+      o = ""; q = ""; d = 0; n = length(s)
+      for (i = 1; i <= n; i++) {
+        c = substr(s, i, 1)
+        if (q == "") { if (c == "\"" || c == "\047" || c == "`") { q = c; o = o " " } else o = o c; continue }
+        if (c == "\\") { i++; continue }
+        if (d > 0) { if (c == "}") { d--; o = o " " } else o = o c; continue }
+        if (c == "{") { d++; o = o " "; continue }
+        if (c == q) { q = ""; o = o " " }
+      }
+      return o
+    }
+    # Read all hits first, then each file once, keeping only the lines asked for.
+    {
+      n++; hit[n] = $0
+      i = index($0, ":"); f = substr($0, 1, i - 1); r = substr($0, i + 1)
+      hf[n] = f; hl[n] = substr(r, 1, index(r, ":") - 1) + 0; want[f, hl[n]] = 1; files[f] = 1
+    }
+    END {
+      for (f in files) { k = 0; while ((getline l < f) > 0) { k++; if ((f, k) in want) line[f, k] = l } close(f) }
+      for (h = 1; h <= n; h++) if (logs_secret(line[hf[h], hl[h]])) print hit[h]
+    }
+    function logs_secret(t,   raw, s) {
+      if (!match(t, /(console\.[a-z]+|print|println|printf|pprint|puts|logger\.[A-Za-z]+|logging\.[A-Za-z]+|log\.[A-Za-z]+|LOGGER\.[A-Za-z]+|LOG\.[A-Za-z]+|fmt\.Print[a-z]*)[ \t]*\(/)) return 0
+      raw = substr(t, RSTART); s = strip(raw)
+      if (s ~ /[Aa][Pp][Ii]_?[Kk][Ee][Yy]|SECRET|[Ss]ecret[A-Z_]|_TOKEN|ANTHROPIC|OPENAI_API|GEMINI_API/) return 1
+      if (s ~ /(process\.env|os\.environ)[ \t]*([),}]|$)/) return 1
+      if (s ~ /getenv|environ(\[|\.get)|process\.env\[/ && raw ~ /KEY|SECRET|TOKEN|[Kk]ey|[Ss]ecret|[Tt]oken/) return 1
+      return 0
+    }'
+}
 if hits=$(search "$LOG_RX" .); then
+  hits=$(printf '%s\n' "$hits" | grep -v '^$' | log_filter)
   prime_hits "$hits"
   # Sorted by path and line: ripgrep's file order changes between runs, and the
   # cap below must keep the same 50 every time.
@@ -636,8 +710,10 @@ done
 
 # ---------- Output ----------
 # By severity, then by text, so the same repo always gives the same output.
+# Duplicates are dropped first, and the SUMMARY counts the lines actually shown.
 awk -F' [|] ' '!seen[$0]++ { o=($1=="ERROR")?0:($1=="HIGH")?1:($1=="MEDIUM")?2:($1=="LOW")?3:4; print o "\t" $0 }' "$OUT" \
-  | LC_ALL=C sort -t"$(printf '\t')" -k1,1n -k2 | cut -f2-
+  | LC_ALL=C sort -t"$(printf '\t')" -k1,1n -k2 | cut -f2- > "$WORK/shown"
+cat "$WORK/shown"; OUT="$WORK/shown"
 H=$(grep -c '^HIGH ' "$OUT"); M=$(grep -c '^MEDIUM ' "$OUT"); L=$(grep -c '^LOW ' "$OUT"); E=$(grep -c '^ERROR ' "$OUT")
 FOUND=$((H + M + L))
 IGN=0; [ -f "$WORK/ignored" ] && IGN=$(grep -c . "$WORK/ignored")

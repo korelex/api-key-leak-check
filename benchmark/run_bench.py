@@ -144,7 +144,15 @@ def main(corpus, outdir):
         "detect-secrets": run([DETECT_SECRETS, "--version"])[0].strip(),
     }
     results = {"versions": versions, "cases": cases, "runs": {}}
+    # ONLY="tool,tool" re-runs just those tools and keeps the others from an
+    # earlier results.json in OUT_DIR (the other scanners did not change).
+    only = [t for t in os.environ.get("ONLY", "").split(",") if t]
+    prev = os.path.join(outdir, "results.json")
+    if only and os.path.exists(prev):
+        results["runs"] = json.load(open(prev))["runs"]
     for tool, fn in TOOLS.items():
+        if only and tool not in only:
+            continue
         rawdir = os.path.join(outdir, "raw", re.sub(r"[^a-z0-9]+", "-", tool.lower()).strip("-"))
         os.makedirs(rawdir, exist_ok=True)
         per = {}
@@ -161,7 +169,7 @@ def main(corpus, outdir):
         with ThreadPoolExecutor(max_workers=int(os.environ.get("JOBS", "4"))) as ex:
             for cid, r in ex.map(one, cases):
                 per[cid] = r
-        results["runs"][tool] = per
+            results["runs"][tool] = per
         print(f"ran {tool}", file=sys.stderr)
     with open(os.path.join(outdir, "results.json"), "w") as fh:
         json.dump(results, fh, indent=1)

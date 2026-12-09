@@ -5,6 +5,13 @@
 Fixes from internal testing of v1. On Ubuntu/Debian with ripgrep from apt, v1 caught 4 of 7 planted leaks and reported no errors. v1.1 catches 7 of 7 there, and with grep only.
 
 ### Fixed
+- **Noise found by the benchmark** (`benchmark/RESULTS.md`), on real AI repos:
+  - Placeholder keys (`sk-xxxx…`, `sk-proj-XXXXXXXX…`, `…EXAMPLE`, counting sequences) were reported as real keys. They are now skipped.
+  - `logs-env` flagged messages that only name a key variable, such as `print("OPENAI_API_KEY is not set")` and help text. It now flags a log call only when it logs the env object, a key variable, or an env lookup of a key. It now also knows loggers named `log`, and lower-case `api_key` / `apiKey`.
+  - Public-by-design keys behind a public prefix (Supabase anon, Stripe publishable, Firebase web config, PostHog, map and search keys) were HIGH. They are now LOW, with what to check (Row Level Security for Supabase, key restrictions for Firebase). A Supabase `service_role` key behind a public prefix stays HIGH.
+  - The private-key marker matched code that only checks for the header (`if "-----BEGIN PRIVATE KEY-----" in s`). A header must now end its line or be followed by an escaped newline.
+  - `dangerouslyAllowBrowser` in saved data (`.json`, `.jsonl`, `.csv`, `.ipynb`, logs) is no longer reported as browser code.
+  - The SUMMARY count included duplicate lines that the output itself dropped. It now counts the lines shown.
 - **The Claude skill read flagged files, so full keys reached the model.** Step 4 told Claude to open each HIGH finding. Claude now checks findings only through `scan_code.sh --context`, which masks every line, and is told never to open flagged files or commits. The README now says what Claude sees instead of "nothing leaves your machine".
 - **OpenRouter keys were labeled as OpenAI keys**, so users would rotate a key at the wrong provider. They now have their own pattern.
 - **Results changed from run to run with ripgrep.** ripgrep searches files in parallel, so when `logs-env` had more than 50 LOW matches, which 50 were listed was random, and one regression test failed about 1 run in 20. Matches are now sorted before the cap, and all output is sorted.
@@ -26,6 +33,8 @@ Fixes from internal testing of v1. On Ubuntu/Debian with ripgrep from apt, v1 ca
 - History findings now show the file and commit (`.env@5c2e74b3`).
 
 ### Added
+- Built-in patterns for Perplexity (`pplx-`), Replicate (`r8_`), Fireworks (`fw_`), LangSmith (`lsv2_`), Pinecone (`pcsk_`) and ElevenLabs (`sk_` + 48 hex), so they are found without gitleaks.
+- `benchmark/`: a reproducible benchmark against gitleaks, TruffleHog and detect-secrets, with a seeded corpus of AI-app leaks.
 - Patterns for Groq (`gsk_`), xAI (`xai-`), OpenRouter (`sk-or-v1-`), Stripe live keys (`sk_live_`, `rk_live_`) and Slack tokens (`xox…-`, `xapp-`).
 - gitleaks now also scans current files (`gitleaks dir`), not only git history, so its ~150 key types (SendGrid, Supabase, generic keys such as Mistral and Azure OpenAI) are found on disk too. Findings the built-in patterns already made are not repeated.
 - `--context FILE:LINE` prints the lines around a finding with every key-shaped value masked, and also any token of 32 or more characters.

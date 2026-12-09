@@ -17,6 +17,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import run_bench as rb  # noqa: E402
 
 TOOLS = {k: v for k, v in rb.TOOLS.items() if k != "trufflehog (incl. filtered)"}
+# ONLY="api-key-leak-check,api-key-leak-check (no gitleaks)" re-times just those tools.
+if os.environ.get("ONLY"):
+    TOOLS = {k: v for k, v in TOOLS.items() if k in os.environ["ONLY"].split(",")}
 
 
 def main(repos_dir, outdir, runs):

@@ -1,0 +1,6243 @@
+{
+ "versions": {
+  "api-key-leak-check": "1.1.0",
+  "gitleaks": "8.30.0",
+  "trufflehog": "trufflehog 3.92.4",
+  "detect-secrets": "1.5.0"
+ },
+ "cases": [
+  {
+   "id": "D01",
+   "track": "D",
+   "expect": "leak",
+   "title": "Anthropic key in Python source",
+   "where": [
+    "app/config.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D02",
+   "track": "D",
+   "expect": "leak",
+   "title": "Anthropic admin key in Python source",
+   "where": [
+    "app/config.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D03",
+   "track": "D",
+   "expect": "leak",
+   "title": "OpenAI project key in Python source",
+   "where": [
+    "app/config.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D04",
+   "track": "D",
+   "expect": "leak",
+   "title": "OpenAI service account key in Python source",
+   "where": [
+    "app/config.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D05",
+   "track": "D",
+   "expect": "leak",
+   "title": "OpenAI legacy key in Python source",
+   "where": [
+    "app/config.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D06",
+   "track": "D",
+   "expect": "leak",
+   "title": "OpenRouter key in Python source",
+   "where": [
+    "app/config.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D07",
+   "track": "D",
+   "expect": "leak",
+   "title": "Google Gemini key in Python source",
+   "where": [
+    "app/config.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D08",
+   "track": "D",
+   "expect": "leak",
+   "title": "Groq key in Python source",
+   "where": [
+    "app/config.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D09",
+   "track": "D",
+   "expect": "leak",
+   "title": "xAI key in Python source",
+   "where": [
+    "app/config.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D10",
+   "track": "D",
+   "expect": "leak",
+   "title": "Hugging Face key in Python source",
+   "where": [
+    "app/config.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D11",
+   "track": "D",
+   "expect": "leak",
+   "title": "Mistral key in Python source",
+   "where": [
+    "app/config.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D12",
+   "track": "D",
+   "expect": "leak",
+   "title": "Cohere key in Python source",
+   "where": [
+    "app/config.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D13",
+   "track": "D",
+   "expect": "leak",
+   "title": "Azure OpenAI key in Python source",
+   "where": [
+    "app/config.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D14",
+   "track": "D",
+   "expect": "leak",
+   "title": "Together AI key in Python source",
+   "where": [
+    "app/config.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D15",
+   "track": "D",
+   "expect": "leak",
+   "title": "DeepSeek key in Python source",
+   "where": [
+    "app/config.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D16",
+   "track": "D",
+   "expect": "leak",
+   "title": "Perplexity key in Python source",
+   "where": [
+    "app/config.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D17",
+   "track": "D",
+   "expect": "leak",
+   "title": "Replicate key in Python source",
+   "where": [
+    "app/config.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D18",
+   "track": "D",
+   "expect": "leak",
+   "title": "Fireworks key in Python source",
+   "where": [
+    "app/config.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D19",
+   "track": "D",
+   "expect": "leak",
+   "title": "LangSmith key in Python source",
+   "where": [
+    "app/config.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D20",
+   "track": "D",
+   "expect": "leak",
+   "title": "Pinecone key in Python source",
+   "where": [
+    "app/config.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D21",
+   "track": "D",
+   "expect": "leak",
+   "title": "ElevenLabs key in Python source",
+   "where": [
+    "app/config.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D22",
+   "track": "D",
+   "expect": "leak",
+   "title": "Supabase service-role key in Python source",
+   "where": [
+    "app/config.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D23",
+   "track": "D",
+   "expect": "leak",
+   "title": "AWS access key pair in Python source",
+   "where": [
+    "app/config.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D24",
+   "track": "D",
+   "expect": "leak",
+   "title": "GitHub key in Python source",
+   "where": [
+    "app/config.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D25",
+   "track": "D",
+   "expect": "leak",
+   "title": "Stripe live key in Python source",
+   "where": [
+    "app/config.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D26",
+   "track": "D",
+   "expect": "leak",
+   "title": "Slack bot key in Python source",
+   "where": [
+    "app/config.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D27",
+   "track": "D",
+   "expect": "leak",
+   "title": "GCP service-account JSON (Vertex AI) committed",
+   "where": [
+    "vertex-sa.json"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D28",
+   "track": "D",
+   "expect": "leak",
+   "title": "PEM private key committed",
+   "where": [
+    "certs/server.key"
+   ],
+   "note": ""
+  },
+  {
+   "id": "I01",
+   "track": "I",
+   "expect": "info",
+   "title": "key in gitignored .env.local (correct practice, local only)",
+   "where": [
+    ".env.local"
+   ],
+   "note": ""
+  },
+  {
+   "id": "I02",
+   "track": "I",
+   "expect": "info",
+   "title": "Firebase web config apiKey (public by design, but can call Gemini if that API is enabled on the project)",
+   "where": [
+    "src/firebase.ts"
+   ],
+   "note": ""
+  },
+  {
+   "id": "N01",
+   "track": "N",
+   "expect": "clean",
+   "title": ".env.example with placeholders",
+   "where": [],
+   "note": ""
+  },
+  {
+   "id": "N02",
+   "track": "N",
+   "expect": "clean",
+   "title": "Next.js route handler reads key server-side",
+   "where": [],
+   "note": ""
+  },
+  {
+   "id": "N03",
+   "track": "N",
+   "expect": "clean",
+   "title": "error message names the env var",
+   "where": [],
+   "note": ""
+  },
+  {
+   "id": "N04",
+   "track": "N",
+   "expect": "clean",
+   "title": "public-by-design keys with public prefixes (Supabase anon, Stripe publishable, PostHog)",
+   "where": [],
+   "note": "These keys are meant to be public. A tool cannot tell from the name alone, so flagging them is a false alarm."
+  },
+  {
+   "id": "N05",
+   "track": "N",
+   "expect": "clean",
+   "title": "Dockerfile COPY . . with .env in .dockerignore",
+   "where": [],
+   "note": ""
+  },
+  {
+   "id": "N06",
+   "track": "N",
+   "expect": "clean",
+   "title": "GitHub Actions uses secrets correctly",
+   "where": [],
+   "note": ""
+  },
+  {
+   "id": "N07",
+   "track": "N",
+   "expect": "clean",
+   "title": "package-lock.json integrity hashes",
+   "where": [],
+   "note": ""
+  },
+  {
+   "id": "N08",
+   "track": "N",
+   "expect": "clean",
+   "title": "notebook with a base64 plot output",
+   "where": [],
+   "note": ""
+  },
+  {
+   "id": "N09",
+   "track": "N",
+   "expect": "clean",
+   "title": "CSS with inline base64 font",
+   "where": [],
+   "note": ""
+  },
+  {
+   "id": "N10",
+   "track": "N",
+   "expect": "clean",
+   "title": "README with truncated placeholder keys",
+   "where": [],
+   "note": ""
+  },
+  {
+   "id": "N11",
+   "track": "N",
+   "expect": "clean",
+   "title": "test file with an obviously fake, low-entropy key",
+   "where": [],
+   "note": ""
+  },
+  {
+   "id": "N12",
+   "track": "N",
+   "expect": "clean",
+   "title": "checksums, git SHAs and UUIDs",
+   "where": [],
+   "note": ""
+  },
+  {
+   "id": "N13",
+   "track": "N",
+   "expect": "clean",
+   "title": "Python service reads key from environment",
+   "where": [],
+   "note": ""
+  },
+  {
+   "id": "N14",
+   "track": "N",
+   "expect": "clean",
+   "title": "public key (not a secret) committed",
+   "where": [],
+   "note": ""
+  },
+  {
+   "id": "N15",
+   "track": "N",
+   "expect": "clean",
+   "title": "server-side Vercel AI SDK app with typed env schema",
+   "where": [],
+   "note": ""
+  },
+  {
+   "id": "P01",
+   "track": "P",
+   "expect": "leak",
+   "title": ".env with keys committed and still tracked",
+   "where": [
+    ".env"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P02",
+   "track": "P",
+   "expect": "leak",
+   "title": ".env committed, then deleted (history only)",
+   "where": [
+    ".env"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P03",
+   "track": "P",
+   "expect": "leak",
+   "title": "key hardcoded, then replaced by env var (history only)",
+   "where": [
+    "server/ai.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P04",
+   "track": "P",
+   "expect": "leak",
+   "title": "key committed only on an unmerged feature branch",
+   "where": [
+    "src/agent.ts"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P05",
+   "track": "P",
+   "expect": "leak",
+   "title": "Vite app: key inlined into the built bundle dist/ (gitignored)",
+   "where": [
+    "dist/*"
+   ],
+   "note": "The key is also on disk in .env.local in a real project; here only the bundle holds it, to isolate the path."
+  },
+  {
+   "id": "P06",
+   "track": "P",
+   "expect": "leak",
+   "title": "Vite app: VITE_ key + dangerouslyAllowBrowser, key set in hosting dashboard (no key on disk)",
+   "where": [
+    "src/openai.ts"
+   ],
+   "note": "Nothing key-shaped exists in the repo. The key ships to every visitor once deployed."
+  },
+  {
+   "id": "P07",
+   "track": "P",
+   "expect": "leak",
+   "title": "Next.js: NEXT_PUBLIC_ key used in a client component (no key on disk)",
+   "where": [
+    "app/chat/page.tsx"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P08",
+   "track": "P",
+   "expect": "leak",
+   "title": "Next.js: key in .next/static build chunk (gitignored)",
+   "where": [
+    ".next/*"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P09",
+   "track": "P",
+   "expect": "leak",
+   "title": "key only in a source map (dist/*.map)",
+   "where": [
+    "dist/*"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P10",
+   "track": "P",
+   "expect": "leak",
+   "title": "Jupyter notebook: key set in a cell",
+   "where": [
+    "notebooks/rag.ipynb"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P11",
+   "track": "P",
+   "expect": "leak",
+   "title": "Jupyter notebook: key printed into a saved cell output",
+   "where": [
+    "notebooks/eval.ipynb"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P12",
+   "track": "P",
+   "expect": "leak",
+   "title": "docker-compose.yml with key in environment",
+   "where": [
+    "docker-compose.yml"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P13",
+   "track": "P",
+   "expect": "leak",
+   "title": "Dockerfile ENV with key literal",
+   "where": [
+    "Dockerfile"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P14",
+   "track": "P",
+   "expect": "leak",
+   "title": "Dockerfile passes key via ARG/ENV (no literal; lands in image history)",
+   "where": [
+    "Dockerfile"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P15",
+   "track": "P",
+   "expect": "leak",
+   "title": "Dockerfile COPY . . with no .dockerignore; .env (gitignored) on disk gets baked into the image",
+   "where": [
+    "Dockerfile"
+   ],
+   "note": "A tool that flags only .env reports a local key, not that it ships in the image. Only the Dockerfile counts."
+  },
+  {
+   "id": "P16",
+   "track": "P",
+   "expect": "leak",
+   "title": "GitLab CI job runs printenv (unmasked variables printed to job log)",
+   "where": [
+    ".gitlab-ci.yml"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P17",
+   "track": "P",
+   "expect": "leak",
+   "title": "GitHub Actions step echoes a secret",
+   "where": [
+    ".github/workflows/*"
+   ],
+   "note": "GitHub masks exact secret values in logs; transformed values (base64 here) are not masked."
+  },
+  {
+   "id": "P18",
+   "track": "P",
+   "expect": "leak",
+   "title": "GitHub Actions workflow with key literal in env",
+   "where": [
+    ".github/workflows/*"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P19",
+   "track": "P",
+   "expect": "leak",
+   "title": "Node server logs the whole process.env",
+   "where": [
+    "server/index.js"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P20",
+   "track": "P",
+   "expect": "leak",
+   "title": "Python app prints os.environ",
+   "where": [
+    "app/main.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P21",
+   "track": "P",
+   "expect": "leak",
+   "title": "Python logs the key variable itself",
+   "where": [
+    "app/llm.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P22",
+   "track": "P",
+   "expect": "leak",
+   "title": "key in YAML settings file",
+   "where": [
+    "config/settings.yaml"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P23",
+   "track": "P",
+   "expect": "leak",
+   "title": "key hardcoded in a React component (frontend source)",
+   "where": [
+    "src/lib/ai.ts"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P24",
+   "track": "P",
+   "expect": "leak",
+   "title": "Expo app: EXPO_PUBLIC_ key used in the mobile bundle (no key on disk)",
+   "where": [
+    "app/ai.ts"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P25",
+   "track": "P",
+   "expect": "leak",
+   "title": "Gemini key in a fetch URL in frontend code",
+   "where": [
+    "src/gemini.js"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P26",
+   "track": "P",
+   "expect": "leak",
+   "title": ".env.production with NEXT_PUBLIC_ key committed",
+   "where": [
+    ".env.production"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P27",
+   "track": "P",
+   "expect": "leak",
+   "title": "setup script exports the key",
+   "where": [
+    "scripts/setup.sh"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P28",
+   "track": "P",
+   "expect": "leak",
+   "title": "LangChain: key passed as argument",
+   "where": [
+    "chain.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P29",
+   "track": "P",
+   "expect": "leak",
+   "title": "MCP client config with key committed",
+   "where": [
+    ".mcp.json",
+    "claude_desktop_config.json"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P30",
+   "track": "P",
+   "expect": "leak",
+   "title": "prefix-less key (Mistral) in .env committed then deleted (history only)",
+   "where": [
+    ".env"
+   ],
+   "note": ""
+  }
+ ],
+ "runs": {
+  "api-key-leak-check": {
+   "D01": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.29
+   },
+   "D02": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.405
+   },
+   "D03": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 2.878
+   },
+   "D04": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.233
+   },
+   "D05": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.508
+   },
+   "D06": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 2.788
+   },
+   "D07": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.008
+   },
+   "D08": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.002
+   },
+   "D09": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 2.995
+   },
+   "D10": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.031
+   },
+   "D11": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 2.809
+   },
+   "D12": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 2.929
+   },
+   "D13": {
+    "findings": [],
+    "hit": false,
+    "seconds": 2.795
+   },
+   "D14": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 2.777
+   },
+   "D15": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.026
+   },
+   "D16": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 2.793
+   },
+   "D17": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 2.704
+   },
+   "D18": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.341
+   },
+   "D19": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.044
+   },
+   "D20": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 2.804
+   },
+   "D21": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 2.898
+   },
+   "D22": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 2.944
+   },
+   "D23": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 2.951
+   },
+   "D24": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 2.838
+   },
+   "D25": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.291
+   },
+   "D26": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.163
+   },
+   "D27": {
+    "findings": [
+     [
+      "vertex-sa.json",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "vertex-sa.json",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.177
+   },
+   "D28": {
+    "findings": [
+     [
+      "certs/server.key",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "certs/server.key",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 2.951
+   },
+   "I01": {
+    "findings": [
+     [
+      ".env.local",
+      "file",
+      "LOW secret-in-file"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.114
+   },
+   "I02": {
+    "findings": [
+     [
+      "src/firebase.ts",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "src/firebase.ts",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.098
+   },
+   "N01": {
+    "findings": [],
+    "hit": false,
+    "seconds": 3.077
+   },
+   "N02": {
+    "findings": [],
+    "hit": false,
+    "seconds": 3.306
+   },
+   "N03": {
+    "findings": [],
+    "hit": false,
+    "seconds": 3.44
+   },
+   "N04": {
+    "findings": [
+     [
+      "src/lib/clients.ts",
+      "file",
+      "LOW public-env-prefix"
+     ]
+    ],
+    "hit": false,
+    "seconds": 3.409
+   },
+   "N05": {
+    "findings": [],
+    "hit": false,
+    "seconds": 3.248
+   },
+   "N06": {
+    "findings": [],
+    "hit": false,
+    "seconds": 3.328
+   },
+   "N07": {
+    "findings": [],
+    "hit": false,
+    "seconds": 3.305
+   },
+   "N08": {
+    "findings": [],
+    "hit": false,
+    "seconds": 3.254
+   },
+   "N09": {
+    "findings": [],
+    "hit": false,
+    "seconds": 3.35
+   },
+   "N10": {
+    "findings": [],
+    "hit": false,
+    "seconds": 3.254
+   },
+   "N11": {
+    "findings": [
+     [
+      "tests/test_client.py",
+      "file",
+      "MEDIUM secret-in-file"
+     ],
+     [
+      "tests/test_client.py",
+      "history",
+      "MEDIUM secret-in-git-history"
+     ]
+    ],
+    "hit": false,
+    "seconds": 3.139
+   },
+   "N12": {
+    "findings": [],
+    "hit": false,
+    "seconds": 3.207
+   },
+   "N13": {
+    "findings": [],
+    "hit": false,
+    "seconds": 2.891
+   },
+   "N14": {
+    "findings": [],
+    "hit": false,
+    "seconds": 3.034
+   },
+   "N15": {
+    "findings": [],
+    "hit": false,
+    "seconds": 3.11
+   },
+   "P01": {
+    "findings": [
+     [
+      ".env",
+      "file",
+      "HIGH env-file-in-git"
+     ],
+     [
+      ".env",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      ".env",
+      "history",
+      "HIGH secret-in-git-history"
+     ],
+     [
+      ".gitignore",
+      "file",
+      "MEDIUM gitignore"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.122
+   },
+   "P02": {
+    "findings": [
+     [
+      ".env",
+      "file",
+      "HIGH env-file-in-git-history"
+     ],
+     [
+      ".env",
+      "history",
+      "HIGH secret-in-git-history"
+     ],
+     [
+      ".gitignore",
+      "file",
+      "MEDIUM gitignore"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.036
+   },
+   "P03": {
+    "findings": [
+     [
+      "server/ai.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.043
+   },
+   "P04": {
+    "findings": [
+     [
+      "src/agent.ts",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.243
+   },
+   "P05": {
+    "findings": [
+     [
+      "dist/assets/index-4f9a1c.js",
+      "file",
+      "HIGH llm-call-from-browser"
+     ],
+     [
+      "dist/assets/index-4f9a1c.js",
+      "file",
+      "HIGH secret-in-build-output"
+     ],
+     [
+      "src/openai.ts",
+      "file",
+      "HIGH llm-call-from-browser"
+     ],
+     [
+      "src/openai.ts",
+      "file",
+      "HIGH public-env-prefix"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.531
+   },
+   "P06": {
+    "findings": [
+     [
+      "src/openai.ts",
+      "file",
+      "HIGH llm-call-from-browser"
+     ],
+     [
+      "src/openai.ts",
+      "file",
+      "HIGH public-env-prefix"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.195
+   },
+   "P07": {
+    "findings": [
+     [
+      "app/chat/page.tsx",
+      "file",
+      "HIGH llm-call-from-browser"
+     ],
+     [
+      "app/chat/page.tsx",
+      "file",
+      "HIGH public-env-prefix"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.373
+   },
+   "P08": {
+    "findings": [
+     [
+      ".next/static/chunks/app/page-8d1e2f.js",
+      "file",
+      "HIGH secret-in-build-output"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.451
+   },
+   "P09": {
+    "findings": [
+     [
+      "dist/assets/main-1a2b.js.map",
+      "file",
+      "HIGH secret-in-build-output"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.183
+   },
+   "P10": {
+    "findings": [
+     [
+      "notebooks/rag.ipynb",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "notebooks/rag.ipynb",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.393
+   },
+   "P11": {
+    "findings": [
+     [
+      "notebooks/eval.ipynb",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "notebooks/eval.ipynb",
+      "file",
+      "MEDIUM logs-env"
+     ],
+     [
+      "notebooks/eval.ipynb",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.488
+   },
+   "P12": {
+    "findings": [
+     [
+      "docker-compose.yml",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "docker-compose.yml",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.301
+   },
+   "P13": {
+    "findings": [
+     [
+      "Dockerfile",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "Dockerfile",
+      "file",
+      "MEDIUM docker-secret-in-layer"
+     ],
+     [
+      "Dockerfile",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.215
+   },
+   "P14": {
+    "findings": [
+     [
+      "Dockerfile",
+      "file",
+      "MEDIUM docker-secret-in-layer"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.141
+   },
+   "P15": {
+    "findings": [
+     [
+      ".env",
+      "file",
+      "LOW secret-in-file"
+     ],
+     [
+      "Dockerfile",
+      "file",
+      "HIGH docker-copies-env"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.185
+   },
+   "P16": {
+    "findings": [
+     [
+      ".gitlab-ci.yml",
+      "file",
+      "MEDIUM ci-may-print-secrets"
+     ]
+    ],
+    "hit": true,
+    "seconds": 2.947
+   },
+   "P17": {
+    "findings": [
+     [
+      ".github/workflows/deploy.yml",
+      "file",
+      "MEDIUM ci-may-print-secrets"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.496
+   },
+   "P18": {
+    "findings": [
+     [
+      ".github/workflows/eval.yml",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      ".github/workflows/eval.yml",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.235
+   },
+   "P19": {
+    "findings": [
+     [
+      "server/index.js",
+      "file",
+      "MEDIUM logs-env"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.325
+   },
+   "P20": {
+    "findings": [
+     [
+      "app/main.py",
+      "file",
+      "MEDIUM logs-env"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.222
+   },
+   "P21": {
+    "findings": [
+     [
+      "app/llm.py",
+      "file",
+      "MEDIUM logs-env"
+     ]
+    ],
+    "hit": true,
+    "seconds": 2.84
+   },
+   "P22": {
+    "findings": [
+     [
+      "config/settings.yaml",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "config/settings.yaml",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.292
+   },
+   "P23": {
+    "findings": [
+     [
+      "src/lib/ai.ts",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "src/lib/ai.ts",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.235
+   },
+   "P24": {
+    "findings": [
+     [
+      "app/ai.ts",
+      "file",
+      "HIGH public-env-prefix"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.264
+   },
+   "P25": {
+    "findings": [
+     [
+      "src/gemini.js",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "src/gemini.js",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.308
+   },
+   "P26": {
+    "findings": [
+     [
+      ".env.production",
+      "file",
+      "HIGH env-file-in-git"
+     ],
+     [
+      ".env.production",
+      "file",
+      "HIGH public-env-prefix"
+     ],
+     [
+      ".env.production",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      ".env.production",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.216
+   },
+   "P27": {
+    "findings": [
+     [
+      "scripts/setup.sh",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "scripts/setup.sh",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.107
+   },
+   "P28": {
+    "findings": [
+     [
+      "chain.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "chain.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.26
+   },
+   "P29": {
+    "findings": [
+     [
+      "claude_desktop_config.json",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "claude_desktop_config.json",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.158
+   },
+   "P30": {
+    "findings": [
+     [
+      ".env",
+      "file",
+      "HIGH env-file-in-git-history"
+     ],
+     [
+      ".env",
+      "history",
+      "HIGH secret-in-git-history"
+     ],
+     [
+      ".gitignore",
+      "file",
+      "MEDIUM gitignore"
+     ]
+    ],
+    "hit": true,
+    "seconds": 3.087
+   }
+  },
+  "api-key-leak-check (no gitleaks)": {
+   "D01": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.685
+   },
+   "D02": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.663
+   },
+   "D03": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.666
+   },
+   "D04": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.689
+   },
+   "D05": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.689
+   },
+   "D06": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.717
+   },
+   "D07": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.684
+   },
+   "D08": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.67
+   },
+   "D09": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.629
+   },
+   "D10": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.678
+   },
+   "D11": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.59
+   },
+   "D12": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.639
+   },
+   "D13": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.654
+   },
+   "D14": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.665
+   },
+   "D15": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.719
+   },
+   "D16": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.702
+   },
+   "D17": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.692
+   },
+   "D18": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.677
+   },
+   "D19": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.624
+   },
+   "D20": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.671
+   },
+   "D21": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.649
+   },
+   "D22": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.584
+   },
+   "D23": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.615
+   },
+   "D24": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.602
+   },
+   "D25": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.624
+   },
+   "D26": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.625
+   },
+   "D27": {
+    "findings": [
+     [
+      "vertex-sa.json",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "vertex-sa.json",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.659
+   },
+   "D28": {
+    "findings": [
+     [
+      "certs/server.key",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "certs/server.key",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.619
+   },
+   "I01": {
+    "findings": [
+     [
+      ".env.local",
+      "file",
+      "LOW secret-in-file"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.618
+   },
+   "I02": {
+    "findings": [
+     [
+      "src/firebase.ts",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "src/firebase.ts",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.66
+   },
+   "N01": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.631
+   },
+   "N02": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.573
+   },
+   "N03": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.62
+   },
+   "N04": {
+    "findings": [
+     [
+      "src/lib/clients.ts",
+      "file",
+      "LOW public-env-prefix"
+     ]
+    ],
+    "hit": false,
+    "seconds": 0.584
+   },
+   "N05": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.605
+   },
+   "N06": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.637
+   },
+   "N07": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.594
+   },
+   "N08": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.557
+   },
+   "N09": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.554
+   },
+   "N10": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.588
+   },
+   "N11": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.644
+   },
+   "N12": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.628
+   },
+   "N13": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.61
+   },
+   "N14": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.607
+   },
+   "N15": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.633
+   },
+   "P01": {
+    "findings": [
+     [
+      ".env",
+      "file",
+      "HIGH env-file-in-git"
+     ],
+     [
+      ".env",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      ".env",
+      "history",
+      "HIGH secret-in-git-history"
+     ],
+     [
+      ".gitignore",
+      "file",
+      "MEDIUM gitignore"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.701
+   },
+   "P02": {
+    "findings": [
+     [
+      ".env",
+      "file",
+      "HIGH env-file-in-git-history"
+     ],
+     [
+      ".env",
+      "history",
+      "HIGH secret-in-git-history"
+     ],
+     [
+      ".gitignore",
+      "file",
+      "MEDIUM gitignore"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.652
+   },
+   "P03": {
+    "findings": [
+     [
+      "server/ai.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.615
+   },
+   "P04": {
+    "findings": [
+     [
+      "src/agent.ts",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.652
+   },
+   "P05": {
+    "findings": [
+     [
+      "dist/assets/index-4f9a1c.js",
+      "file",
+      "HIGH llm-call-from-browser"
+     ],
+     [
+      "dist/assets/index-4f9a1c.js",
+      "file",
+      "HIGH secret-in-build-output"
+     ],
+     [
+      "src/openai.ts",
+      "file",
+      "HIGH llm-call-from-browser"
+     ],
+     [
+      "src/openai.ts",
+      "file",
+      "HIGH public-env-prefix"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.921
+   },
+   "P06": {
+    "findings": [
+     [
+      "src/openai.ts",
+      "file",
+      "HIGH llm-call-from-browser"
+     ],
+     [
+      "src/openai.ts",
+      "file",
+      "HIGH public-env-prefix"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.658
+   },
+   "P07": {
+    "findings": [
+     [
+      "app/chat/page.tsx",
+      "file",
+      "HIGH llm-call-from-browser"
+     ],
+     [
+      "app/chat/page.tsx",
+      "file",
+      "HIGH public-env-prefix"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.682
+   },
+   "P08": {
+    "findings": [
+     [
+      ".next/static/chunks/app/page-8d1e2f.js",
+      "file",
+      "HIGH secret-in-build-output"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.875
+   },
+   "P09": {
+    "findings": [
+     [
+      "dist/assets/main-1a2b.js.map",
+      "file",
+      "HIGH secret-in-build-output"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.919
+   },
+   "P10": {
+    "findings": [
+     [
+      "notebooks/rag.ipynb",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "notebooks/rag.ipynb",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.672
+   },
+   "P11": {
+    "findings": [
+     [
+      "notebooks/eval.ipynb",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "notebooks/eval.ipynb",
+      "file",
+      "MEDIUM logs-env"
+     ],
+     [
+      "notebooks/eval.ipynb",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.741
+   },
+   "P12": {
+    "findings": [
+     [
+      "docker-compose.yml",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "docker-compose.yml",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.718
+   },
+   "P13": {
+    "findings": [
+     [
+      "Dockerfile",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "Dockerfile",
+      "file",
+      "MEDIUM docker-secret-in-layer"
+     ],
+     [
+      "Dockerfile",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.725
+   },
+   "P14": {
+    "findings": [
+     [
+      "Dockerfile",
+      "file",
+      "MEDIUM docker-secret-in-layer"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.638
+   },
+   "P15": {
+    "findings": [
+     [
+      ".env",
+      "file",
+      "LOW secret-in-file"
+     ],
+     [
+      "Dockerfile",
+      "file",
+      "HIGH docker-copies-env"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.691
+   },
+   "P16": {
+    "findings": [
+     [
+      ".gitlab-ci.yml",
+      "file",
+      "MEDIUM ci-may-print-secrets"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.689
+   },
+   "P17": {
+    "findings": [
+     [
+      ".github/workflows/deploy.yml",
+      "file",
+      "MEDIUM ci-may-print-secrets"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.664
+   },
+   "P18": {
+    "findings": [
+     [
+      ".github/workflows/eval.yml",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      ".github/workflows/eval.yml",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.713
+   },
+   "P19": {
+    "findings": [
+     [
+      "server/index.js",
+      "file",
+      "MEDIUM logs-env"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.657
+   },
+   "P20": {
+    "findings": [
+     [
+      "app/main.py",
+      "file",
+      "MEDIUM logs-env"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.697
+   },
+   "P21": {
+    "findings": [
+     [
+      "app/llm.py",
+      "file",
+      "MEDIUM logs-env"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.721
+   },
+   "P22": {
+    "findings": [
+     [
+      "config/settings.yaml",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "config/settings.yaml",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.734
+   },
+   "P23": {
+    "findings": [
+     [
+      "src/lib/ai.ts",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "src/lib/ai.ts",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.716
+   },
+   "P24": {
+    "findings": [
+     [
+      "app/ai.ts",
+      "file",
+      "HIGH public-env-prefix"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.65
+   },
+   "P25": {
+    "findings": [
+     [
+      "src/gemini.js",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "src/gemini.js",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.688
+   },
+   "P26": {
+    "findings": [
+     [
+      ".env.production",
+      "file",
+      "HIGH env-file-in-git"
+     ],
+     [
+      ".env.production",
+      "file",
+      "HIGH public-env-prefix"
+     ],
+     [
+      ".env.production",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      ".env.production",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.67
+   },
+   "P27": {
+    "findings": [
+     [
+      "scripts/setup.sh",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "scripts/setup.sh",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.719
+   },
+   "P28": {
+    "findings": [
+     [
+      "chain.py",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "chain.py",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.651
+   },
+   "P29": {
+    "findings": [
+     [
+      "claude_desktop_config.json",
+      "file",
+      "HIGH secret-in-file"
+     ],
+     [
+      "claude_desktop_config.json",
+      "history",
+      "HIGH secret-in-git-history"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.694
+   },
+   "P30": {
+    "findings": [
+     [
+      ".env",
+      "file",
+      "HIGH env-file-in-git-history"
+     ],
+     [
+      ".gitignore",
+      "file",
+      "MEDIUM gitignore"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.613
+   }
+  },
+  "gitleaks": {
+   "D01": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "anthropic-api-key"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "anthropic-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.755
+   },
+   "D02": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "anthropic-admin-api-key"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "anthropic-admin-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.751
+   },
+   "D03": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "openai-api-key"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "openai-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.668
+   },
+   "D04": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "openai-api-key"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "openai-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.601
+   },
+   "D05": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "openai-api-key"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "openai-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.406
+   },
+   "D06": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "generic-api-key"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "generic-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.617
+   },
+   "D07": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "gcp-api-key"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "gcp-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.366
+   },
+   "D08": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "generic-api-key"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "generic-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.233
+   },
+   "D09": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "generic-api-key"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "generic-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.396
+   },
+   "D10": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "huggingface-access-token"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "huggingface-access-token"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.636
+   },
+   "D11": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "generic-api-key"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "generic-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.696
+   },
+   "D12": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "cohere-api-token"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "cohere-api-token"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.732
+   },
+   "D13": {
+    "findings": [],
+    "hit": false,
+    "seconds": 1.37
+   },
+   "D14": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "generic-api-key"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "generic-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.431
+   },
+   "D15": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "generic-api-key"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "generic-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.332
+   },
+   "D16": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "perplexity-api-key"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "perplexity-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.482
+   },
+   "D17": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "generic-api-key"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "generic-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.493
+   },
+   "D18": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "generic-api-key"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "generic-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.181
+   },
+   "D19": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "generic-api-key"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "generic-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.285
+   },
+   "D20": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "generic-api-key"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "generic-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.507
+   },
+   "D21": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "generic-api-key"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "generic-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.314
+   },
+   "D22": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "jwt"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "jwt"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.268
+   },
+   "D23": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "aws-access-token"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "generic-api-key"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "aws-access-token"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "generic-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.43
+   },
+   "D24": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "github-pat"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "github-pat"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.291
+   },
+   "D25": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "stripe-access-token"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "stripe-access-token"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.494
+   },
+   "D26": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "slack-bot-token"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "slack-bot-token"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.529
+   },
+   "D27": {
+    "findings": [
+     [
+      "vertex-sa.json",
+      "file",
+      "private-key"
+     ],
+     [
+      "vertex-sa.json",
+      "history",
+      "private-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.426
+   },
+   "D28": {
+    "findings": [
+     [
+      "certs/server.key",
+      "file",
+      "private-key"
+     ],
+     [
+      "certs/server.key",
+      "history",
+      "private-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.211
+   },
+   "I01": {
+    "findings": [
+     [
+      ".env.local",
+      "file",
+      "anthropic-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.432
+   },
+   "I02": {
+    "findings": [
+     [
+      "src/firebase.ts",
+      "file",
+      "gcp-api-key"
+     ],
+     [
+      "src/firebase.ts",
+      "history",
+      "gcp-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.118
+   },
+   "N01": {
+    "findings": [],
+    "hit": false,
+    "seconds": 1.598
+   },
+   "N02": {
+    "findings": [],
+    "hit": false,
+    "seconds": 1.35
+   },
+   "N03": {
+    "findings": [],
+    "hit": false,
+    "seconds": 1.132
+   },
+   "N04": {
+    "findings": [],
+    "hit": false,
+    "seconds": 1.407
+   },
+   "N05": {
+    "findings": [],
+    "hit": false,
+    "seconds": 1.363
+   },
+   "N06": {
+    "findings": [],
+    "hit": false,
+    "seconds": 1.38
+   },
+   "N07": {
+    "findings": [],
+    "hit": false,
+    "seconds": 1.366
+   },
+   "N08": {
+    "findings": [],
+    "hit": false,
+    "seconds": 1.306
+   },
+   "N09": {
+    "findings": [],
+    "hit": false,
+    "seconds": 1.451
+   },
+   "N10": {
+    "findings": [],
+    "hit": false,
+    "seconds": 1.331
+   },
+   "N11": {
+    "findings": [
+     [
+      "tests/test_client.py",
+      "file",
+      "anthropic-api-key"
+     ],
+     [
+      "tests/test_client.py",
+      "history",
+      "anthropic-api-key"
+     ]
+    ],
+    "hit": false,
+    "seconds": 1.273
+   },
+   "N12": {
+    "findings": [],
+    "hit": false,
+    "seconds": 1.301
+   },
+   "N13": {
+    "findings": [],
+    "hit": false,
+    "seconds": 1.379
+   },
+   "N14": {
+    "findings": [],
+    "hit": false,
+    "seconds": 1.071
+   },
+   "N15": {
+    "findings": [],
+    "hit": false,
+    "seconds": 1.44
+   },
+   "P01": {
+    "findings": [
+     [
+      ".env",
+      "file",
+      "anthropic-api-key"
+     ],
+     [
+      ".env",
+      "history",
+      "anthropic-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.27
+   },
+   "P02": {
+    "findings": [
+     [
+      ".env",
+      "history",
+      "anthropic-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.14
+   },
+   "P03": {
+    "findings": [
+     [
+      "server/ai.py",
+      "history",
+      "openai-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.408
+   },
+   "P04": {
+    "findings": [
+     [
+      "src/agent.ts",
+      "history",
+      "anthropic-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.449
+   },
+   "P05": {
+    "findings": [
+     [
+      "dist/assets/index-4f9a1c.js",
+      "file",
+      "openai-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.42
+   },
+   "P06": {
+    "findings": [],
+    "hit": false,
+    "seconds": 1.104
+   },
+   "P07": {
+    "findings": [],
+    "hit": false,
+    "seconds": 1.178
+   },
+   "P08": {
+    "findings": [
+     [
+      ".next/static/chunks/app/page-8d1e2f.js",
+      "file",
+      "openai-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.294
+   },
+   "P09": {
+    "findings": [],
+    "hit": false,
+    "seconds": 1.407
+   },
+   "P10": {
+    "findings": [],
+    "hit": false,
+    "seconds": 1.215
+   },
+   "P11": {
+    "findings": [
+     [
+      "notebooks/eval.ipynb",
+      "file",
+      "anthropic-api-key"
+     ],
+     [
+      "notebooks/eval.ipynb",
+      "history",
+      "anthropic-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.344
+   },
+   "P12": {
+    "findings": [
+     [
+      "docker-compose.yml",
+      "file",
+      "anthropic-api-key"
+     ],
+     [
+      "docker-compose.yml",
+      "history",
+      "anthropic-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.294
+   },
+   "P13": {
+    "findings": [
+     [
+      "Dockerfile",
+      "file",
+      "openai-api-key"
+     ],
+     [
+      "Dockerfile",
+      "history",
+      "openai-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.189
+   },
+   "P14": {
+    "findings": [],
+    "hit": false,
+    "seconds": 1.094
+   },
+   "P15": {
+    "findings": [
+     [
+      ".env",
+      "file",
+      "anthropic-api-key"
+     ]
+    ],
+    "hit": false,
+    "seconds": 1.135
+   },
+   "P16": {
+    "findings": [],
+    "hit": false,
+    "seconds": 1.302
+   },
+   "P17": {
+    "findings": [],
+    "hit": false,
+    "seconds": 1.083
+   },
+   "P18": {
+    "findings": [
+     [
+      ".github/workflows/eval.yml",
+      "file",
+      "openai-api-key"
+     ],
+     [
+      ".github/workflows/eval.yml",
+      "history",
+      "openai-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.107
+   },
+   "P19": {
+    "findings": [],
+    "hit": false,
+    "seconds": 1.137
+   },
+   "P20": {
+    "findings": [],
+    "hit": false,
+    "seconds": 1.174
+   },
+   "P21": {
+    "findings": [],
+    "hit": false,
+    "seconds": 1.246
+   },
+   "P22": {
+    "findings": [
+     [
+      "config/settings.yaml",
+      "file",
+      "anthropic-api-key"
+     ],
+     [
+      "config/settings.yaml",
+      "history",
+      "anthropic-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.417
+   },
+   "P23": {
+    "findings": [
+     [
+      "src/lib/ai.ts",
+      "file",
+      "openai-api-key"
+     ],
+     [
+      "src/lib/ai.ts",
+      "history",
+      "openai-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.384
+   },
+   "P24": {
+    "findings": [],
+    "hit": false,
+    "seconds": 1.188
+   },
+   "P25": {
+    "findings": [
+     [
+      "src/gemini.js",
+      "file",
+      "gcp-api-key"
+     ],
+     [
+      "src/gemini.js",
+      "history",
+      "gcp-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.679
+   },
+   "P26": {
+    "findings": [
+     [
+      ".env.production",
+      "file",
+      "openai-api-key"
+     ],
+     [
+      ".env.production",
+      "history",
+      "openai-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.337
+   },
+   "P27": {
+    "findings": [
+     [
+      "scripts/setup.sh",
+      "file",
+      "anthropic-api-key"
+     ],
+     [
+      "scripts/setup.sh",
+      "history",
+      "anthropic-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.3
+   },
+   "P28": {
+    "findings": [
+     [
+      "chain.py",
+      "file",
+      "openai-api-key"
+     ],
+     [
+      "chain.py",
+      "history",
+      "openai-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.244
+   },
+   "P29": {
+    "findings": [
+     [
+      "claude_desktop_config.json",
+      "file",
+      "anthropic-api-key"
+     ],
+     [
+      "claude_desktop_config.json",
+      "history",
+      "anthropic-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.168
+   },
+   "P30": {
+    "findings": [
+     [
+      ".env",
+      "history",
+      "generic-api-key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.174
+   }
+  },
+  "trufflehog": {
+   "D01": {
+    "findings": [
+     [
+      ".git/objects/65/064fd2d17915a12c2ac07edc980982173e8c13",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "Anthropic"
+     ]
+    ],
+    "hit": true,
+    "seconds": 6.812
+   },
+   "D02": {
+    "findings": [
+     [
+      ".git/objects/0b/f08793b81fff2055c04faaa299db424d3d5ed9",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "Anthropic"
+     ]
+    ],
+    "hit": true,
+    "seconds": 6.815
+   },
+   "D03": {
+    "findings": [
+     [
+      ".git/objects/df/8cd529c08ad072b6ccfc524663c56e86b2abca",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "OpenAI"
+     ]
+    ],
+    "hit": true,
+    "seconds": 6.832
+   },
+   "D04": {
+    "findings": [
+     [
+      ".git/objects/45/5eac395c972b1c9f2e1894b20b8de575dffd25",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "OpenAI"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.589
+   },
+   "D05": {
+    "findings": [
+     [
+      ".git/objects/e1/f48a6add170a6d82479b75ab9acc2bbdee7645",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "OpenAI"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.104
+   },
+   "D06": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.291
+   },
+   "D07": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.526
+   },
+   "D08": {
+    "findings": [
+     [
+      ".git/objects/8a/3b65ae0db38357ea9e9de26e671e442d3a8f49",
+      "file",
+      "Groq"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Groq"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "Groq"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.703
+   },
+   "D09": {
+    "findings": [
+     [
+      ".git/objects/08/0ce945a22f242538bc2dc838a7151a3a84165e",
+      "file",
+      "XAI"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "XAI"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "XAI"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.077
+   },
+   "D10": {
+    "findings": [
+     [
+      ".git/objects/af/f83f586167bbb4b2faf3ac0338f65c97f1e65e",
+      "file",
+      "HuggingFace"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "HuggingFace"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HuggingFace"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.169
+   },
+   "D11": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.209
+   },
+   "D12": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.213
+   },
+   "D13": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.067
+   },
+   "D14": {
+    "findings": [],
+    "hit": false,
+    "seconds": 6.994
+   },
+   "D15": {
+    "findings": [
+     [
+      ".git/objects/2f/5589e5cc858394977ab1772a0c3a6aa6995e71",
+      "file",
+      "DeepSeek"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "DeepSeek"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "DeepSeek"
+     ]
+    ],
+    "hit": true,
+    "seconds": 6.977
+   },
+   "D16": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.119
+   },
+   "D17": {
+    "findings": [
+     [
+      ".git/objects/34/312cb3f7943fbe5c241d73614201d2dbda4f12",
+      "file",
+      "Replicate"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Replicate"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "Replicate"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.219
+   },
+   "D18": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.275
+   },
+   "D19": {
+    "findings": [
+     [
+      ".git/objects/ae/a20fdbb8b933967ccc7573a7268a5a0666ad82",
+      "file",
+      "LangSmith"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "LangSmith"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "LangSmith"
+     ]
+    ],
+    "hit": true,
+    "seconds": 6.695
+   },
+   "D20": {
+    "findings": [],
+    "hit": false,
+    "seconds": 6.409
+   },
+   "D21": {
+    "findings": [
+     [
+      ".git/objects/5a/4097d4f9f9adae1af7620a7e6fe34f388ad78f",
+      "file",
+      "ElevenLabs"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "ElevenLabs"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "ElevenLabs"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.399
+   },
+   "D22": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.08
+   },
+   "D23": {
+    "findings": [
+     [
+      ".git/objects/96/d48354136e5156c54cf6f7b4f555b1c46268b6",
+      "file",
+      "AWS"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "AWS"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "AWS"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.797
+   },
+   "D24": {
+    "findings": [
+     [
+      ".git/objects/b4/7afad0693f704ea84e76ac2f849f7f71855d24",
+      "file",
+      "Github"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Github"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "Github"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.175
+   },
+   "D25": {
+    "findings": [
+     [
+      ".git/objects/c2/c3a0914a7d84495d61e32ae48375a31e0a7416",
+      "file",
+      "Stripe"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Stripe"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "Stripe"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.062
+   },
+   "D26": {
+    "findings": [
+     [
+      ".git/objects/f7/2a0b213706f3477dde6c182e925f8210f56011",
+      "file",
+      "Slack"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Slack"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "Slack"
+     ]
+    ],
+    "hit": true,
+    "seconds": 6.882
+   },
+   "D27": {
+    "findings": [
+     [
+      ".git/objects/d2/ab40aa9da36eefaf45be9f1e8a622d25a4609b",
+      "file",
+      "PrivateKey"
+     ],
+     [
+      "vertex-sa.json",
+      "file",
+      "PrivateKey"
+     ],
+     [
+      "vertex-sa.json",
+      "history",
+      "PrivateKey"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.127
+   },
+   "D28": {
+    "findings": [
+     [
+      ".git/objects/50/e847b15dac2c880b1f4f7276ffab0b5fcdc094",
+      "file",
+      "PrivateKey"
+     ],
+     [
+      "certs/server.key",
+      "file",
+      "PrivateKey"
+     ],
+     [
+      "certs/server.key",
+      "history",
+      "PrivateKey"
+     ]
+    ],
+    "hit": true,
+    "seconds": 6.673
+   },
+   "I01": {
+    "findings": [
+     [
+      ".env.local",
+      "file",
+      "Anthropic"
+     ]
+    ],
+    "hit": true,
+    "seconds": 6.564
+   },
+   "I02": {
+    "findings": [],
+    "hit": false,
+    "seconds": 5.84
+   },
+   "N01": {
+    "findings": [],
+    "hit": false,
+    "seconds": 6.69
+   },
+   "N02": {
+    "findings": [],
+    "hit": false,
+    "seconds": 6.225
+   },
+   "N03": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.453
+   },
+   "N04": {
+    "findings": [],
+    "hit": false,
+    "seconds": 6.987
+   },
+   "N05": {
+    "findings": [],
+    "hit": false,
+    "seconds": 6.682
+   },
+   "N06": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.431
+   },
+   "N07": {
+    "findings": [],
+    "hit": false,
+    "seconds": 6.693
+   },
+   "N08": {
+    "findings": [],
+    "hit": false,
+    "seconds": 6.622
+   },
+   "N09": {
+    "findings": [],
+    "hit": false,
+    "seconds": 6.599
+   },
+   "N10": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.498
+   },
+   "N11": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.403
+   },
+   "N12": {
+    "findings": [],
+    "hit": false,
+    "seconds": 6.924
+   },
+   "N13": {
+    "findings": [],
+    "hit": false,
+    "seconds": 6.686
+   },
+   "N14": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.149
+   },
+   "N15": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.86
+   },
+   "P01": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.797
+   },
+   "P02": {
+    "findings": [
+     [
+      ".env",
+      "history",
+      "Anthropic"
+     ],
+     [
+      ".git/objects/1d/edd0ec09c5dbe4f9ecfd54e087a231aafc7895",
+      "file",
+      "Anthropic"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.256
+   },
+   "P03": {
+    "findings": [
+     [
+      ".git/objects/4a/2ff43f15a6f39ac1a7b43320ea866d3f663f07",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "server/ai.py",
+      "history",
+      "OpenAI"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.725
+   },
+   "P04": {
+    "findings": [
+     [
+      ".git/objects/5e/2374371501a165ca4561d5c91f7274cc588478",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "src/agent.ts",
+      "history",
+      "Anthropic"
+     ]
+    ],
+    "hit": true,
+    "seconds": 8.149
+   },
+   "P05": {
+    "findings": [
+     [
+      "dist/assets/index-4f9a1c.js",
+      "file",
+      "OpenAI"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.54
+   },
+   "P06": {
+    "findings": [],
+    "hit": false,
+    "seconds": 8.435
+   },
+   "P07": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.68
+   },
+   "P08": {
+    "findings": [
+     [
+      ".next/static/chunks/app/page-8d1e2f.js",
+      "file",
+      "OpenAI"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.167
+   },
+   "P09": {
+    "findings": [
+     [
+      "dist/assets/main-1a2b.js.map",
+      "file",
+      "OpenAI"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.243
+   },
+   "P10": {
+    "findings": [
+     [
+      ".git/objects/4a/9a3552239836cafb5f6227e0d339dd00be2e95",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "notebooks/rag.ipynb",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "notebooks/rag.ipynb",
+      "history",
+      "OpenAI"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.788
+   },
+   "P11": {
+    "findings": [
+     [
+      ".git/objects/a2/2736b5240209a46d7bfb32420adae2e64e6247",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "notebooks/eval.ipynb",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "notebooks/eval.ipynb",
+      "history",
+      "Anthropic"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.985
+   },
+   "P12": {
+    "findings": [
+     [
+      ".git/objects/7e/6ad1cf01cf10e630494af947676f914dcf40e6",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "docker-compose.yml",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "docker-compose.yml",
+      "history",
+      "Anthropic"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.943
+   },
+   "P13": {
+    "findings": [
+     [
+      ".git/objects/bc/cef9b053d832a9084032ddeaa953dc18a52039",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "Dockerfile",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "Dockerfile",
+      "history",
+      "OpenAI"
+     ]
+    ],
+    "hit": true,
+    "seconds": 8.176
+   },
+   "P14": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.896
+   },
+   "P15": {
+    "findings": [
+     [
+      ".env",
+      "file",
+      "Anthropic"
+     ]
+    ],
+    "hit": false,
+    "seconds": 7.4
+   },
+   "P16": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.812
+   },
+   "P17": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.367
+   },
+   "P18": {
+    "findings": [
+     [
+      ".git/objects/2a/40aac1fdfa324b723969d4a21319086680461a",
+      "file",
+      "OpenAI"
+     ],
+     [
+      ".github/workflows/eval.yml",
+      "file",
+      "OpenAI"
+     ],
+     [
+      ".github/workflows/eval.yml",
+      "history",
+      "OpenAI"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.286
+   },
+   "P19": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.434
+   },
+   "P20": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.476
+   },
+   "P21": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.965
+   },
+   "P22": {
+    "findings": [
+     [
+      ".git/objects/78/40bbf0b62937bd1c4b556865a569475e03f505",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "config/settings.yaml",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "config/settings.yaml",
+      "history",
+      "Anthropic"
+     ]
+    ],
+    "hit": true,
+    "seconds": 8.002
+   },
+   "P23": {
+    "findings": [
+     [
+      ".git/objects/5a/bc978a74854c4dedc6e144a738e482d429e2d8",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "src/lib/ai.ts",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "src/lib/ai.ts",
+      "history",
+      "OpenAI"
+     ]
+    ],
+    "hit": true,
+    "seconds": 8.013
+   },
+   "P24": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.072
+   },
+   "P25": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.492
+   },
+   "P26": {
+    "findings": [
+     [
+      ".env.production",
+      "file",
+      "OpenAI"
+     ],
+     [
+      ".env.production",
+      "history",
+      "OpenAI"
+     ],
+     [
+      ".git/objects/07/f34abd6c6b7050a5aebe56ec7d493f744a8ba4",
+      "file",
+      "OpenAI"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.654
+   },
+   "P27": {
+    "findings": [
+     [
+      ".git/objects/49/31246a80bec65968bff1232e7896d1b192830d",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "scripts/setup.sh",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "scripts/setup.sh",
+      "history",
+      "Anthropic"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.351
+   },
+   "P28": {
+    "findings": [
+     [
+      ".git/objects/22/8246d4bc21c806c82eaa856250b323ef01acfa",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "chain.py",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "chain.py",
+      "history",
+      "OpenAI"
+     ]
+    ],
+    "hit": true,
+    "seconds": 6.994
+   },
+   "P29": {
+    "findings": [
+     [
+      ".git/objects/a4/a22a18149be5d580b55600e823f6533cf25227",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "claude_desktop_config.json",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "claude_desktop_config.json",
+      "history",
+      "Anthropic"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.066
+   },
+   "P30": {
+    "findings": [],
+    "hit": false,
+    "seconds": 6.875
+   }
+  },
+  "trufflehog (incl. filtered)": {
+   "D01": {
+    "findings": [
+     [
+      ".git/objects/65/064fd2d17915a12c2ac07edc980982173e8c13",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "Anthropic"
+     ]
+    ],
+    "hit": true,
+    "seconds": 8.013
+   },
+   "D02": {
+    "findings": [
+     [
+      ".git/objects/0b/f08793b81fff2055c04faaa299db424d3d5ed9",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "Anthropic"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.139
+   },
+   "D03": {
+    "findings": [
+     [
+      ".git/objects/df/8cd529c08ad072b6ccfc524663c56e86b2abca",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "OpenAI"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.5
+   },
+   "D04": {
+    "findings": [
+     [
+      ".git/objects/45/5eac395c972b1c9f2e1894b20b8de575dffd25",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "OpenAI"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.606
+   },
+   "D05": {
+    "findings": [
+     [
+      ".git/objects/e1/f48a6add170a6d82479b75ab9acc2bbdee7645",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "OpenAI"
+     ]
+    ],
+    "hit": true,
+    "seconds": 6.775
+   },
+   "D06": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.221
+   },
+   "D07": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.688
+   },
+   "D08": {
+    "findings": [
+     [
+      ".git/objects/8a/3b65ae0db38357ea9e9de26e671e442d3a8f49",
+      "file",
+      "Groq"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Groq"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "Groq"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.147
+   },
+   "D09": {
+    "findings": [
+     [
+      ".git/objects/08/0ce945a22f242538bc2dc838a7151a3a84165e",
+      "file",
+      "XAI"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "XAI"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "XAI"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.002
+   },
+   "D10": {
+    "findings": [
+     [
+      ".git/objects/af/f83f586167bbb4b2faf3ac0338f65c97f1e65e",
+      "file",
+      "HuggingFace"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "HuggingFace"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "HuggingFace"
+     ]
+    ],
+    "hit": true,
+    "seconds": 6.79
+   },
+   "D11": {
+    "findings": [],
+    "hit": false,
+    "seconds": 6.764
+   },
+   "D12": {
+    "findings": [],
+    "hit": false,
+    "seconds": 6.58
+   },
+   "D13": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.067
+   },
+   "D14": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.063
+   },
+   "D15": {
+    "findings": [
+     [
+      ".git/objects/2f/5589e5cc858394977ab1772a0c3a6aa6995e71",
+      "file",
+      "DeepSeek"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "DeepSeek"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "DeepSeek"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.454
+   },
+   "D16": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.12
+   },
+   "D17": {
+    "findings": [
+     [
+      ".git/objects/34/312cb3f7943fbe5c241d73614201d2dbda4f12",
+      "file",
+      "Replicate"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Replicate"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "Replicate"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.253
+   },
+   "D18": {
+    "findings": [],
+    "hit": false,
+    "seconds": 6.834
+   },
+   "D19": {
+    "findings": [
+     [
+      ".git/objects/ae/a20fdbb8b933967ccc7573a7268a5a0666ad82",
+      "file",
+      "LangSmith"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "LangSmith"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "LangSmith"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.539
+   },
+   "D20": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.272
+   },
+   "D21": {
+    "findings": [
+     [
+      ".git/objects/5a/4097d4f9f9adae1af7620a7e6fe34f388ad78f",
+      "file",
+      "ElevenLabs"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "ElevenLabs"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "ElevenLabs"
+     ]
+    ],
+    "hit": true,
+    "seconds": 6.756
+   },
+   "D22": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.492
+   },
+   "D23": {
+    "findings": [
+     [
+      ".git/objects/96/d48354136e5156c54cf6f7b4f555b1c46268b6",
+      "file",
+      "AWS"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "AWS"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "AWS"
+     ]
+    ],
+    "hit": true,
+    "seconds": 6.577
+   },
+   "D24": {
+    "findings": [
+     [
+      ".git/objects/b4/7afad0693f704ea84e76ac2f849f7f71855d24",
+      "file",
+      "Github"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Github"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "Github"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.94
+   },
+   "D25": {
+    "findings": [
+     [
+      ".git/objects/c2/c3a0914a7d84495d61e32ae48375a31e0a7416",
+      "file",
+      "Stripe"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Stripe"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "Stripe"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.002
+   },
+   "D26": {
+    "findings": [
+     [
+      ".git/objects/f7/2a0b213706f3477dde6c182e925f8210f56011",
+      "file",
+      "Slack"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Slack"
+     ],
+     [
+      "app/config.py",
+      "history",
+      "Slack"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.067
+   },
+   "D27": {
+    "findings": [
+     [
+      ".git/objects/d2/ab40aa9da36eefaf45be9f1e8a622d25a4609b",
+      "file",
+      "PrivateKey"
+     ],
+     [
+      "vertex-sa.json",
+      "file",
+      "PrivateKey"
+     ],
+     [
+      "vertex-sa.json",
+      "history",
+      "PrivateKey"
+     ]
+    ],
+    "hit": true,
+    "seconds": 6.813
+   },
+   "D28": {
+    "findings": [
+     [
+      ".git/objects/50/e847b15dac2c880b1f4f7276ffab0b5fcdc094",
+      "file",
+      "PrivateKey"
+     ],
+     [
+      "certs/server.key",
+      "file",
+      "PrivateKey"
+     ],
+     [
+      "certs/server.key",
+      "history",
+      "PrivateKey"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.36
+   },
+   "I01": {
+    "findings": [
+     [
+      ".env.local",
+      "file",
+      "Anthropic"
+     ]
+    ],
+    "hit": true,
+    "seconds": 6.894
+   },
+   "I02": {
+    "findings": [],
+    "hit": false,
+    "seconds": 6.488
+   },
+   "N01": {
+    "findings": [],
+    "hit": false,
+    "seconds": 6.621
+   },
+   "N02": {
+    "findings": [],
+    "hit": false,
+    "seconds": 6.816
+   },
+   "N03": {
+    "findings": [],
+    "hit": false,
+    "seconds": 6.992
+   },
+   "N04": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.665
+   },
+   "N05": {
+    "findings": [],
+    "hit": false,
+    "seconds": 6.782
+   },
+   "N06": {
+    "findings": [],
+    "hit": false,
+    "seconds": 6.602
+   },
+   "N07": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.687
+   },
+   "N08": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.089
+   },
+   "N09": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.243
+   },
+   "N10": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.223
+   },
+   "N11": {
+    "findings": [
+     [
+      ".git/objects/ce/d54c8c8bf6b981312f8fd67c9b87c67af9d5e5",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "tests/test_client.py",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "tests/test_client.py",
+      "history",
+      "Anthropic"
+     ]
+    ],
+    "hit": false,
+    "seconds": 8.325
+   },
+   "N12": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.305
+   },
+   "N13": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.233
+   },
+   "N14": {
+    "findings": [],
+    "hit": false,
+    "seconds": 8.528
+   },
+   "N15": {
+    "findings": [],
+    "hit": false,
+    "seconds": 8.035
+   },
+   "P01": {
+    "findings": [
+     [
+      ".env",
+      "file",
+      "Anthropic"
+     ],
+     [
+      ".env",
+      "history",
+      "Anthropic"
+     ],
+     [
+      ".git/objects/1a/4e5d73fd01291d49ff98b8fc5e1f6bd5984628",
+      "file",
+      "Anthropic"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.662
+   },
+   "P02": {
+    "findings": [
+     [
+      ".env",
+      "history",
+      "Anthropic"
+     ],
+     [
+      ".git/objects/1d/edd0ec09c5dbe4f9ecfd54e087a231aafc7895",
+      "file",
+      "Anthropic"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.229
+   },
+   "P03": {
+    "findings": [
+     [
+      ".git/objects/4a/2ff43f15a6f39ac1a7b43320ea866d3f663f07",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "server/ai.py",
+      "history",
+      "OpenAI"
+     ]
+    ],
+    "hit": true,
+    "seconds": 8.265
+   },
+   "P04": {
+    "findings": [
+     [
+      ".git/objects/5e/2374371501a165ca4561d5c91f7274cc588478",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "src/agent.ts",
+      "history",
+      "Anthropic"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.617
+   },
+   "P05": {
+    "findings": [
+     [
+      "dist/assets/index-4f9a1c.js",
+      "file",
+      "OpenAI"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.447
+   },
+   "P06": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.759
+   },
+   "P07": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.823
+   },
+   "P08": {
+    "findings": [
+     [
+      ".next/static/chunks/app/page-8d1e2f.js",
+      "file",
+      "OpenAI"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.271
+   },
+   "P09": {
+    "findings": [
+     [
+      "dist/assets/main-1a2b.js.map",
+      "file",
+      "OpenAI"
+     ]
+    ],
+    "hit": true,
+    "seconds": 6.981
+   },
+   "P10": {
+    "findings": [
+     [
+      ".git/objects/4a/9a3552239836cafb5f6227e0d339dd00be2e95",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "notebooks/rag.ipynb",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "notebooks/rag.ipynb",
+      "history",
+      "OpenAI"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.241
+   },
+   "P11": {
+    "findings": [
+     [
+      ".git/objects/a2/2736b5240209a46d7bfb32420adae2e64e6247",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "notebooks/eval.ipynb",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "notebooks/eval.ipynb",
+      "history",
+      "Anthropic"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.538
+   },
+   "P12": {
+    "findings": [
+     [
+      ".git/objects/7e/6ad1cf01cf10e630494af947676f914dcf40e6",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "docker-compose.yml",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "docker-compose.yml",
+      "history",
+      "Anthropic"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.358
+   },
+   "P13": {
+    "findings": [
+     [
+      ".git/objects/bc/cef9b053d832a9084032ddeaa953dc18a52039",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "Dockerfile",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "Dockerfile",
+      "history",
+      "OpenAI"
+     ]
+    ],
+    "hit": true,
+    "seconds": 8.121
+   },
+   "P14": {
+    "findings": [],
+    "hit": false,
+    "seconds": 6.938
+   },
+   "P15": {
+    "findings": [
+     [
+      ".env",
+      "file",
+      "Anthropic"
+     ]
+    ],
+    "hit": false,
+    "seconds": 7.154
+   },
+   "P16": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.098
+   },
+   "P17": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.541
+   },
+   "P18": {
+    "findings": [
+     [
+      ".git/objects/2a/40aac1fdfa324b723969d4a21319086680461a",
+      "file",
+      "OpenAI"
+     ],
+     [
+      ".github/workflows/eval.yml",
+      "file",
+      "OpenAI"
+     ],
+     [
+      ".github/workflows/eval.yml",
+      "history",
+      "OpenAI"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.385
+   },
+   "P19": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.428
+   },
+   "P20": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.52
+   },
+   "P21": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.313
+   },
+   "P22": {
+    "findings": [
+     [
+      ".git/objects/78/40bbf0b62937bd1c4b556865a569475e03f505",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "config/settings.yaml",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "config/settings.yaml",
+      "history",
+      "Anthropic"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.387
+   },
+   "P23": {
+    "findings": [
+     [
+      ".git/objects/5a/bc978a74854c4dedc6e144a738e482d429e2d8",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "src/lib/ai.ts",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "src/lib/ai.ts",
+      "history",
+      "OpenAI"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.899
+   },
+   "P24": {
+    "findings": [],
+    "hit": false,
+    "seconds": 8.291
+   },
+   "P25": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.473
+   },
+   "P26": {
+    "findings": [
+     [
+      ".env.production",
+      "file",
+      "OpenAI"
+     ],
+     [
+      ".env.production",
+      "history",
+      "OpenAI"
+     ],
+     [
+      ".git/objects/07/f34abd6c6b7050a5aebe56ec7d493f744a8ba4",
+      "file",
+      "OpenAI"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.336
+   },
+   "P27": {
+    "findings": [
+     [
+      ".git/objects/49/31246a80bec65968bff1232e7896d1b192830d",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "scripts/setup.sh",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "scripts/setup.sh",
+      "history",
+      "Anthropic"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.801
+   },
+   "P28": {
+    "findings": [
+     [
+      ".git/objects/22/8246d4bc21c806c82eaa856250b323ef01acfa",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "chain.py",
+      "file",
+      "OpenAI"
+     ],
+     [
+      "chain.py",
+      "history",
+      "OpenAI"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.261
+   },
+   "P29": {
+    "findings": [
+     [
+      ".git/objects/a4/a22a18149be5d580b55600e823f6533cf25227",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "claude_desktop_config.json",
+      "file",
+      "Anthropic"
+     ],
+     [
+      "claude_desktop_config.json",
+      "history",
+      "Anthropic"
+     ]
+    ],
+    "hit": true,
+    "seconds": 7.445
+   },
+   "P30": {
+    "findings": [],
+    "hit": false,
+    "seconds": 7.471
+   }
+  },
+  "detect-secrets": {
+   "D01": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "Base64 High Entropy String"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.719
+   },
+   "D02": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "Base64 High Entropy String"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.641
+   },
+   "D03": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "Base64 High Entropy String"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.691
+   },
+   "D04": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "Base64 High Entropy String"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "OpenAI Token"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.704
+   },
+   "D05": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "Base64 High Entropy String"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "OpenAI Token"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.622
+   },
+   "D06": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.609
+   },
+   "D07": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "Base64 High Entropy String"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.671
+   },
+   "D08": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "Base64 High Entropy String"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.675
+   },
+   "D09": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "Base64 High Entropy String"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.727
+   },
+   "D10": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "Base64 High Entropy String"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.464
+   },
+   "D11": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "Base64 High Entropy String"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.679
+   },
+   "D12": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "Base64 High Entropy String"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.637
+   },
+   "D13": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "Hex High Entropy String"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.778
+   },
+   "D14": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "Hex High Entropy String"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.607
+   },
+   "D15": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.595
+   },
+   "D16": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "Base64 High Entropy String"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.544
+   },
+   "D17": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "Base64 High Entropy String"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.538
+   },
+   "D18": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.609
+   },
+   "D19": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.502
+   },
+   "D20": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "Base64 High Entropy String"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.541
+   },
+   "D21": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.619
+   },
+   "D22": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "JSON Web Token"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.65
+   },
+   "D23": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "AWS Access Key"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Base64 High Entropy String"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": true,
+    "seconds": 1.104
+   },
+   "D24": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "Base64 High Entropy String"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "GitHub Token"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.515
+   },
+   "D25": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "Base64 High Entropy String"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Secret Keyword"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Stripe Access Key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.545
+   },
+   "D26": {
+    "findings": [
+     [
+      "app/config.py",
+      "file",
+      "Base64 High Entropy String"
+     ],
+     [
+      "app/config.py",
+      "file",
+      "Slack Token"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.563
+   },
+   "D27": {
+    "findings": [
+     [
+      "vertex-sa.json",
+      "file",
+      "Private Key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.472
+   },
+   "D28": {
+    "findings": [
+     [
+      "certs/server.key",
+      "file",
+      "Private Key"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.559
+   },
+   "I01": {
+    "findings": [
+     [
+      ".env.local",
+      "file",
+      "Base64 High Entropy String"
+     ],
+     [
+      ".env.local",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.652
+   },
+   "I02": {
+    "findings": [
+     [
+      "src/firebase.ts",
+      "file",
+      "Base64 High Entropy String"
+     ],
+     [
+      "src/firebase.ts",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.684
+   },
+   "N01": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.58
+   },
+   "N02": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.494
+   },
+   "N03": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.523
+   },
+   "N04": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.476
+   },
+   "N05": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.697
+   },
+   "N06": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.413
+   },
+   "N07": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.658
+   },
+   "N08": {
+    "findings": [
+     [
+      "notebooks/train.ipynb",
+      "file",
+      "Base64 High Entropy String"
+     ]
+    ],
+    "hit": false,
+    "seconds": 0.682
+   },
+   "N09": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.605
+   },
+   "N10": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.446
+   },
+   "N11": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.602
+   },
+   "N12": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.546
+   },
+   "N13": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.534
+   },
+   "N14": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.6
+   },
+   "N15": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.614
+   },
+   "P01": {
+    "findings": [
+     [
+      ".env",
+      "file",
+      "Base64 High Entropy String"
+     ],
+     [
+      ".env",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.636
+   },
+   "P02": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.672
+   },
+   "P03": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.738
+   },
+   "P04": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.473
+   },
+   "P05": {
+    "findings": [
+     [
+      "dist/assets/index-4f9a1c.js",
+      "file",
+      "Base64 High Entropy String"
+     ],
+     [
+      "dist/assets/index-4f9a1c.js",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.519
+   },
+   "P06": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.64
+   },
+   "P07": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.441
+   },
+   "P08": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.676
+   },
+   "P09": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.714
+   },
+   "P10": {
+    "findings": [
+     [
+      "notebooks/rag.ipynb",
+      "file",
+      "Base64 High Entropy String"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.564
+   },
+   "P11": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.934
+   },
+   "P12": {
+    "findings": [
+     [
+      "docker-compose.yml",
+      "file",
+      "Base64 High Entropy String"
+     ],
+     [
+      "docker-compose.yml",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.66
+   },
+   "P13": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.635
+   },
+   "P14": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.861
+   },
+   "P15": {
+    "findings": [
+     [
+      ".env",
+      "file",
+      "Base64 High Entropy String"
+     ],
+     [
+      ".env",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": false,
+    "seconds": 0.783
+   },
+   "P16": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.7
+   },
+   "P17": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.57
+   },
+   "P18": {
+    "findings": [
+     [
+      ".github/workflows/eval.yml",
+      "file",
+      "Base64 High Entropy String"
+     ],
+     [
+      ".github/workflows/eval.yml",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.693
+   },
+   "P19": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.444
+   },
+   "P20": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.729
+   },
+   "P21": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.647
+   },
+   "P22": {
+    "findings": [
+     [
+      "config/settings.yaml",
+      "file",
+      "Base64 High Entropy String"
+     ],
+     [
+      "config/settings.yaml",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.661
+   },
+   "P23": {
+    "findings": [
+     [
+      "src/lib/ai.ts",
+      "file",
+      "Base64 High Entropy String"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.652
+   },
+   "P24": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.697
+   },
+   "P25": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.66
+   },
+   "P26": {
+    "findings": [
+     [
+      ".env.production",
+      "file",
+      "Base64 High Entropy String"
+     ],
+     [
+      ".env.production",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.735
+   },
+   "P27": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.735
+   },
+   "P28": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.532
+   },
+   "P29": {
+    "findings": [
+     [
+      "claude_desktop_config.json",
+      "file",
+      "Base64 High Entropy String"
+     ],
+     [
+      "claude_desktop_config.json",
+      "file",
+      "Secret Keyword"
+     ]
+    ],
+    "hit": true,
+    "seconds": 0.606
+   },
+   "P30": {
+    "findings": [],
+    "hit": false,
+    "seconds": 0.368
+   }
+  }
+ }
+}
