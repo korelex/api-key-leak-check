@@ -339,6 +339,45 @@ OUTPUT=$("${BASH_BIN:-bash}" "$SCAN" --context src/c.py "$R" 2>&1); RC=$?; expec
 OUTPUT=$("${BASH_BIN:-bash}" "$SCAN" --context nope.py:1 "$R" 2>&1); RC=$?; expect_rc 2
 OUTPUT=$("${BASH_BIN:-bash}" "$SCAN" --context "src/c.py@1234abcd" "$R" 2>&1); RC=$?; expect_rc 2
 
+# --- 18. Benchmark-driven fixes: placeholders, AI key prefixes, logging, Supabase ---
+CASE="placeholders"; R=$(new_repo placeholders); mkdir -p "$R/src"
+X=$(printf 'x%.0s' $(seq 1 48))
+printf 'a = "sk-proj-%s"\nb = "sk-%s"\nc = "AKIAIOSFODNN7EXAMPLE"\nd = "sk-ant-api03-%sAA"\n' "$X" "$X" "$X$X" > "$R/src/p.py"
+printf 'if "-----BEGIN PRIVATE KEY-----" in text:\n    pass\n' > "$R/src/check.py"
+printf '.env\n' > "$R/.gitignore"; commit "$R"
+scan "$R" --no-gitleaks; expect_not secret-in-file "src/p.py"; expect_not secret-in-file "src/check.py"; expect_not secret-in-git-history ""
+CASE="ai-prefixes"; R=$(new_repo aiprefix); mkdir -p "$R/src"
+{ echo "a = \"pplx-$(rand 48)\""; echo "b = \"r8_$(rand 37)\""; echo "c = \"fw_$(rand 24)\""
+  echo "d = \"lsv2_pt_$(hexs 32)_$(hexs 10)\""; echo "e = \"pcsk_$(rand 5)_$(rand 64)\""; echo "f = \"sk_$(hexs 48)\""; } > "$R/src/k.py"
+printf '.env\n' > "$R/.gitignore"; commit "$R"
+scan "$R" --no-gitleaks
+for n in 1 2 3 4 5 6; do expect secret-in-file "src/k.py:$n" HIGH; done
+expect_has "Perplexity API key"; expect_has "Replicate API token"; expect_has "LangSmith API key"; expect_has "ElevenLabs API key"
+CASE="logging-v2"; R=$(new_repo logging2); mkdir -p "$R/app"
+cat > "$R/app/l.py" <<'PY'
+log.debug(f"calling OpenAI with {OPENAI_API_KEY}")
+print(os.environ["OPENAI_API_KEY"])
+print("OPENAI_API_KEY is ready")
+print(os.environ.get("MODEL_NAME"))
+logging.info("env: %s", os.environ)
+PY
+printf 'console.log(`key: ${process.env.ANTHROPIC_API_KEY}`)\nconsole.error("Set ANTHROPIC_API_KEY in .env")\n' > "$R/app/l.js"
+printf '.env\n' > "$R/.gitignore"; commit "$R"
+scan "$R" --no-gitleaks
+expect logs-env "app/l.py:1"; expect logs-env "app/l.py:2"; expect_not logs-env "app/l.py:3"; expect_not logs-env "app/l.py:4"
+expect logs-env "app/l.py:5"; expect logs-env "app/l.js:1"; expect_not logs-env "app/l.js:2"
+CASE="supabase"; R=$(new_repo supabase2); mkdir -p "$R/src"
+printf 'const a = import.meta.env.VITE_SUPABASE_ANON_KEY\nconst s = import.meta.env.VITE_SUPABASE_SERVICE_ROLE_KEY\nconst p = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY\n' > "$R/src/db.ts"
+printf '.env\n' > "$R/.gitignore"; commit "$R"
+scan "$R" --no-gitleaks
+expect public-env-prefix "src/db.ts:1" LOW; expect public-env-prefix "src/db.ts:2" HIGH; expect public-env-prefix "src/db.ts:3" LOW
+expect_has "Row Level Security"
+CASE="public-non-secret"; R=$(new_repo pubid); mkdir -p "$R/src"
+printf 'const o = process.env.NEXT_PUBLIC_OPENAI_ORGANIZATION_ID\nconst u = import.meta.env.VITE_OPENAI_BASE_URL\nconst k = import.meta.env.VITE_OPENAI_API_KEY\n' > "$R/src/cfg.ts"
+printf '.env\n' > "$R/.gitignore"; commit "$R"
+scan "$R" --no-gitleaks
+expect_not public-env-prefix "src/cfg.ts:1"; expect_not public-env-prefix "src/cfg.ts:2"; expect public-env-prefix "src/cfg.ts:3" HIGH
+
 # --- 9. Clean repo and non-git folder ---
 CASE="clean"; R=$(new_repo clean); printf '.env\n' > "$R/.gitignore"; echo 'print("hi")' > "$R/main.py"; commit "$R"
 scan "$R" --no-gitleaks; expect_rc 0

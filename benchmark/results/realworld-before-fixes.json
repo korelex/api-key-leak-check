@@ -1,0 +1,1892 @@
+{
+ "ai-chatbot": {
+  "api-key-leak-check": {
+   "median_s": 4.79,
+   "times": [
+    4.79,
+    5.08,
+    4.64
+   ],
+   "findings": 0,
+   "items": []
+  },
+  "api-key-leak-check (no gitleaks)": {
+   "median_s": 1.53,
+   "times": [
+    1.67,
+    1.53,
+    1.41
+   ],
+   "findings": 0,
+   "items": []
+  },
+  "gitleaks": {
+   "median_s": 2.29,
+   "times": [
+    2.23,
+    2.52,
+    2.29
+   ],
+   "findings": 0,
+   "items": []
+  },
+  "trufflehog": {
+   "median_s": 7.96,
+   "times": [
+    7.96,
+    7.26,
+    8.21
+   ],
+   "findings": 0,
+   "items": []
+  },
+  "detect-secrets": {
+   "median_s": 1.96,
+   "times": [
+    2.14,
+    1.96,
+    1.8
+   ],
+   "findings": 0,
+   "items": []
+  }
+ },
+ "chatbot-ui": {
+  "api-key-leak-check": {
+   "median_s": 3.84,
+   "times": [
+    3.87,
+    3.75,
+    3.84
+   ],
+   "findings": 12,
+   "items": [
+    [
+     ".env.local.example",
+     "file",
+     "LOW public-env-prefix"
+    ],
+    [
+     "4 files",
+     "file",
+     "LOW key-sprawl"
+    ],
+    [
+     "app/[locale]/layout.tsx",
+     "file",
+     "HIGH public-env-prefix"
+    ],
+    [
+     "app/[locale]/login/page.tsx",
+     "file",
+     "HIGH public-env-prefix"
+    ],
+    [
+     "components/utility/profile-settings.tsx",
+     "file",
+     "HIGH public-env-prefix"
+    ],
+    [
+     "lib/server/server-chat-helpers.ts",
+     "file",
+     "HIGH public-env-prefix"
+    ],
+    [
+     "lib/supabase/browser-client.ts",
+     "file",
+     "HIGH public-env-prefix"
+    ],
+    [
+     "lib/supabase/client.ts",
+     "file",
+     "HIGH public-env-prefix"
+    ],
+    [
+     "lib/supabase/middleware.ts",
+     "file",
+     "HIGH public-env-prefix"
+    ],
+    [
+     "lib/supabase/server.ts",
+     "file",
+     "HIGH public-env-prefix"
+    ],
+    [
+     "supabase/migrations/20240108234540_setup.sql",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "supabase/migrations/20240108234540_setup.sql",
+     "history",
+     "HIGH secret-in-git-history"
+    ]
+   ]
+  },
+  "api-key-leak-check (no gitleaks)": {
+   "median_s": 1.03,
+   "times": [
+    1.13,
+    1.0,
+    1.03
+   ],
+   "findings": 10,
+   "items": [
+    [
+     ".env.local.example",
+     "file",
+     "LOW public-env-prefix"
+    ],
+    [
+     "4 files",
+     "file",
+     "LOW key-sprawl"
+    ],
+    [
+     "app/[locale]/layout.tsx",
+     "file",
+     "HIGH public-env-prefix"
+    ],
+    [
+     "app/[locale]/login/page.tsx",
+     "file",
+     "HIGH public-env-prefix"
+    ],
+    [
+     "components/utility/profile-settings.tsx",
+     "file",
+     "HIGH public-env-prefix"
+    ],
+    [
+     "lib/server/server-chat-helpers.ts",
+     "file",
+     "HIGH public-env-prefix"
+    ],
+    [
+     "lib/supabase/browser-client.ts",
+     "file",
+     "HIGH public-env-prefix"
+    ],
+    [
+     "lib/supabase/client.ts",
+     "file",
+     "HIGH public-env-prefix"
+    ],
+    [
+     "lib/supabase/middleware.ts",
+     "file",
+     "HIGH public-env-prefix"
+    ],
+    [
+     "lib/supabase/server.ts",
+     "file",
+     "HIGH public-env-prefix"
+    ]
+   ]
+  },
+  "gitleaks": {
+   "median_s": 1.82,
+   "times": [
+    1.85,
+    1.82,
+    1.65
+   ],
+   "findings": 1,
+   "items": [
+    [
+     "supabase/migrations/20240108234540_setup.sql",
+     "history",
+     "jwt"
+    ]
+   ]
+  },
+  "trufflehog": {
+   "median_s": 7.36,
+   "times": [
+    7.68,
+    7.06,
+    7.36
+   ],
+   "findings": 0,
+   "items": []
+  },
+  "detect-secrets": {
+   "median_s": 2.0,
+   "times": [
+    2.05,
+    2.0,
+    1.99
+   ],
+   "findings": 5,
+   "items": [
+    [
+     "components/messages/message-codeblock.tsx",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "lib/server/server-chat-helpers.ts",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "supabase/config.toml",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "supabase/migrations/20240108234540_setup.sql",
+     "file",
+     "JSON Web Token"
+    ],
+    [
+     "types/valid-keys.ts",
+     "file",
+     "Secret Keyword"
+    ]
+   ]
+  }
+ },
+ "openai-cookbook": {
+  "api-key-leak-check": {
+   "median_s": 244.34,
+   "times": [
+    244.34
+   ],
+   "findings": 50,
+   "items": [
+    [
+     "200 files",
+     "file",
+     "LOW key-sprawl"
+    ],
+    [
+     "examples/RAG_with_graph_db.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/agent_optimization/optimizing_agents_for_cost_and_quality.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/agents_sdk/basics_of_agents_sdk/basics_of_agent_sdk.ipynb",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/audio/speaker_aware_meeting_intelligence/speaker_aware_meeting_intelligence.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/chatgpt/gpt_actions_library/gpt_action_box.ipynb",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "examples/chatgpt/gpt_actions_library/gpt_action_box.ipynb",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/chatgpt/sharepoint_site_access/test_sharepoint_site_access_admin.py",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "examples/chatgpt/sharepoint_site_access/test_sharepoint_site_access_admin.py",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/codex/codex-opentelemetry-observability/scripts/validate_assets.py",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/data/scifact_corpus.jsonl",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "examples/data/scifact_corpus.jsonl",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/gpt-5/prompt-optimization-cookbook.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/helpers.py",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/partners/AWS/controlled_agentic_commerce_with_agentcore_payments/tests/test_agentcore_payments.py",
+     "file",
+     "MEDIUM secret-in-file"
+    ],
+    [
+     "examples/partners/AWS/controlled_agentic_commerce_with_agentcore_payments/tests/test_agentcore_payments.py",
+     "history",
+     "MEDIUM secret-in-git-history"
+    ],
+    [
+     "examples/vector_databases/PolarDB/Getting_started_with_PolarDB_and_OpenAI.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/vector_databases/Using_vector_databases_for_embeddings_search.ipynb",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/vector_databases/analyticdb/Getting_started_with_AnalyticDB_and_OpenAI.ipynb",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "examples/vector_databases/analyticdb/Getting_started_with_AnalyticDB_and_OpenAI.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/vector_databases/analyticdb/QA_with_Langchain_AnalyticDB_and_OpenAI.ipynb",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "examples/vector_databases/analyticdb/QA_with_Langchain_AnalyticDB_and_OpenAI.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/vector_databases/chroma/Using_Chroma_for_embeddings_search.ipynb",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "examples/vector_databases/chroma/Using_Chroma_for_embeddings_search.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/vector_databases/chroma/hyde-with-chroma-and-openai.ipynb",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "examples/vector_databases/chroma/hyde-with-chroma-and-openai.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/vector_databases/chroma/hyde-with-chroma-and-openai.ipynb",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/vector_databases/hologres/Getting_started_with_Hologres_and_OpenAI.ipynb",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "examples/vector_databases/hologres/Getting_started_with_Hologres_and_OpenAI.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/vector_databases/neon/neon-postgres-vector-search-pgvector.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/vector_databases/qdrant/Getting_started_with_Qdrant_and_OpenAI.ipynb",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "examples/vector_databases/qdrant/Getting_started_with_Qdrant_and_OpenAI.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/vector_databases/qdrant/QA_with_Langchain_Qdrant_and_OpenAI.ipynb",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "examples/vector_databases/qdrant/QA_with_Langchain_Qdrant_and_OpenAI.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/vector_databases/qdrant/QA_with_Langchain_Qdrant_and_OpenAI.ipynb",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/vector_databases/redis/Using_Redis_for_embeddings_search.ipynb",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "examples/vector_databases/redis/getting-started-with-redis-and-openai.ipynb",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "examples/vector_databases/redis/getting-started-with-redis-and-openai.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/vector_databases/redis/getting-started-with-redis-and-openai.ipynb",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/vector_databases/redis/redis-hybrid-query-examples.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/vector_databases/redis/redis-hybrid-query-examples.ipynb",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/vector_databases/typesense/Using_Typesense_for_embeddings_search.ipynb",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "examples/vector_databases/weaviate/generative-search-with-weaviate-and-openai.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/vector_databases/weaviate/getting-started-with-weaviate-and-openai.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/vector_databases/weaviate/hybrid-search-with-weaviate-and-openai.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/vector_databases/weaviate/question-answering-with-weaviate-and-openai.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/voice_solutions/one_way_translation_using_realtime_api/.env.example",
+     "file",
+     "LOW public-env-prefix"
+    ],
+    [
+     "examples/voice_solutions/one_way_translation_using_realtime_api/.env.example",
+     "file",
+     "MEDIUM secret-in-file"
+    ],
+    [
+     "examples/voice_solutions/one_way_translation_using_realtime_api/.env.example",
+     "history",
+     "MEDIUM secret-in-git-history"
+    ],
+    [
+     "examples/voice_solutions/one_way_translation_using_realtime_api/src/pages/SpeakerPage.tsx",
+     "file",
+     "HIGH public-env-prefix"
+    ]
+   ]
+  },
+  "api-key-leak-check (no gitleaks)": {
+   "median_s": 39.2,
+   "times": [
+    39.2
+   ],
+   "findings": 42,
+   "items": [
+    [
+     "200 files",
+     "file",
+     "LOW key-sprawl"
+    ],
+    [
+     "examples/RAG_with_graph_db.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/agent_optimization/optimizing_agents_for_cost_and_quality.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/agents_sdk/basics_of_agents_sdk/basics_of_agent_sdk.ipynb",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/audio/speaker_aware_meeting_intelligence/speaker_aware_meeting_intelligence.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/chatgpt/gpt_actions_library/gpt_action_box.ipynb",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "examples/chatgpt/gpt_actions_library/gpt_action_box.ipynb",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/codex/codex-opentelemetry-observability/scripts/validate_assets.py",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/gpt-5/prompt-optimization-cookbook.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/helpers.py",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/vector_databases/PolarDB/Getting_started_with_PolarDB_and_OpenAI.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/vector_databases/Using_vector_databases_for_embeddings_search.ipynb",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/vector_databases/analyticdb/Getting_started_with_AnalyticDB_and_OpenAI.ipynb",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "examples/vector_databases/analyticdb/Getting_started_with_AnalyticDB_and_OpenAI.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/vector_databases/analyticdb/QA_with_Langchain_AnalyticDB_and_OpenAI.ipynb",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "examples/vector_databases/analyticdb/QA_with_Langchain_AnalyticDB_and_OpenAI.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/vector_databases/chroma/Using_Chroma_for_embeddings_search.ipynb",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "examples/vector_databases/chroma/Using_Chroma_for_embeddings_search.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/vector_databases/chroma/hyde-with-chroma-and-openai.ipynb",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "examples/vector_databases/chroma/hyde-with-chroma-and-openai.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/vector_databases/chroma/hyde-with-chroma-and-openai.ipynb",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/vector_databases/hologres/Getting_started_with_Hologres_and_OpenAI.ipynb",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "examples/vector_databases/hologres/Getting_started_with_Hologres_and_OpenAI.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/vector_databases/neon/neon-postgres-vector-search-pgvector.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/vector_databases/qdrant/Getting_started_with_Qdrant_and_OpenAI.ipynb",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "examples/vector_databases/qdrant/Getting_started_with_Qdrant_and_OpenAI.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/vector_databases/qdrant/QA_with_Langchain_Qdrant_and_OpenAI.ipynb",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "examples/vector_databases/qdrant/QA_with_Langchain_Qdrant_and_OpenAI.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/vector_databases/qdrant/QA_with_Langchain_Qdrant_and_OpenAI.ipynb",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/vector_databases/redis/Using_Redis_for_embeddings_search.ipynb",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "examples/vector_databases/redis/getting-started-with-redis-and-openai.ipynb",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "examples/vector_databases/redis/getting-started-with-redis-and-openai.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/vector_databases/redis/getting-started-with-redis-and-openai.ipynb",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/vector_databases/redis/redis-hybrid-query-examples.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/vector_databases/redis/redis-hybrid-query-examples.ipynb",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/vector_databases/typesense/Using_Typesense_for_embeddings_search.ipynb",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "examples/vector_databases/weaviate/generative-search-with-weaviate-and-openai.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/vector_databases/weaviate/getting-started-with-weaviate-and-openai.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/vector_databases/weaviate/hybrid-search-with-weaviate-and-openai.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/vector_databases/weaviate/question-answering-with-weaviate-and-openai.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/voice_solutions/one_way_translation_using_realtime_api/.env.example",
+     "file",
+     "LOW public-env-prefix"
+    ],
+    [
+     "examples/voice_solutions/one_way_translation_using_realtime_api/src/pages/SpeakerPage.tsx",
+     "file",
+     "HIGH public-env-prefix"
+    ]
+   ]
+  },
+  "gitleaks": {
+   "median_s": 147.2,
+   "times": [
+    147.2
+   ],
+   "findings": 6,
+   "items": [
+    [
+     "examples/agents_sdk/basics_of_agents_sdk/basics_of_agent_sdk.ipynb",
+     "history",
+     "openai-api-key"
+    ],
+    [
+     "examples/chatgpt/sharepoint_site_access/test_sharepoint_site_access_admin.py",
+     "history",
+     "generic-api-key"
+    ],
+    [
+     "examples/data/scifact_corpus.jsonl",
+     "history",
+     "generic-api-key"
+    ],
+    [
+     "examples/helpers.py",
+     "history",
+     "openai-api-key"
+    ],
+    [
+     "examples/partners/AWS/controlled_agentic_commerce_with_agentcore_payments/tests/test_agentcore_payments.py",
+     "history",
+     "generic-api-key"
+    ],
+    [
+     "examples/voice_solutions/one_way_translation_using_realtime_api/.env.example",
+     "history",
+     "generic-api-key"
+    ]
+   ]
+  },
+  "trufflehog": {
+   "median_s": 90.16,
+   "times": [
+    90.16
+   ],
+   "findings": 20,
+   "items": [
+    [
+     "examples/agents_sdk/basics_of_agents_sdk/basics_of_agent_sdk.ipynb",
+     "history",
+     "OpenAI"
+    ],
+    [
+     "examples/audio/decisions_voice_agent/tests/test_wav_demo.py",
+     "history",
+     "URI"
+    ],
+    [
+     "examples/audio/duplex_voice_agent_evaluation/assistants/tests/test_security_hardening.py",
+     "history",
+     "URI"
+    ],
+    [
+     "examples/codex/governed_repository_security_reviews/cookbook/security-review-pipeline/tests/test_repository_planning.py",
+     "history",
+     "URI"
+    ],
+    [
+     "examples/data/marketing_sample_for_amazon_com-ecommerce__20200101_20200131__10k_data.csv",
+     "history",
+     "BingSubscriptionKey"
+    ],
+    [
+     "examples/data/marketing_sample_for_amazon_com-ecommerce__20200101_20200131__10k_data.csv",
+     "history",
+     "Box"
+    ],
+    [
+     "examples/data/marketing_sample_for_amazon_com-ecommerce__20200101_20200131__10k_data.csv",
+     "history",
+     "Honeycomb"
+    ],
+    [
+     "examples/data/marketing_sample_for_amazon_com-ecommerce__20200101_20200131__10k_data.csv",
+     "history",
+     "Streak"
+    ],
+    [
+     "examples/data/marketing_sample_for_amazon_com-ecommerce__20200101_20200131__10k_data.csv",
+     "history",
+     "TomorrowIO"
+    ],
+    [
+     "examples/helpers.py",
+     "history",
+     "OpenAI"
+    ],
+    [
+     "examples/partners/AWS/chatgpt_agents_sdk_aws_agentcore_cookbook/mcp-adapter/tests/bedrock-endpoint.test.ts",
+     "history",
+     "URI"
+    ],
+    [
+     "examples/partners/AWS/chatgpt_agents_sdk_aws_agentcore_cookbook/mcp-adapter/tests/local-agent-invoker.test.ts",
+     "history",
+     "URI"
+    ],
+    [
+     "examples/partners/AWS/chatgpt_agents_sdk_aws_agentcore_cookbook/runtime-agent/evals/agents-sdk-provider.test.cjs",
+     "history",
+     "URI"
+    ],
+    [
+     "examples/partners/AWS/chatgpt_agents_sdk_aws_agentcore_cookbook/runtime-agent/evals/run-agent-evaluation.test.cjs",
+     "history",
+     "URI"
+    ],
+    [
+     "examples/partners/AWS/chatgpt_agents_sdk_aws_agentcore_cookbook/runtime-agent/tests/test_endpoint_validation.py",
+     "history",
+     "URI"
+    ],
+    [
+     "examples/partners/AWS/chatgpt_agents_sdk_aws_agentcore_cookbook/runtime-agent/tests/test_notebook_environment.py",
+     "history",
+     "URI"
+    ],
+    [
+     "examples/partners/AWS/controlled_agentic_commerce_with_agentcore_payments/tests/test_agentcore_payments.py",
+     "history",
+     "URI"
+    ],
+    [
+     "examples/ultrafast/little-worlds/tests/frame-service-bridge.test.mjs",
+     "history",
+     "URI"
+    ],
+    [
+     "examples/vector_databases/redis/redis-hybrid-query-examples.ipynb",
+     "history",
+     "OpenAI"
+    ],
+    [
+     "registry.yaml",
+     "history",
+     "Gitlab"
+    ]
+   ]
+  },
+  "detect-secrets": {
+   "median_s": 1117.96,
+   "times": [
+    1117.96
+   ],
+   "findings": 201,
+   "items": [
+    [
+     "articles/gpt-oss/run-locally-lmstudio.md",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "articles/gpt-oss/run-locally-ollama.md",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "articles/gpt-oss/run-vllm.md",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/Assistants_API_overview_python.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/Classification_using_embeddings.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/Classification_using_embeddings.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/Clustering.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/Clustering.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/Clustering_for_transaction_classification.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/Clustering_for_transaction_classification.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/Customizing_embeddings.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/Embedding_long_inputs.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/Enhance_your_prompts_with_meta_prompting.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/Fine-tuned_classification.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/GPT_with_vision_for_video_understanding.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/Generate_Images_With_GPT_Image.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/Generate_Images_With_High_Input_Fidelity.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/Get_embeddings_from_dataset.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/How_to_build_an_agent_with_the_node_sdk.mdx",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/How_to_call_functions_with_chat_models.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/How_to_call_functions_with_chat_models.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/How_to_count_tokens_with_tiktoken.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/How_to_format_inputs_to_ChatGPT_models.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/How_to_format_inputs_to_ChatGPT_models.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/How_to_handle_rate_limits.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/How_to_stream_completions.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/Parse_PDF_docs_for_RAG.ipynb",
+     "file",
+     "AWS Access Key"
+    ],
+    [
+     "examples/Parse_PDF_docs_for_RAG.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/Prompt_Caching101.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/Question_answering_using_embeddings.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/Realtime_out_of_band_transcription.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/Recommendation_using_embeddings.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/Regression_using_embeddings.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/Reinforcement_Fine_Tuning.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/SDG1.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/Semantic_text_search_using_embeddings.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/Structured_outputs_multi_agent.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/Unit_test_writing_using_a_multi-step_prompt.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/Unit_test_writing_using_a_multi-step_prompt_with_older_completions_API.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/User_and_product_embeddings.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/User_and_product_embeddings.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/Using_embeddings.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/Visualizing_embeddings_in_2D.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/Visualizing_embeddings_in_2D.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/Visualizing_embeddings_in_3D.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/Visualizing_embeddings_in_3D.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/Whisper_prompting_guide.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/Zero-shot_classification_with_embeddings.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/Zero-shot_classification_with_embeddings.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/agent_optimization/optimizing_agents_for_cost_and_quality.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/agents_api/sandboxes/blaxel/webhook_managed/handler.py",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/agents_api/sandboxes/cloudflare/webhook_managed/src/index.ts",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/agents_api/sandboxes/daytona/webhook_managed/handler.py",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/agents_api/sandboxes/digitalocean/webhook_managed/handler.py",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/agents_api/sandboxes/e2b/webhook_managed/handler.py",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/agents_api/sandboxes/modal/webhook_managed/handler.py",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/agents_api/sandboxes/vercel/webhook_managed/api/webhook.ts",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/agents_sdk/evaluate_agents.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/agents_sdk/evaluate_agents.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/agents_sdk/parallel_agents.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/agents_sdk/security_scanners_with_agents_sdk.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/audio/duplex_voice_agent_evaluation/assistants/tests/test_client_delegation.py",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/audio/duplex_voice_agent_evaluation/assistants/tests/test_client_service_security.py",
+     "file",
+     "Basic Auth Credentials"
+    ],
+    [
+     "examples/audio/duplex_voice_agent_evaluation/assistants/tests/test_security_hardening.py",
+     "file",
+     "Basic Auth Credentials"
+    ],
+    [
+     "examples/audio/duplex_voice_agent_evaluation/assistants/tests/test_security_hardening.py",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/audio/duplex_voice_agent_evaluation/crawl_harness/tests/test_installed_paths.py",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/audio/duplex_voice_agent_evaluation/run_harness/tests/test_audio_realism.py",
+     "file",
+     "GitHub Token"
+    ],
+    [
+     "examples/audio/duplex_voice_agent_evaluation/run_harness/tests/test_run_gpt_live_caller.py",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/audio/duplex_voice_agent_evaluation/run_harness/tests/test_run_visualization.py",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/audio/duplex_voice_agent_evaluation/run_harness/tests/test_viewer_activity.py",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/audio/duplex_voice_agent_evaluation/run_harness/tests/test_viewer_delegations.py",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/audio/sop_voice_workflows/delivery/credit-grade-results.json",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/audio/sop_voice_workflows/delivery/results.json",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/audio/sop_voice_workflows/recordings/blossom-consent-calls.json",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/audio/sop_voice_workflows/recordings/interview-conditional-clarification.json",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/audio/sop_voice_workflows/tests/test_interview.py",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/azure/archive/DALL-E.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/azure/archive/completions.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/azure/archive/embeddings.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/azure/archive/functions.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/azure/archive/functions.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/azure/embeddings.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/azure/functions.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/chatgpt/compliance_api/logs_platform.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/chatgpt/daily_usage_limits/aws/lambda.mjs",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/chatgpt/daily_usage_limits/aws/template.yaml",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/chatgpt/daily_usage_limits/src/credential-runner.mjs",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/chatgpt/daily_usage_limits/test/aws-handler.test.mjs",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/chatgpt/daily_usage_limits/test/aws-renewal.test.mjs",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/chatgpt/daily_usage_limits/test/credential-runner.test.mjs",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/chatgpt/gpt_actions_library/gpt_action_google_drive.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/chatgpt/gpt_actions_library/gpt_action_workday.md",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/codex/using_goals_in_codex.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/completions_usage_api.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/dalle/How_to_create_dynamic_masks_with_DALL-E_and_Segment_Anything.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/dalle/Image_generations_edits_and_variations_with_DALL-E.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/data/oai_docs/curl-setup.txt",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/data/oai_docs/fine-tuning.txt",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/data/oai_docs/getting-started.txt",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/data/oai_docs/meeting-minutes-tutorial.txt",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/data/oai_docs/node-setup.txt",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/data/oai_docs/python-setup.txt",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/data/oai_docs/text-generation.txt",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/data/oai_docs/vision.txt",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/decisions/customer_requests.json",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/decisions/product_content_review/images/provenance.json",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/decisions/test_customer_request_routing.py",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/evals/imagegen_evals/README.md",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/evals/realtime_evals/README.md",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/evals/realtime_evals/skills/bootstrap-realtime-eval/scripts/bootstrap_realtime_eval.py",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/evaluation/Evaluate_RAG_with_LlamaIndex.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/evaluation/Evaluate_RAG_with_LlamaIndex.ipynb",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/evaluation/How_to_evaluate_LLMs_for_SQL_generation.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/fine-tuned_qa/ft_retrieval_augmented_generation_qdrant.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/fine-tuned_qa/olympics-1-collect-data.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/fine-tuned_qa/olympics-1-collect-data.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/fine-tuned_qa/olympics-2-create-qa.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/fine-tuned_qa/olympics-2-create-qa.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/fine-tuned_qa/olympics-3-train-qa.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/fine-tuned_qa/olympics-3-train-qa.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/fine-tuned_qa/reinforcement_finetuning_healthbench.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/gpt-5/prompt-optimization-cookbook.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/gpt4o/introduction_to_gpt4o.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/mcp/mcp_tool_guide.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/multimodal/Using_GPT4_Vision_With_Function_Calling.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/multimodal/Using_GPT4_Vision_With_Function_Calling.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/multimodal/Vision_Fine_tuning_on_GPT4o_for_Visual_Question_Answering.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/multimodal/document_and_multimodal_understanding_tips.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/multimodal/image_understanding_with_rag.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/object_oriented_agentic_approach/Secure_code_interpreter_tool_for_LLM_agents.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/partners/AWS/chatgpt_agents_sdk_aws_agentcore_cookbook/mcp-adapter/tests/bedrock-endpoint.test.ts",
+     "file",
+     "Basic Auth Credentials"
+    ],
+    [
+     "examples/partners/AWS/chatgpt_agents_sdk_aws_agentcore_cookbook/mcp-adapter/tests/local-agent-invoker.test.ts",
+     "file",
+     "Basic Auth Credentials"
+    ],
+    [
+     "examples/partners/AWS/chatgpt_agents_sdk_aws_agentcore_cookbook/mcp-adapter/tests/local-agent-invoker.test.ts",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/partners/AWS/chatgpt_agents_sdk_aws_agentcore_cookbook/mcp-adapter/tests/trace-smoke.test.ts",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/partners/AWS/chatgpt_agents_sdk_aws_agentcore_cookbook/runtime-agent/agent.py",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/partners/AWS/chatgpt_agents_sdk_aws_agentcore_cookbook/runtime-agent/evals/agents-sdk-provider.test.cjs",
+     "file",
+     "Basic Auth Credentials"
+    ],
+    [
+     "examples/partners/AWS/chatgpt_agents_sdk_aws_agentcore_cookbook/runtime-agent/evals/agents-sdk-provider.test.cjs",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/partners/AWS/chatgpt_agents_sdk_aws_agentcore_cookbook/runtime-agent/evals/run-agent-evaluation.test.cjs",
+     "file",
+     "Basic Auth Credentials"
+    ],
+    [
+     "examples/partners/AWS/chatgpt_agents_sdk_aws_agentcore_cookbook/runtime-agent/evals/run-agent-evaluation.test.cjs",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/partners/AWS/chatgpt_agents_sdk_aws_agentcore_cookbook/runtime-agent/tests/test_agent.py",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/partners/AWS/chatgpt_agents_sdk_aws_agentcore_cookbook/runtime-agent/tests/test_aws_evaluation.py",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/partners/AWS/chatgpt_agents_sdk_aws_agentcore_cookbook/runtime-agent/tests/test_endpoint_validation.py",
+     "file",
+     "Basic Auth Credentials"
+    ],
+    [
+     "examples/partners/AWS/chatgpt_agents_sdk_aws_agentcore_cookbook/runtime-agent/tests/test_notebook_environment.py",
+     "file",
+     "Basic Auth Credentials"
+    ],
+    [
+     "examples/partners/AWS/chatgpt_agents_sdk_aws_agentcore_cookbook/runtime-agent/tests/test_notebook_environment.py",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/partners/AWS/chatgpt_agents_sdk_aws_agentcore_cookbook/runtime-agent/tests/test_trace_smoke.py",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/partners/AWS/chatgpt_agents_sdk_aws_agentcore_cookbook/runtime-agent/tests/test_verify_traces.py",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/partners/AWS/controlled_agentic_commerce_with_agentcore_payments/tests/test_agentcore_payments.py",
+     "file",
+     "Basic Auth Credentials"
+    ],
+    [
+     "examples/partners/AWS/controlled_agentic_commerce_with_agentcore_payments/tests/test_agentcore_payments.py",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/partners/AWS/controlled_agentic_commerce_with_agentcore_payments/tests/test_agentcore_session.py",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/partners/AWS/openai_models_with_amazon_bedrock.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/partners/agentic_governance_guide/promptfoo/redteam.yaml",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/partners/harness_aware_plugin_evals/data/l2-trace.json",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/partners/harness_aware_plugin_evals/data/l3-trace-after.json",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/partners/harness_aware_plugin_evals/data/l3-trace-before.json",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/partners/temporal_agents_with_knowledge_graphs/temporal_agents.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/responses_api/reasoning_items.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/responses_api/responses_api_tool_orchestration.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/third_party/GPT_finetuning_with_wandb.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/third_party/GPT_finetuning_with_wandb.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/third_party/Visualizing_embeddings_in_Kangas.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/third_party/Visualizing_embeddings_in_wandb.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/third_party/Visualizing_embeddings_with_Atlas.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/third_party/Visualizing_embeddings_with_Atlas.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/third_party/Web_search_with_google_api_bring_your_own_browser_tool.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/vector_databases/SingleStoreDB/OpenAI_wikipedia_semantic_search.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/vector_databases/SingleStoreDB/OpenAI_wikipedia_semantic_search.ipynb",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/vector_databases/deeplake/deeplake_langchain_qa.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/vector_databases/elasticsearch/elasticsearch-retrieval-augmented-generation.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/vector_databases/elasticsearch/elasticsearch-semantic-search.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/vector_databases/milvus/Filtered_search_with_Milvus_and_OpenAI.ipynb",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/vector_databases/milvus/Getting_started_with_Milvus_and_OpenAI.ipynb",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/vector_databases/milvus/docker-compose.yaml",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/vector_databases/myscale/Using_MyScale_for_embeddings_search.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/vector_databases/oracle_db/oracle_vector_search_langchain.ipynb",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/vector_databases/pinecone/GPT4_Retrieval_Augmentation.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/vector_databases/pinecone/Gen_QA.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/vector_databases/pinecone/Semantic_Search.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/vector_databases/pinecone/Using_Pinecone_for_embeddings_search.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/vector_databases/pinecone/Using_vision_modality_for_RAG_with_Pinecone.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/vector_databases/qdrant/Using_Qdrant_for_embeddings_search.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/vector_databases/redis/Using_Redis_for_embeddings_search.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/vector_databases/redis/getting-started-with-redis-and-openai.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/vector_databases/redis/redis-hybrid-query-examples.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/vector_databases/typesense/Using_Typesense_for_embeddings_search.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/vector_databases/weaviate/Using_Weaviate_for_embeddings_search.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/vector_databases/weaviate/generative-search-with-weaviate-and-openai.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/vector_databases/weaviate/getting-started-with-weaviate-and-openai.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/vector_databases/weaviate/hybrid-search-with-weaviate-and-openai.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/vector_databases/weaviate/hybrid-search-with-weaviate-and-openai.ipynb",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/vector_databases/weaviate/question-answering-with-weaviate-and-openai.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ],
+    [
+     "examples/vector_databases/weaviate/question-answering-with-weaviate-and-openai.ipynb",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/vector_databases/zilliz/Filtered_search_with_Zilliz_and_OpenAI.ipynb",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/vector_databases/zilliz/Getting_started_with_Zilliz_and_OpenAI.ipynb",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/voice_solutions/one_way_translation_using_realtime_api/public/index.html",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/voice_solutions/realtime_translation_guide/browser-translation-demo/test/server.test.js",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/voice_solutions/realtime_translation_guide/browser-translation-demo/test/session.test.js",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/voice_solutions/realtime_translation_guide/livekit-translation-demo/pnpm-lock.yaml",
+     "file",
+     "Base64 High Entropy String"
+    ],
+    [
+     "examples/voice_solutions/realtime_translation_guide/livekit-translation-demo/test/realtime-translation-config.test.mjs",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/voice_solutions/realtime_translation_guide/twilio-translation-demo/test/realtime-translation.test.js",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/voice_solutions/running_realtime_api_speech_on_esp32_arduino_edge_runtime_elatoai.md",
+     "file",
+     "Secret Keyword"
+    ],
+    [
+     "examples/voice_solutions/voice_translation_into_different_languages_using_GPT-4o.ipynb",
+     "file",
+     "Hex High Entropy String"
+    ]
+   ]
+  }
+ }
+}

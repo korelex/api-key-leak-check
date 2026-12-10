@@ -1,0 +1,308 @@
+{
+ "ai-chatbot": {
+  "api-key-leak-check": {
+   "median_s": 4.91,
+   "times": [
+    4.85,
+    5.06,
+    4.91
+   ],
+   "findings": 0,
+   "items": []
+  },
+  "api-key-leak-check (no gitleaks)": {
+   "median_s": 1.57,
+   "times": [
+    1.65,
+    1.54,
+    1.57
+   ],
+   "findings": 0,
+   "items": []
+  }
+ },
+ "chatbot-ui": {
+  "api-key-leak-check": {
+   "median_s": 3.9,
+   "times": [
+    3.84,
+    3.9,
+    4.03
+   ],
+   "findings": 11,
+   "items": [
+    [
+     ".env.local.example",
+     "file",
+     "LOW public-env-prefix"
+    ],
+    [
+     "4 files",
+     "file",
+     "LOW key-sprawl"
+    ],
+    [
+     "app/[locale]/layout.tsx",
+     "file",
+     "LOW public-env-prefix"
+    ],
+    [
+     "app/[locale]/login/page.tsx",
+     "file",
+     "LOW public-env-prefix"
+    ],
+    [
+     "lib/server/server-chat-helpers.ts",
+     "file",
+     "LOW public-env-prefix"
+    ],
+    [
+     "lib/supabase/browser-client.ts",
+     "file",
+     "LOW public-env-prefix"
+    ],
+    [
+     "lib/supabase/client.ts",
+     "file",
+     "LOW public-env-prefix"
+    ],
+    [
+     "lib/supabase/middleware.ts",
+     "file",
+     "LOW public-env-prefix"
+    ],
+    [
+     "lib/supabase/server.ts",
+     "file",
+     "LOW public-env-prefix"
+    ],
+    [
+     "supabase/migrations/20240108234540_setup.sql",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "supabase/migrations/20240108234540_setup.sql",
+     "history",
+     "HIGH secret-in-git-history"
+    ]
+   ]
+  },
+  "api-key-leak-check (no gitleaks)": {
+   "median_s": 1.19,
+   "times": [
+    1.19,
+    1.2,
+    1.15
+   ],
+   "findings": 9,
+   "items": [
+    [
+     ".env.local.example",
+     "file",
+     "LOW public-env-prefix"
+    ],
+    [
+     "4 files",
+     "file",
+     "LOW key-sprawl"
+    ],
+    [
+     "app/[locale]/layout.tsx",
+     "file",
+     "LOW public-env-prefix"
+    ],
+    [
+     "app/[locale]/login/page.tsx",
+     "file",
+     "LOW public-env-prefix"
+    ],
+    [
+     "lib/server/server-chat-helpers.ts",
+     "file",
+     "LOW public-env-prefix"
+    ],
+    [
+     "lib/supabase/browser-client.ts",
+     "file",
+     "LOW public-env-prefix"
+    ],
+    [
+     "lib/supabase/client.ts",
+     "file",
+     "LOW public-env-prefix"
+    ],
+    [
+     "lib/supabase/middleware.ts",
+     "file",
+     "LOW public-env-prefix"
+    ],
+    [
+     "lib/supabase/server.ts",
+     "file",
+     "LOW public-env-prefix"
+    ]
+   ]
+  }
+ },
+ "openai-cookbook": {
+  "api-key-leak-check": {
+   "median_s": 256.92,
+   "times": [
+    256.92
+   ],
+   "findings": 18,
+   "items": [
+    [
+     "200 files",
+     "file",
+     "LOW key-sprawl"
+    ],
+    [
+     "examples/RAG_with_graph_db.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/agents_sdk/basics_of_agents_sdk/basics_of_agent_sdk.ipynb",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/chatgpt/gpt_actions_library/gpt_action_box.ipynb",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "examples/chatgpt/gpt_actions_library/gpt_action_box.ipynb",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/chatgpt/sharepoint_site_access/test_sharepoint_site_access_admin.py",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "examples/chatgpt/sharepoint_site_access/test_sharepoint_site_access_admin.py",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/chatgpt/workspace_agents/workspace-agents-api-trigger.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/data/scifact_corpus.jsonl",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "examples/data/scifact_corpus.jsonl",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/helpers.py",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/partners/AWS/controlled_agentic_commerce_with_agentcore_payments/tests/test_agentcore_payments.py",
+     "file",
+     "MEDIUM secret-in-file"
+    ],
+    [
+     "examples/partners/AWS/controlled_agentic_commerce_with_agentcore_payments/tests/test_agentcore_payments.py",
+     "history",
+     "MEDIUM secret-in-git-history"
+    ],
+    [
+     "examples/vector_databases/redis/redis-hybrid-query-examples.ipynb",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/voice_solutions/one_way_translation_using_realtime_api/.env.example",
+     "file",
+     "LOW public-env-prefix"
+    ],
+    [
+     "examples/voice_solutions/one_way_translation_using_realtime_api/.env.example",
+     "file",
+     "MEDIUM secret-in-file"
+    ],
+    [
+     "examples/voice_solutions/one_way_translation_using_realtime_api/.env.example",
+     "history",
+     "MEDIUM secret-in-git-history"
+    ],
+    [
+     "examples/voice_solutions/one_way_translation_using_realtime_api/src/pages/SpeakerPage.tsx",
+     "file",
+     "HIGH public-env-prefix"
+    ]
+   ]
+  },
+  "api-key-leak-check (no gitleaks)": {
+   "median_s": 40.51,
+   "times": [
+    40.51
+   ],
+   "findings": 10,
+   "items": [
+    [
+     "200 files",
+     "file",
+     "LOW key-sprawl"
+    ],
+    [
+     "examples/RAG_with_graph_db.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/agents_sdk/basics_of_agents_sdk/basics_of_agent_sdk.ipynb",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/chatgpt/gpt_actions_library/gpt_action_box.ipynb",
+     "file",
+     "HIGH secret-in-file"
+    ],
+    [
+     "examples/chatgpt/gpt_actions_library/gpt_action_box.ipynb",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/chatgpt/workspace_agents/workspace-agents-api-trigger.ipynb",
+     "file",
+     "MEDIUM logs-env"
+    ],
+    [
+     "examples/helpers.py",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/vector_databases/redis/redis-hybrid-query-examples.ipynb",
+     "history",
+     "HIGH secret-in-git-history"
+    ],
+    [
+     "examples/voice_solutions/one_way_translation_using_realtime_api/.env.example",
+     "file",
+     "LOW public-env-prefix"
+    ],
+    [
+     "examples/voice_solutions/one_way_translation_using_realtime_api/src/pages/SpeakerPage.tsx",
+     "file",
+     "HIGH public-env-prefix"
+    ]
+   ]
+  }
+ }
+}
