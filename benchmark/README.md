@@ -6,7 +6,7 @@ This folder holds everything needed to reproduce the numbers:
 
 | File | What it does |
 |---|---|
-| `gen_corpus.py` | Builds the seeded test corpus: 75 small git repos, one per case, each with a ground-truth sidecar (`<case>.json`) |
+| `gen_corpus.py` | Builds the seeded test corpus: 111 small git repos, one per case, each with a ground-truth sidecar (`<case>.json`) |
 | `run_bench.py` | Runs every scanner on every case, scores it, writes `results.json` and `results.md` |
 | `bench_realworld.py` | Times every scanner on real open-source AI repos and records what each one reports |
 

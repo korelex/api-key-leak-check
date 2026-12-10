@@ -33,10 +33,12 @@ The scanner must run on macOS's default bash 3.2, BSD grep, mawk and Ubuntu's ap
 
 ## Adding a key pattern
 
-1. Add a line to `PATTERNS` in `scan_code.sh`: `"Name|ERE|token"` (a key value, shown masked) or `"Name|ERE|marker"` (a structural match such as a PEM header).
-2. If gitleaks has a matching rule, add it to `MAP` in `gitleaks_scan` so findings are not reported twice.
-3. Add a fake-key generator and a test case to `tests/run_tests.sh`, including one string that looks similar but must not match.
-4. Add a row to the README table if it is a new provider.
+1. Add a line to `PATTERNS` in `scan_code.sh`: `"Name|ERE|token"` (a key value, shown masked) or `"Name|ERE|marker"` (a structural match such as a PEM header). Write it from the provider's published key format; do not copy another scanner's rule.
+   - Start with the key's fixed prefix written out literally (`dckr_pat_`, not `dckr_(pat)_`) where you can. All patterns run in one pass; a match is named by the pattern with the longest literal prefix that matches it whole, so `sk-lf-…` is a Langfuse key and not an OpenAI one.
+   - Keep counted repetitions at 255 or less (`{n,m}` limit of some regex engines). No `\b \s \w \d`, lookarounds or backreferences.
+   - A check the regex cannot express (decode a JWT, read a URL's host) goes in `post_check`.
+2. Add the type to `add` in case 20 of `tests/run_tests.sh` (a key built at runtime, in the provider's format) and a look-alike that must not match to the look-alikes case.
+3. Add it to the README's list of key types.
 
 ## Adding a check
 
