@@ -378,6 +378,71 @@ printf '.env\n' > "$R/.gitignore"; commit "$R"
 scan "$R" --no-gitleaks
 expect_not public-env-prefix "src/cfg.ts:1"; expect_not public-env-prefix "src/cfg.ts:2"; expect public-env-prefix "src/cfg.ts:3" HIGH
 
+# --- 19. PR #4 review: real secrets must not be hidden, harmless lines not flagged ---
+CASE="private-key-forms"; R=$(new_repo pkforms); mkdir -p "$R/cfg" "$R/src"
+B64=$(rand 64)
+printf '{"private_key": "-----BEGIN PRIVATE KEY-----\\r\\n%s\\r\\n-----END PRIVATE KEY-----\\r\\n"}\n' "$B64" > "$R/cfg/crlf.json"
+printf '{"private_key": "-----BEGIN PRIVATE KEY-----\\n%s\\n-----END PRIVATE KEY-----\\n"}\n' "$B64" > "$R/cfg/lf.json"
+printf 'KEY=-----BEGIN PRIVATE KEY-----%s-----END PRIVATE KEY-----\n' "$B64" > "$R/cfg/oneline.env"
+printf 'KEY="-----BEGIN RSA PRIVATE KEY----- %s"\n' "$B64" > "$R/cfg/spaced.txt"
+printf -- '-----BEGIN PRIVATE KEY-----\r\n%s\r\n-----END PRIVATE KEY-----\r\n' "$B64" > "$R/cfg/windows.pem"
+printf 'if "-----BEGIN PRIVATE KEY-----" in text:\n    pass\nok = s.startswith(%s)\n' "'-----BEGIN PRIVATE KEY-----'" > "$R/src/check.py"
+printf '.env\n' > "$R/.gitignore"; commit "$R"
+scan "$R" --no-gitleaks
+for f in crlf.json lf.json oneline.env spaced.txt windows.pem; do expect secret-in-file "cfg/$f:1" HIGH; done
+expect secret-in-git-history "cfg/crlf.json@" HIGH
+expect_not secret-in-file "src/check.py"
+expect_masked "$B64"
+
+CASE="public-secret-names"; R=$(new_repo pubsecret); mkdir -p "$R/src"
+cat > "$R/src/env.ts" <<'TS'
+const a = process.env.NEXT_PUBLIC_FIREBASE_PRIVATE_KEY
+const b = import.meta.env.VITE_POSTHOG_PERSONAL_API_KEY
+const c = process.env.NEXT_PUBLIC_MAPBOX_SECRET_TOKEN
+const d = import.meta.env.VITE_FIREBASE_ADMIN_KEY
+const e = process.env.NEXT_PUBLIC_FIREBASE_API_KEY
+const f = import.meta.env.VITE_POSTHOG_KEY
+const g = process.env.NEXT_PUBLIC_MAPBOX_TOKEN
+const h = import.meta.env.VITE_SUPABASE_ANON_KEY
+TS
+printf '.env\n' > "$R/.gitignore"; commit "$R"
+scan "$R" --no-gitleaks
+for n in 1 2 3 4; do expect public-env-prefix "src/env.ts:$n" HIGH; done
+for n in 5 6 7 8; do expect public-env-prefix "src/env.ts:$n" LOW; done
+
+CASE="logging-v3"; R=$(new_repo logging3); mkdir -p "$R/app"
+cat > "$R/app/l.py" <<'PY'
+print(os.getenv("MODEL_NAME"), token_count)
+print(os.environ.get("HOME"), "press any key")
+print("Set {OPENAI_API_KEY} before running")
+print("use os.getenv('API_KEY') to read it")
+print(os.getenv("OPENAI_API_KEY"))
+logger.info(os.environ.get('SECRET_TOKEN'))
+print(f"key={OPENAI_API_KEY}")
+PY
+cat > "$R/app/l.js" <<'JS'
+console.log("see {apiKey} in the docs")
+console.log(`using ${apiKey}`)
+console.log(process.env["STRIPE_SECRET"])
+JS
+printf 'puts("key #{API_KEY}")\nputs("set API_KEY first")\n' > "$R/app/l.rb"
+printf '.env\n' > "$R/.gitignore"; commit "$R"
+scan "$R" --no-gitleaks
+for n in 1 2 3 4; do expect_not logs-env "app/l.py:$n"; done
+for n in 5 6 7; do expect logs-env "app/l.py:$n" MEDIUM; done
+expect_not logs-env "app/l.js:1"; expect logs-env "app/l.js:2" MEDIUM; expect logs-env "app/l.js:3" MEDIUM
+expect logs-env "app/l.rb:1" MEDIUM; expect_not logs-env "app/l.rb:2"
+
+CASE="fireworks-identifiers"; R=$(new_repo fwid); mkdir -p "$R/src"
+KF="fw_$(rand 24)"
+printf 'def f():\n    return fw_downloadFirmwareImageNow()\nx = fw_DOWNLOADFIRMWAREIMAGES\ny = fw_downloadfirmwareimagenow\nk = "%s"\n' "$KF" > "$R/src/fw.py"
+printf '.env\n' > "$R/.gitignore"; commit "$R"
+scan "$R" --no-gitleaks
+for n in 2 3 4; do expect_not secret-in-file "src/fw.py:$n"; done
+expect secret-in-file "src/fw.py:5" HIGH
+expect_lines "secret-in-git-history | src/fw.py@" 1
+expect_masked "$KF"
+
 # --- 9. Clean repo and non-git folder ---
 CASE="clean"; R=$(new_repo clean); printf '.env\n' > "$R/.gitignore"; echo 'print("hi")' > "$R/main.py"; commit "$R"
 scan "$R" --no-gitleaks; expect_rc 0
