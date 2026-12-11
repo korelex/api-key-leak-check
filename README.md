@@ -59,6 +59,21 @@ Start a new Claude Code session, open your repo and ask: **"check this repo for 
 - `ripgrep` (any build) or `grep` (GNU or BSD). No PCRE2 needed.
 - Nothing else. The scanner finds every key type above on its own. If gitleaks happens to be installed, the scanner also runs it and adds any finding on a line the built-in patterns did not report (needs `python3`); `--no-gitleaks` turns that off. A snap-packaged gitleaks cannot read repos in hidden folders or outside `$HOME`; the scanner reports an ERROR line if that happens.
 
+### On Windows
+
+Run it from a bash shell — Git Bash or WSL — not directly in PowerShell or cmd.exe. The test suite passes in Git Bash. Git for Windows bundles bash, git and grep, which are enough; ripgrep and gitleaks are optional.
+
+In Git Bash, use forward slashes in paths (Git Bash reads a backslash path as escapes), for example `/c/Users/you/my-repo`:
+
+```bash
+git clone https://github.com/korelex/api-key-leak-check.git
+cd api-key-leak-check
+bash api-key-leak-check/scripts/scan_code.sh /c/Users/you/my-repo
+bash tests/run_tests.sh    # optional: run the test suite
+```
+
+As an alternative, run the same commands in WSL (`wsl --install` in PowerShell, then open Ubuntu). Keep the clone on the Linux filesystem (`~/...`) rather than under `/mnt/c/...` for a faster scan.
+
 ## Use the scanner without Claude
 
 ```bash
