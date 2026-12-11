@@ -11,6 +11,9 @@ Fixes from internal testing of v1. On Ubuntu/Debian with ripgrep from apt, v1 ca
   - `logs-env` flagged an env lookup of a harmless name when "key" or "token" appeared anywhere on the line (`print(os.getenv("MODEL_NAME"), token_count)`). The looked-up name itself must now be a key.
   - `logs-env` read `{…}` in any string as code, so `print("Set {OPENAI_API_KEY} first")` was flagged. Only interpolated strings count now: Python f-strings, JS and Kotlin `${}`, Ruby `#{}`, C# `$""`.
   - Code identifiers such as `fw_downloadFirmwareImage` were reported as HIGH Fireworks API keys, in files and history. Values shaped like a word or camelCase name are skipped.
+- **Two false alarms on harmless look-alikes** (the practice-project benchmark, Dec 2026):
+  - A private-key header over a sample body (`-----BEGIN PRIVATE KEY-----` then `abc`, `...` or `<your key here>`) was reported as a private key. A header now counts only when real key data follows it (base64 DER, OpenSSH or an encrypted-key header), on disk, in build output and in git history. A real key added later to the same file is still reported.
+  - A Stripe test-mode key (`sk_test_…`, `rk_test_…`) was reported HIGH through gitleaks' Stripe rule. Test keys cannot move real money, so they are no longer reported. Live keys still are, and the built-in pattern now also knows `sk_prod_` / `rk_prod_`.
 - **Noise found by the benchmark** (`benchmark/RESULTS.md`), on real AI repos:
   - Placeholder keys (`sk-xxxx…`, `sk-proj-XXXXXXXX…`, `…EXAMPLE`, counting sequences) were reported as real keys. They are now skipped.
   - `logs-env` flagged messages that only name a key variable, such as `print("OPENAI_API_KEY is not set")` and help text. It now flags a log call only when it logs the env object, a key variable, or an env lookup of a key. It now also knows loggers named `log`, and lower-case `api_key` / `apiKey`.

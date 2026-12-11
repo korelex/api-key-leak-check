@@ -135,7 +135,7 @@ PATTERNS=(
   "LangSmith API key|lsv2_(pt|sk)_[a-f0-9]{32}_[a-f0-9]{10}|token"
   "Pinecone API key|pcsk_[A-Za-z0-9]{4,}_[A-Za-z0-9]{40,}|token"
   "ElevenLabs API key|sk_[a-f0-9]{48}|token"
-  "Stripe live secret key|(sk|rk)_live_[A-Za-z0-9]{20,}|token"
+  "Stripe live secret key|(sk|rk)_(live|prod)_[A-Za-z0-9]{20,}|token"
   "Slack token|(xox[abposr]-|xapp-)[A-Za-z0-9-]{20,}|token"
   "GCP service-account JSON|\"type\"[[:space:]]*:[[:space:]]*\"service_account\"|marker"
   "Private key|-----BEGIN ([A-Z]+ )?PRIVATE KEY-----([[:space:]]*$|(\\\\)+[nr]|[[:space:]]*[A-Za-z0-9+/]{20})|marker"
@@ -171,6 +171,35 @@ skip_val() {
   [ "$1" = "Fireworks AI API key" ] && is_identifier "${2#fw_}" && return 0
   case "$2" in -----BEGIN*|*'"service_account"'*|*"'service_account'"*) return 1;; esac
   is_placeholder "$2"
+}
+# A private-key header is only a key if real key data follows it. Real PEM
+# bodies are base64 DER (starts with M: MII…, MHc…, MC4…), OpenSSH (b3Bl…),
+# or an encrypted key's Proc-Type header. A sample like "abc", "..." or
+# "<your key>" under the header is documentation, not a key.
+pem_body_ok() {
+  case "$1" in M*|b3Bl*|Proc-Type*) return 0;; esac
+  [[ $1 =~ ^[A-Za-z0-9+/=]{40,} ]]
+}
+# pem_body_of_line LINE NEXT_LINE -> sets $PEM_BODY to the first piece of key
+# data: after an escaped \n on the same line (a key inside JSON) or the next line.
+pem_body_of_line() {
+  local l="$1" b
+  case "$l" in
+    *'PRIVATE KEY-----\'*) b="${l#*PRIVATE KEY-----}"; b="${b#"${b%%[!\\]*}"}"; b="${b#n}";;
+    *) b="$2";;
+  esac
+  b="${b#"${b%%[![:space:]\"\'\`]*}"}"
+  PEM_BODY="$b"
+}
+# skip_file_hit NAME KIND VALUE FILE LINE: true if a hit in a file on disk is not a key.
+skip_file_hit() {
+  skip_val "$1" "$3" && return 0
+  [ "$2" = "marker" ] || return 1
+  case "$3" in -----BEGIN*) ;; *) return 1;; esac
+  local l n
+  l=$(sed -n "${5}p" "$4" 2>/dev/null); n=$(sed -n "$(($5 + 1))p" "$4" 2>/dev/null)
+  pem_body_of_line "$l" "$n"
+  ! pem_body_ok "$PEM_BODY"
 }
 describe() { # name kind value
   if [ "$2" = "token" ]; then echo "$1 ($(mask "$3"))"; else echo "$1"; fi
@@ -390,6 +419,11 @@ for f in data:
     where = str(f.get("StartLine", "")) if mode == "dir" else f.get("Commit", "")
     if (MAP.get(rule), path, where) in seen:
         continue
+    # gitleaks' Stripe rule also matches test-mode keys (sk_test_, rk_test_),
+    # which cannot touch real money. The built-in pattern already reports every
+    # live key, so a Stripe hit it did not report is a test key: not a finding.
+    if rule == "stripe-access-token":
+        continue
     # The generic rule also fires on keys a built-in pattern already named
     # (OPENAI_API_KEY = "sk-…"). Drop it where a built-in finding exists.
     if rule == "generic-api-key" and (path, where) in seen_at:
@@ -419,7 +453,7 @@ for p in "${PATTERNS[@]}"; do
   while IFS= read -r hit; do
     [ -z "$hit" ] && continue
     file="${hit%%:*}"; rest="${hit#*:}"; line="${rest%%:*}"; val=$(clean_val "${rest#*:}")
-    skip_val "$name" "$val" && continue
+    skip_file_hit "$name" "$kind" "$val" "$file" "$line" && continue
     file="${file#./}"
     printf '%s\t%s\t%s\n' "$name" "$file" "$line" >> "$FILE_SEEN"
     grade_file "$file"
@@ -443,7 +477,7 @@ if [ $IS_GIT -eq 1 ]; then
   # Built-in scan: always runs. One pass of the full history into a private
   # temp file, then each pattern is matched against it. The commit and file
   # of each hit are recovered with awk, so no key is ever put in argv.
-  LOG="$WORK/history.patch"; SEEN="$WORK/history.keys"; : > "$SEEN"
+  LOG="$WORK/history.patch"; SEEN="$WORK/history.keys"; : > "$SEEN"; PK_SEEN=""
   # A key committed in a test or example file is still in history, so it is
   # reported, but as MEDIUM: those files usually hold fake keys on purpose.
   emit_history() { # file commit what
@@ -459,17 +493,28 @@ if [ $IS_GIT -eq 1 ]; then
       search_file "$(p_full_rx "$p")" "$LOG" > "$WORK/hits" || { fail "secret-in-git-history" "search failed for $name"; continue; }
       [ -s "$WORK/hits" ] || continue
       # Output: commit<TAB>file<TAB>value for the oldest added line holding each value.
+      # Markers also get the hit line and the line after it, to check a
+      # private-key header has key data under it (never printed).
       awk -v OFS='\t' -v kind="$kind" '
         NR==FNR { i=index($0,":"); ln=substr($0,1,i-1); v=substr($0,i+1); if (ln in h) h[ln]=h[ln] SUBSEP v; else h[ln]=v; next }
+        pend != "" { nx=$0; sub(/^[+ ]/, "", nx); gsub(/\t/, " ", nx); print pend, nx; pend="" }
         /^commit [0-9a-f]+$/ { c=$2; next }
         /^\+\+\+ b\// { f=substr($0,7); next }
         (FNR in h) && /^\+/ && !/^\+\+\+/ {
           n=split(h[FNR], vs, SUBSEP)
-          for (k=1;k<=n;k++) { key=(kind=="marker")? f SUBSEP vs[k] : vs[k]
-            if (!(key in seen)) { seen[key]=1; print c, f, vs[k] } }
-        }' "$WORK/hits" "$LOG" > "$WORK/hist"
-      while IFS="$(printf '\t')" read -r c f val; do
+          for (k=1;k<=n;k++) {
+            # Markers: every hit, de-duplicated per file after the body check below.
+            if (kind=="marker") { cur=substr($0,2); gsub(/\t/, " ", cur); pend=c OFS f OFS vs[k] OFS cur; continue }
+            if (!(vs[k] in seen)) { seen[vs[k]]=1; print c, f, vs[k] } }
+        }
+        END { if (pend != "") print pend, "" }' "$WORK/hits" "$LOG" > "$WORK/hist"
+      while IFS="$(printf '\t')" read -r c f val cur nx; do
         val=$(clean_val "$val"); [ -z "$val" ] && continue; skip_val "$name" "$val" && continue
+        if [ "$kind" = "marker" ]; then
+          case "$val" in -----BEGIN*) pem_body_of_line "$cur" "$nx"; pem_body_ok "$PEM_BODY" || continue;; esac
+          case "$PK_SEEN" in *"|$f|$val|"*) continue;; esac
+          PK_SEEN="$PK_SEEN|$f|$val|"
+        fi
         printf '%s\t%s\t%s\n' "$name" "$f" "$c" >> "$SEEN"
         emit_history "$f" "$c" "$(describe "$name" "$kind" "$val")"
       done < "$WORK/hist"
@@ -583,7 +628,7 @@ if [ ${#OTHER_BUILD_DIRS[@]} -gt 0 ]; then
     while IFS= read -r hit; do
       [ -z "$hit" ] && continue
       file="${hit%%:*}"; rest="${hit#*:}"; line="${rest%%:*}"; val=$(clean_val "${rest#*:}")
-      skip_val "$name" "$val" && continue
+      skip_file_hit "$name" "$kind" "$val" "$file" "$line" && continue
       file="${file#./}"
       if is_ignored "$file"; then sev="LOW"; note=" (build output, not website files; $IGNORED_NOTE)"
       elif path_is_test "$file"; then sev="MEDIUM"; note=" (test/example path; confirm it is fake)"
@@ -599,7 +644,7 @@ if [ ${#BUILD_DIRS[@]} -gt 0 ]; then
     while IFS= read -r hit; do
       [ -z "$hit" ] && continue
       file="${hit%%:*}"; rest="${hit#*:}"; val=$(clean_val "${rest#*:}")
-      skip_val "$name" "$val" && continue
+      skip_file_hit "$name" "$kind" "$val" "$file" "${rest%%:*}" && continue
       emit "HIGH" "secret-in-build-output" "${file#./}" "$(describe "$name" "$kind" "$val") — shipped in built assets"
     done <<< "$hits"
   done

@@ -257,7 +257,7 @@ if [ $same -eq 1 ]; then ok "$CASE: same output on every run"; else bad "$CASE: 
 
 # --- 13. Only folders with web files count as shipped build output ---
 CASE="build-kinds"; R=$(new_repo buildkinds); mkdir -p "$R/tool/build" "$R/site/dist"
-printf -- '-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----\n' > "$R/tool/build/results.json"
+printf -- '-----BEGIN PRIVATE KEY-----\nMIIEv%s\n-----END PRIVATE KEY-----\n' "$(rand 59)" > "$R/tool/build/results.json"
 K=$(anthropic_key); printf 'var k="%s";\n' "$K" > "$R/site/dist/main.js"
 printf 'build/\ndist/\n.env\n' > "$R/.gitignore"; commit "$R"
 scan "$R" --no-gitleaks
