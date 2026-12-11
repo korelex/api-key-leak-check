@@ -1,0 +1,28 @@
+name: Missed key or leak path
+description: A key or a way keys leak that the scanner did not report.
+labels: ["missed leak"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste a real key, not even a revoked one.** Describe the key's format (prefix, length, characters) or use a fake key with the same shape.
+  - type: textarea
+    id: what
+    attributes:
+      label: What was missed
+      description: Where the key was (file type, path, git history, build output, Docker, CI) and how it would leak.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Smallest example
+      description: A few lines that reproduce it with a fake key. If it is a leak path with no key in the file (like `COPY . .`), show the config.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version and setup
+      description: The `version=` and `engine=` values from the SUMMARY line, and your OS.
+    validations:
+      required: true

@@ -4,6 +4,9 @@
 
 First public release. Includes the 1.1.0 fixes below, which were not released on their own.
 
+### License
+- **Apache License 2.0** (was MIT), with a NOTICE file. "Korelex" is a registered trademark; the license does not cover the name (see README, Trademarks).
+
 ### Added
 - **Standalone key coverage: over 100 key types built in, no other scanner needed.** Written from each provider's published key format, in the same portable POSIX ERE: more AI providers (Langfuse, Helicone, Cerebras, Together AI, NVIDIA, Tavily, Firecrawl, LlamaCloud, E2B, RunPod, Browserbase, Hugging Face org tokens), cloud (AWS secret access keys, Google OAuth, Azure AD and storage keys, DigitalOcean, Alibaba, Heroku, Fly.io, Render, Cloudflare), payments (Stripe webhook secrets, Square, PayPal Braintree, Razorpay, Flutterwave, Plaid, Paddle, Shopify), messaging and email (Slack, Discord and Teams webhooks, Discord and Telegram bots, Twilio, SendGrid, Mailgun, Mailchimp, Resend, Brevo), databases (URLs with a password, Supabase secret keys and access tokens, Neon, PlanetScale, Databricks, Airtable, FCM, Contentful), JWTs (Supabase `service_role` keys named as such), PGP, PuTTY and age keys, and developer platforms (GitLab, Bitbucket, Atlassian, npm, PyPI, Docker Hub, Vercel, Netlify, Linear, Notion, Postman, Figma, Sentry, New Relic, Grafana, Doppler, 1Password, Vault, Terraform Cloud, Pulumi, CircleCI, Buildkite, SonarQube, PostHog, Mapbox, Dropbox). The README lists them all.
 - **Keys with no fixed prefix** (Mistral, Cohere, Azure OpenAI, Deepgram, passwords): a secret-like name assigned a value that looks random (letters and digits, entropy of at least 3.5 bits per character, 3.0 for hex), that is not a placeholder, an env reference or a code identifier. High when the name names a provider, Medium otherwise; only in shared code, never in tests, docs or gitignored folders.

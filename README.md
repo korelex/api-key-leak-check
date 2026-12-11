@@ -6,7 +6,7 @@ The scanner runs locally and only reads. Keys are always masked (`sk-ant…9wip`
 
 **What Claude sees.** When you use it as a Claude skill, Claude reads the scanner's output and, to check a finding, the lines around it through `scan_code.sh --context`. Both are masked by the scanner, and the skill tells Claude never to open a flagged file or commit directly. What Claude reads is sent to the model, as with any file Claude reads. Masking catches known key formats and any long token, but no masking is perfect. If even masked context must not leave your machine, run the scanner without Claude.
 
-Built by [Korelex](https://korelex.ai) after a founder in our community lost about $700 in Anthropic and Gemini credits to leaked keys.
+Built by [Korelex](https://korelex.ai/?utm_source=github&utm_medium=readme&utm_campaign=api-key-leak-check) after a founder in our community lost about $700 in Anthropic and Gemini credits to leaked keys.
 
 ## What it checks
 
@@ -97,6 +97,8 @@ Exit codes: `0` no findings, `1` findings, `2` a check failed to run. You can us
 
 Cloud IAM (who can read your secrets), API-key restrictions in Google Cloud, developer laptops, third-party tools that hold your keys, and runtime logs outside the repo. A clean result means none of the common patterns were found, not that no key has leaked.
 
+Before an AI feature goes live, Korelex reviews the parts a repo scan can't see: agent permissions, MCP servers, cloud access and runtime logs. See [AI Launch Check](https://korelex.ai/?utm_source=github&utm_medium=readme&utm_campaign=api-key-leak-check) or write to hello@korelex.ai.
+
 ## How it compares
 
 See [`benchmark/RESULTS.md`](benchmark/RESULTS.md) for a reproducible comparison with gitleaks, TruffleHog and detect-secrets. In short, running on its own with no other scanner installed, it finds 60 of 60 key types and 30 of 30 AI-app leak paths in the benchmark corpus. Ten of those leak paths have no key in the file for a secret scanner to find: browser-exposed keys, Docker, CI and logging. In a separate test of 10 open source secret scanners on one repo (15 fake keys, 4 leaks with no key in the file, 8 decoys), it found 15 of 15 keys and 4 of 4 leaks, with 0 false alarms.
@@ -105,8 +107,16 @@ We wrote both test sets knowing what the scanner checks, so outside cases are we
 
 ## Contributing
 
-New patterns, new leak paths and false-positive reports are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem in the scanner itself, see [SECURITY.md](SECURITY.md). Never paste a real key into an issue or pull request.
+New patterns, new leak paths and false-positive reports are welcome. Issues labeled [`good first issue`](https://github.com/korelex/api-key-leak-check/labels/good%20first%20issue) are a good place to start, and every contributor is credited in the release notes. See [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem in the scanner itself, see [SECURITY.md](SECURITY.md). Never paste a real key into an issue or pull request.
+
+## Who maintains this
+
+API Key Leak Check is maintained by [Korelex](https://korelex.ai/?utm_source=github&utm_medium=readme&utm_campaign=api-key-leak-check), which does AI security reviews for AI-native companies: launch checks, red teaming of agents, LLM apps and MCP servers, and ongoing monitoring. The scanner grew out of that work, and it stays free and open source.
 
 ## License
 
-[MIT](LICENSE)
+[Apache License 2.0](LICENSE). See [NOTICE](NOTICE).
+
+## Trademarks
+
+"Korelex" is a registered trademark of Korelex. The license covers the code, not the name: forks and derived tools may not use the Korelex name or logo, except to say truthfully where the code came from.

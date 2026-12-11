@@ -2,6 +2,14 @@
 
 Thanks for helping. The most useful contributions are new key patterns, new leak paths, and reports of false alarms or misses on real code.
 
+## Good first contributions
+
+- Issues labeled [`good first issue`](https://github.com/korelex/api-key-leak-check/labels/good%20first%20issue) are small and well scoped, such as one new key pattern with its test. [`help wanted`](https://github.com/korelex/api-key-leak-check/labels/help%20wanted) issues are bigger.
+- A false-alarm or missed-leak report is a contribution too. Use the issue templates.
+- Every contributor is credited by GitHub handle in the release notes of the version that ships their change.
+
+Contributions are accepted under the project's license, Apache 2.0 (see [LICENSE](LICENSE)).
+
 ## Ground rules
 
 - **Never commit or paste a real key**, not even a revoked one. Tests build fake keys at runtime (`tests/run_tests.sh`). Do the same: do not write a key-shaped string into any file in this repo, or GitHub push protection will block the push.
