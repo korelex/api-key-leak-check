@@ -2,6 +2,18 @@
 
 Run on 2026-12-09 with gitleaks 8.30.0, TruffleHog 3.92.4 and detect-secrets 1.5.0, on a 4-vCPU Linux container. api-key-leak-check was measured twice: as released in 1.1.0 (commit 6d07222), and again after the fixes this benchmark led to (same branch as this file). How to reproduce: [README.md](README.md).
 
+## Current results (1.2.0, scanner on its own)
+
+Since this benchmark, the scanner became standalone: over 100 key types are built in, and it no longer needs or suggests any other scanner. Re-run on 2026-12-11 on the 111-case corpus (seed 1337), with no other scanner installed:
+
+| | api-key-leak-check 1.2.0, on its own | gitleaks 8.30.1, for reference |
+|---|---|---|
+| Key types found (of 60) | **60** | 56 |
+| Leak paths found (of 30) | **30** | 16 |
+| Clean cases flagged (of 19) | 1 (N04: the intended LOW note on public-by-design keys) | |
+
+The gitleaks column is from the run in [PR #7](https://github.com/korelex/api-key-leak-check/pull/7). The sections below are the original 2026-12-09 run on 1.1.0, when the scanner could optionally use gitleaks for key types it did not know. They are kept as published.
+
 ## After the fixes
 
 The first run (below) found four noise patterns and some gaps. We fixed them, added regression tests, and re-ran api-key-leak-check on the same corpus and repos. The other scanners did not change.
@@ -22,7 +34,7 @@ What is left:
 - **Clean cases.** N04's public-by-design keys (Supabase anon, Stripe publishable) are still reported, now at LOW with what to check, which is intended. N11's all-`x` fake key is now skipped by the built-in patterns, but gitleaks still reports it, and api-key-leak-check passes that through.
 - **openai-cookbook, 16 noisy lines.** 10 are gitleaks generic-rule hits passed through (test data, a JSONL corpus, an `.env.example`). 2 are a placeholder private key in a notebook (file and history). 2 are `logs-env`: a commented-out `print(os.environ["OPENAI_API_KEY"])`, and `print(f"…{bool(ACCESS_TOKEN)}…")`, which logs only whether a token is set. 2 are LOW.
 - **chatbot-ui.** The 2 HIGH findings are Supabase's published local-development service-role JWT, which gitleaks reports too. The 8 anon-key findings are now LOW, with a note to check Row Level Security.
-- **Key types still missed without gitleaks:** Mistral, Cohere, Azure OpenAI, Together (no fixed prefix) and Supabase service-role JWTs. With gitleaks: Azure OpenAI on 1 of 3 seeds.
+- **Key types still missed without gitleaks:** Mistral, Cohere, Azure OpenAI, Together (no fixed prefix) and Supabase service-role JWTs. All are found by 1.2.0 on its own. With gitleaks: Azure OpenAI on 1 of 3 seeds.
 
 Per-case tables: [`results/`](results/) (`*-before-fixes`, `*-after-fixes`).
 
@@ -149,7 +161,7 @@ All six items below are fixed on this branch, with regression tests. The "After 
 1. **Skip placeholder keys.** Drop values with very low variety, like `sk-xxxx…`, `sk-…XXXX` and `x` × 93. That removes 15 HIGH findings on openai-cookbook and the N11 false alarm.
 2. **Narrow `logs-env`.** Flag a log call only when it passes the env object or the key variable (`print(os.environ)`, `log(f"{OPENAI_API_KEY}")`), not when the key's name is inside a string literal. That removes 35 findings on openai-cookbook and both N03 false alarms. Also accept `log.` and other logger names, which fixes the P21 miss.
 3. **Public-by-design names** in `public-env-prefix` (`*_ANON_KEY`, `*_PUBLISHABLE_KEY`, Firebase, PostHog and similar) are now LOW, with what to check. A Supabase `service_role` key behind a public prefix stays HIGH. Names that hold no secret (`*_ORGANIZATION_ID`, `*_BASE_URL`) are skipped.
-4. **Built-in patterns for prefixed AI keys:** Perplexity `pplx-`, Replicate `r8_`, Fireworks `fw_`, LangSmith `lsv2_`, Pinecone `pcsk_` and ElevenLabs. Users without gitleaks now find 23 of 28 key types, up from 17. (A Supabase service-role JWT can't be told apart from other JWTs with a simple pattern, so it is left to gitleaks.)
+4. **Built-in patterns for prefixed AI keys:** Perplexity `pplx-`, Replicate `r8_`, Fireworks `fw_`, LangSmith `lsv2_`, Pinecone `pcsk_` and ElevenLabs. Users without gitleaks now find 23 of 28 key types, up from 17. (A Supabase service-role JWT can't be told apart from other JWTs with a simple pattern. Since 1.2.0 the scanner decodes JWTs and reports a `service_role` key itself.)
 5. **Private-key marker:** require a key body after the header, so a line that only mentions the header is not a finding.
 6. **README accuracy:** "generic keys (Mistral, Azure OpenAI)" via gitleaks is only partly true. Azure's 32-hex keys were missed on 1 of 3 seeds, by gitleaks too. The README now says so.
 
@@ -157,7 +169,7 @@ Also fixed from internal test reports, in the same checks: the SUMMARY count inc
 
 ## What this means for positioning
 
-Lead with leak paths, not key count: "finds the ways AI apps leak keys that secret scanners can't see". Gitleaks, TruffleHog and detect-secrets search for key-shaped strings, and they do it well. api-key-leak-check's unique value is the 10 checks where there is nothing key-shaped to find. Present it as a companion to gitleaks (it already uses gitleaks when installed), not a replacement. Even after the fixes it reports more than gitleaks or TruffleHog on real repos (on openai-cookbook, 18 distinct file findings against gitleaks' 6 and TruffleHog's 20, with the same 3 real-looking keys found by all three), so don't claim better precision.
+Lead with leak paths, not key count: "finds the ways AI apps leak keys that secret scanners can't see". Gitleaks, TruffleHog and detect-secrets search for key-shaped strings, and they do it well. api-key-leak-check's unique value is the 10 checks where there is nothing key-shaped to find. Since 1.2.0 it also covers key detection on its own, so it is a standalone tool and needs no other scanner. Even after the fixes it reports more than gitleaks or TruffleHog on real repos (on openai-cookbook, 18 distinct file findings against gitleaks' 6 and TruffleHog's 20, with the same 3 real-looking keys found by all three), so don't claim better precision.
 
 ## Limits
 

@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 — 2026-12-11
+
+First public release. Includes the 1.1.0 fixes below, which were not released on their own.
 
 ### Added
 - **Standalone key coverage: over 100 key types built in, no other scanner needed.** Written from each provider's published key format, in the same portable POSIX ERE: more AI providers (Langfuse, Helicone, Cerebras, Together AI, NVIDIA, Tavily, Firecrawl, LlamaCloud, E2B, RunPod, Browserbase, Hugging Face org tokens), cloud (AWS secret access keys, Google OAuth, Azure AD and storage keys, DigitalOcean, Alibaba, Heroku, Fly.io, Render, Cloudflare), payments (Stripe webhook secrets, Square, PayPal Braintree, Razorpay, Flutterwave, Plaid, Paddle, Shopify), messaging and email (Slack, Discord and Teams webhooks, Discord and Telegram bots, Twilio, SendGrid, Mailgun, Mailchimp, Resend, Brevo), databases (URLs with a password, Supabase secret keys and access tokens, Neon, PlanetScale, Databricks, Airtable, FCM, Contentful), JWTs (Supabase `service_role` keys named as such), PGP, PuTTY and age keys, and developer platforms (GitLab, Bitbucket, Atlassian, npm, PyPI, Docker Hub, Vercel, Netlify, Linear, Notion, Postman, Figma, Sentry, New Relic, Grafana, Doppler, 1Password, Vault, Terraform Cloud, Pulumi, CircleCI, Buildkite, SonarQube, PostHog, Mapbox, Dropbox). The README lists them all.
@@ -12,7 +14,7 @@
 - On the 10-tool benchmark test repo, the scanner alone (no gitleaks) now finds 15 of 15 keys (was 14: the Supabase `service_role` JWT), with 0 of 8 false alarms. On `benchmark/`'s corpus (now 111 cases), it finds 60 of 60 key types alone (was 24) with no new false alarm. Three real repos used for noise show no new finding.
 - gitleaks is no longer suggested when it is missing. If it is installed it still runs, and its findings on a line or commit the built-in patterns already reported are dropped (previously only for its generic rule).
 
-## 1.1.0 — unreleased
+## 1.1.0 — not released separately (shipped in 1.2.0)
 
 Fixes from internal testing of v1. On Ubuntu/Debian with ripgrep from apt, v1 caught 4 of 7 planted leaks and reported no errors. v1.1 catches 7 of 7 there, and with grep only.
 
