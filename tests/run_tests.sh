@@ -526,7 +526,7 @@ printf '.env\n' > "$R/.gitignore"; commit "$R"
 scan "$R" --no-gitleaks
 expect_not public-env-prefix "src/cfg.ts:1"; expect_not public-env-prefix "src/cfg.ts:2"; expect public-env-prefix "src/cfg.ts:3" HIGH
 
-# --- 19. PR #4 review: real secrets must not be hidden, harmless lines not flagged ---
+# --- 19. Review of the benchmark noise fixes: real secrets must not be hidden, harmless lines not flagged ---
 CASE="private-key-forms"; R=$(new_repo pkforms); mkdir -p "$R/cfg" "$R/src"
 B64=$(rand 64)
 printf '{"private_key": "-----BEGIN PRIVATE KEY-----\\r\\n%s\\r\\n-----END PRIVATE KEY-----\\r\\n"}\n' "$B64" > "$R/cfg/crlf.json"
