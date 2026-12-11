@@ -12,7 +12,7 @@ Built by [Korelex](https://korelex.ai) after a founder in our community lost abo
 
 | Check | Severity | Finds |
 |---|---|---|
-| `secret-in-file` | High / Medium / Low | Anthropic, OpenAI, OpenRouter, Google (Gemini/Maps/Firebase), Groq, xAI, Perplexity, Replicate, Fireworks, LangSmith, Pinecone, ElevenLabs, AWS, Hugging Face, GitHub, Stripe (live) and Slack keys, GCP service-account JSON and private keys in your files. Placeholders such as `sk-xxxx…` are skipped. With gitleaks installed, also its ~150 other key types, such as SendGrid, Supabase service-role keys and most generic keys (Mistral, Cohere, Together; Azure OpenAI's 32-hex keys only sometimes) |
+| `secret-in-file` | High / Medium / Low | Over 100 key types, built in (list below), plus keys with no fixed prefix (Mistral, Cohere, Azure OpenAI, Deepgram, passwords) when a secret-like name is assigned a random-looking value. Placeholders such as `sk-xxxx…`, code identifiers, env references and Supabase anon keys are skipped |
 | `secret-in-git-history` | High | Keys in any commit, even if the file was deleted later |
 | `env-file-in-git`, `env-file-in-git-history` | High | `.env` files that are, or ever were, committed |
 | `public-env-prefix` | High / Low | Secret-looking `VITE_`, `NEXT_PUBLIC_`, `REACT_APP_`, `EXPO_PUBLIC_` and similar variables, which are inlined into browser code. Keys that are public by design (Supabase anon, Stripe publishable, Firebase web) are Low, with what to check; a Supabase `service_role` key is High |
@@ -29,10 +29,25 @@ Severity for `secret-in-file` and `secret-in-git-history`: High in source, Mediu
 
 See [`api-key-leak-check/reference.md`](api-key-leak-check/reference.md) for why each check matters and how to fix it.
 
+### Key types detected
+
+Every type is built in. No other scanner is needed.
+
+| Group | Key types |
+|---|---|
+| AI providers | Anthropic (API and admin), OpenAI (project, service-account, admin, legacy), OpenRouter, Google / Gemini, Groq, xAI, Hugging Face (user and org), Perplexity, Replicate, Fireworks, Together AI, Cerebras, NVIDIA, Tavily, Firecrawl, LlamaCloud, E2B, RunPod, Browserbase, LangSmith, Langfuse, Helicone, Pinecone, ElevenLabs |
+| Cloud | AWS access key ID and secret access key, GCP service-account JSON, Google OAuth client secret and access token, Azure AD client secret, Azure storage account key and shared access key, DigitalOcean, Alibaba Cloud, Heroku, Fly.io, Render, Cloudflare origin CA |
+| Payments and commerce | Stripe live secret and restricted keys, Stripe webhook secret, Square, PayPal Braintree, Razorpay, Flutterwave, Plaid, Paddle, Shopify |
+| Messaging and email | Slack tokens and webhooks, Discord bot tokens and webhooks, Telegram bot, Microsoft Teams webhook, Twilio, SendGrid, Mailgun, Mailchimp, Resend, Brevo |
+| Databases and data | Database URLs with a password (Postgres, MySQL, MongoDB, Redis, AMQP, SQL Server, ClickHouse and others; local hosts and `${VAR}` passwords skipped), Supabase service-role JWT, secret key and access token, Neon, PlanetScale, Databricks, Airtable, Firebase Cloud Messaging, Contentful |
+| Tokens and keys | JSON Web Tokens (expired ones, Supabase anon keys and the jwt.io sample skipped), RSA / EC / OpenSSH / PGP / PuTTY private keys, age secret keys |
+| Developer platforms | GitHub, GitLab, Bitbucket, Atlassian, npm, PyPI, Docker Hub, Vercel, Netlify, Linear, Notion, Postman, Figma, Sentry, New Relic, Grafana, Doppler, 1Password service accounts, HashiCorp Vault, Terraform Cloud, Pulumi, CircleCI, Buildkite, SonarQube, PostHog personal keys, Mapbox secret tokens, Dropbox |
+| No fixed prefix | A secret-like name (`*_KEY`, `*SECRET*`, `*TOKEN*`, `*PASSWORD*`) assigned a random-looking value: letters and digits, high entropy, not a placeholder, reference or identifier. High when the name names a provider (`MISTRAL_API_KEY`), Medium otherwise. Reported only in shared code, not in tests, docs or gitignored folders |
+
 ## Install
 
 ```bash
-git clone https://github.com/Korelex-AI-Org/api-key-leak-check.git
+git clone https://github.com/korelex/api-key-leak-check.git
 cp -r api-key-leak-check/api-key-leak-check ~/.claude/skills/
 ```
 
@@ -42,8 +57,7 @@ Start a new Claude Code session, open your repo and ask: **"check this repo for 
 
 - bash 3.2 or later (the macOS default works), git, and the usual Unix tools (`awk`, `sed`, `find`, `sort`, `cut`)
 - `ripgrep` (any build) or `grep` (GNU or BSD). No PCRE2 needed.
-- Optional: [gitleaks](https://github.com/gitleaks/gitleaks) adds about 150 more key types to the scan of current files and of git history. Without it, keys with no fixed prefix (Mistral, Cohere, Together, Azure OpenAI, Supabase service-role JWTs) are not found. On macOS: `brew install gitleaks`. On Linux, prefer the release binary. The snap package cannot read repos in hidden folders or outside `$HOME`; the scanner reports an ERROR line if that happens.
-- Optional: `python3`, needed only to read gitleaks output.
+- Nothing else. The scanner finds every key type above on its own. If gitleaks happens to be installed, the scanner also runs it and adds any finding on a line the built-in patterns did not report (needs `python3`); `--no-gitleaks` turns that off. A snap-packaged gitleaks cannot read repos in hidden folders or outside `$HOME`; the scanner reports an ERROR line if that happens.
 
 ## Use the scanner without Claude
 

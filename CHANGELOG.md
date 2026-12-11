@@ -1,19 +1,31 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Standalone key coverage: over 100 key types built in, no other scanner needed.** Written from each provider's published key format, in the same portable POSIX ERE: more AI providers (Langfuse, Helicone, Cerebras, Together AI, NVIDIA, Tavily, Firecrawl, LlamaCloud, E2B, RunPod, Browserbase, Hugging Face org tokens), cloud (AWS secret access keys, Google OAuth, Azure AD and storage keys, DigitalOcean, Alibaba, Heroku, Fly.io, Render, Cloudflare), payments (Stripe webhook secrets, Square, PayPal Braintree, Razorpay, Flutterwave, Plaid, Paddle, Shopify), messaging and email (Slack, Discord and Teams webhooks, Discord and Telegram bots, Twilio, SendGrid, Mailgun, Mailchimp, Resend, Brevo), databases (URLs with a password, Supabase secret keys and access tokens, Neon, PlanetScale, Databricks, Airtable, FCM, Contentful), JWTs (Supabase `service_role` keys named as such), PGP, PuTTY and age keys, and developer platforms (GitLab, Bitbucket, Atlassian, npm, PyPI, Docker Hub, Vercel, Netlify, Linear, Notion, Postman, Figma, Sentry, New Relic, Grafana, Doppler, 1Password, Vault, Terraform Cloud, Pulumi, CircleCI, Buildkite, SonarQube, PostHog, Mapbox, Dropbox). The README lists them all.
+- **Keys with no fixed prefix** (Mistral, Cohere, Azure OpenAI, Deepgram, passwords): a secret-like name assigned a value that looks random (letters and digits, entropy of at least 3.5 bits per character, 3.0 for hex), that is not a placeholder, an env reference or a code identifier. High when the name names a provider, Medium otherwise; only in shared code, never in tests, docs or gitignored folders.
+- False-alarm guards for the new types: JWTs are decoded, so Supabase anon keys, Supabase's published local-dev keys, expired tokens and the jwt.io sample are skipped; database URLs to local hosts or with `${VAR}` passwords are skipped; Discord bot tokens must start with a base64 user ID; values after a key prefix that read as code identifiers (`hvs.calculateValue`, `npm_packagejson…`) are skipped.
+
+### Changed
+- **Faster file and history scan.** Each file, and the history patch, is now searched once for all patterns instead of once per pattern. Without gitleaks, on Windows (Git Bash, grep): the 10-tool test repo 26 s → 11 s, and three real repos 20 s → 8 s, 98 s → 36 s and 173 s → 43 s. The four key-sprawl searches are now one.
+- On the 10-tool benchmark test repo, the scanner alone (no gitleaks) now finds 15 of 15 keys (was 14: the Supabase `service_role` JWT), with 0 of 8 false alarms. On `benchmark/`'s corpus (now 111 cases), it finds 60 of 60 key types alone (was 24) with no new false alarm. Three real repos used for noise show no new finding.
+- gitleaks is no longer suggested when it is missing. If it is installed it still runs, and its findings on a line or commit the built-in patterns already reported are dropped (previously only for its generic rule).
+
 ## 1.1.0 — unreleased
 
 Fixes from internal testing of v1. On Ubuntu/Debian with ripgrep from apt, v1 caught 4 of 7 planted leaks and reported no errors. v1.1 catches 7 of 7 there, and with grep only.
 
 ### Fixed
+- **Two false alarms on harmless look-alikes** (the practice-project benchmark, Dec 2026; `tests/run_tests.sh`, case 21):
+  - A private-key header over a sample body (`-----BEGIN PRIVATE KEY-----` then `abc`, `...` or `<your key here>`) was reported as a private key. A header now counts only when real key data follows it (base64 DER, OpenSSH, an encrypted-key header or a long base64 run), on the next line, on the same line, or after an escaped `\n` / `\r\n`. Checked on disk, in build output and in git history; a real key added later to a file that once held a sample is still reported.
+  - With gitleaks installed, a Stripe test-mode key (`sk_test_…`, `rk_test_…`) was reported HIGH through gitleaks' Stripe rule. Test keys cannot move real money, so they are no longer reported. Live keys still are, and the built-in pattern now also knows `sk_prod_` / `rk_prod_`.
 - **Review of the benchmark noise fixes** (each case is in `tests/run_tests.sh`, case 19):
   - Real private keys were missed: a JSON key using `\r\n` escapes and a PEM written on one line. Both are reported again; code that only checks for the header still is not.
   - Secrets behind a public prefix were downgraded to LOW as "public by design" when the name matched a public-key service, such as `NEXT_PUBLIC_FIREBASE_PRIVATE_KEY`, `VITE_POSTHOG_PERSONAL_API_KEY` and `NEXT_PUBLIC_MAPBOX_SECRET_TOKEN`. Names with PRIVATE, SECRET, PERSONAL, ADMIN, SERVICE_ACCOUNT or MANAGEMENT stay HIGH.
   - `logs-env` flagged an env lookup of a harmless name when "key" or "token" appeared anywhere on the line (`print(os.getenv("MODEL_NAME"), token_count)`). The looked-up name itself must now be a key.
   - `logs-env` read `{…}` in any string as code, so `print("Set {OPENAI_API_KEY} first")` was flagged. Only interpolated strings count now: Python f-strings, JS and Kotlin `${}`, Ruby `#{}`, C# `$""`.
   - Code identifiers such as `fw_downloadFirmwareImage` were reported as HIGH Fireworks API keys, in files and history. Values shaped like a word or camelCase name are skipped.
-- **Two false alarms on harmless look-alikes** (the practice-project benchmark, Dec 2026):
-  - A private-key header over a sample body (`-----BEGIN PRIVATE KEY-----` then `abc`, `...` or `<your key here>`) was reported as a private key. A header now counts only when real key data follows it (base64 DER, OpenSSH or an encrypted-key header), on disk, in build output and in git history. A real key added later to the same file is still reported.
-  - A Stripe test-mode key (`sk_test_…`, `rk_test_…`) was reported HIGH through gitleaks' Stripe rule. Test keys cannot move real money, so they are no longer reported. Live keys still are, and the built-in pattern now also knows `sk_prod_` / `rk_prod_`.
 - **Noise found by the benchmark** (`benchmark/RESULTS.md`), on real AI repos:
   - Placeholder keys (`sk-xxxx…`, `sk-proj-XXXXXXXX…`, `…EXAMPLE`, counting sequences) were reported as real keys. They are now skipped.
   - `logs-env` flagged messages that only name a key variable, such as `print("OPENAI_API_KEY is not set")` and help text. It now flags a log call only when it logs the env object, a key variable, or an env lookup of a key. It now also knows loggers named `log`, and lower-case `api_key` / `apiKey`.
