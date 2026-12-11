@@ -1,0 +1,31 @@
+name: False alarm
+description: The scanner flagged something that is not a leak.
+labels: ["false alarm"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste a real key, not even a revoked one.** The scanner's output is already masked; paste that. If you need to show the value's shape, replace characters with `x`.
+  - type: textarea
+    id: finding
+    attributes:
+      label: The finding
+      description: The full line from the scanner's output (it is masked).
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it is not a leak
+      description: For example a placeholder, a public-by-design key, a test fixture, or code that only names a variable. Show the surrounding lines with `scan_code.sh --context FILE:LINE`, which masks keys.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and setup
+      description: The `version=` and `engine=` values from the SUMMARY line, and your OS.
+      placeholder: version=1.2.0, engine=rg, macOS 15
+    validations:
+      required: true

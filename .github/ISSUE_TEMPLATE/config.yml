@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem in the scanner
+    url: https://github.com/korelex/api-key-leak-check/security/advisories/new
+    about: If the scanner prints a full key, sends data anywhere or changes your repo, report it privately.
+  - name: Questions and leak stories
+    url: https://github.com/korelex/api-key-leak-check/discussions
+    about: Ask a question, or share how a key leaked (anonymized, no keys).

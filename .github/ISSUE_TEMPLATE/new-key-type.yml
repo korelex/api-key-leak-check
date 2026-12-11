@@ -1,0 +1,30 @@
+name: New key type
+description: Ask for (or offer to add) a provider's key format.
+labels: ["new key type"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste a real key.** Link to the provider's documentation of the key format instead. Adding a pattern is a good first contribution: see "Adding a key pattern" in CONTRIBUTING.md.
+  - type: input
+    id: provider
+    attributes:
+      label: Provider and key type
+      placeholder: Example AI, project API key
+    validations:
+      required: true
+  - type: textarea
+    id: format
+    attributes:
+      label: Key format
+      description: Fixed prefix, length and allowed characters, with a link to where the provider documents it.
+    validations:
+      required: true
+  - type: dropdown
+    id: pr
+    attributes:
+      label: Would you like to send the pull request?
+      options:
+        - "Yes"
+        - "Maybe, with some help"
+        - "No"
