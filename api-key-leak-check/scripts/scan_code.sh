@@ -18,7 +18,7 @@
 # needed. A self-test at startup stops the scan if no search tool works.
 
 set -uo pipefail
-VERSION="1.1.0"
+VERSION="1.2.0"
 
 USE_GITLEAKS=1
 REPO="."

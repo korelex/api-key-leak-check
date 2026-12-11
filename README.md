@@ -71,7 +71,7 @@ For frontend projects, run your build first (`npm run build`) so the shipped bun
 HIGH | secret-in-git-history | .env@5c2e74b3 | Anthropic API key (sk-ant…9wip) — in history even if the file was deleted later
 HIGH | public-env-prefix | src/app.ts:3 | VITE_ANTHROPIC_KEY — this prefix ships the value to the browser
 MEDIUM | ci-may-print-secrets | .github/workflows/ci.yml:7 | may print secrets into CI logs: - run: printenv
-SUMMARY | findings=3 (high=2 medium=1 low=0) | errors=0 | ignored=0 | repo=/path/to/repo | engine=rg | gitleaks=yes | version=1.1.0
+SUMMARY | findings=3 (high=2 medium=1 low=0) | errors=0 | ignored=0 | repo=/path/to/repo | engine=rg | gitleaks=no | version=1.2.0
 ```
 
 | Option | Effect |
@@ -99,7 +99,9 @@ Cloud IAM (who can read your secrets), API-key restrictions in Google Cloud, dev
 
 ## How it compares
 
-See [`benchmark/RESULTS.md`](benchmark/RESULTS.md) for a reproducible comparison with gitleaks, TruffleHog and detect-secrets. In short: it finds AI-app leak paths those tools don't look for (browser-exposed keys, Docker, CI and logging), and uses gitleaks for broad key coverage. It works best alongside gitleaks, not instead of it.
+See [`benchmark/RESULTS.md`](benchmark/RESULTS.md) for a reproducible comparison with gitleaks, TruffleHog and detect-secrets. In short, running on its own with no other scanner installed, it finds 60 of 60 key types and 30 of 30 AI-app leak paths in the benchmark corpus. Ten of those leak paths have no key in the file for a secret scanner to find: browser-exposed keys, Docker, CI and logging. In a separate test of 10 open source secret scanners on one repo (15 fake keys, 4 leaks with no key in the file, 8 decoys), it found 15 of 15 keys and 4 of 4 leaks, with 0 false alarms.
+
+We wrote both test sets knowing what the scanner checks, so outside cases are welcome. It does not check whether a key is still live, and on real repos it reports more than the quietest scanners, sorted by severity.
 
 ## Contributing
 
