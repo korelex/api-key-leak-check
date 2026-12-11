@@ -35,6 +35,8 @@ SCAN = os.path.join(HERE, "..", "api-key-leak-check", "scripts", "scan_code.sh")
 GITLEAKS = os.environ.get("GITLEAKS") or shutil.which("gitleaks")
 TRUFFLEHOG = os.environ.get("TRUFFLEHOG") or shutil.which("trufflehog")
 DETECT_SECRETS = os.environ.get("DETECT_SECRETS") or shutil.which("detect-secrets")
+# The bash on PATH: on Windows, a bare "bash" in subprocess finds WSL's System32\bash.exe first.
+BASH = os.environ.get("BASH_BIN") or shutil.which("bash") or "bash"
 
 
 def run(cmd, cwd=None, env=None):
@@ -56,7 +58,8 @@ def akl(repo, gitleaks_on):
     env = dict(os.environ)
     if gitleaks_on and GITLEAKS:
         env["PATH"] = os.path.dirname(GITLEAKS) + os.pathsep + env["PATH"]
-    cmd = ["bash", SCAN] + ([] if gitleaks_on else ["--no-gitleaks"]) + [repo]
+    # Forward slashes: Git Bash on Windows reads a backslash path as escapes.
+    cmd = [BASH, SCAN.replace(os.sep, "/")] + ([] if gitleaks_on else ["--no-gitleaks"]) + [repo.replace(os.sep, "/")]
     out, err, s = run(cmd, env=env)
     found = []
     for line in out.splitlines():

@@ -18,7 +18,7 @@ Finds the usual leak paths for Anthropic, OpenAI, Gemini/Google, OpenRouter, Gro
 
 1. **Confirm the target.** Use the repo the user points to (default: current directory). If they have a frontend, ask them to run their build first (`npm run build`) so the built assets can be checked — that is what actually ships to browsers.
 
-2. **Optional: install gitleaks** for wider git-history coverage (~150 more key types): `brew install gitleaks` on macOS; on Linux use the release binary from github.com/gitleaks/gitleaks. The built-in history scan always runs; gitleaks adds to it. The snap package of gitleaks cannot read repos in hidden folders or outside `$HOME`; the scanner reports an ERROR line when that happens.
+2. **Nothing to install.** The scanner's built-in patterns cover over 100 key types, plus keys with no fixed prefix, in files, build output and git history. Do not ask the user to install another scanner. If gitleaks is already installed, the scanner also runs it and adds what it finds; a snap-packaged gitleaks cannot read repos in hidden folders or outside `$HOME`, and the scanner reports an ERROR line when that happens.
 
 3. **Run the scanner:**
    ```bash

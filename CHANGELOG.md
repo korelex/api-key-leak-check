@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Standalone key coverage: over 100 key types built in, no other scanner needed.** Written from each provider's published key format, in the same portable POSIX ERE: more AI providers (Langfuse, Helicone, Cerebras, Together AI, NVIDIA, Tavily, Firecrawl, LlamaCloud, E2B, RunPod, Browserbase, Hugging Face org tokens), cloud (AWS secret access keys, Google OAuth, Azure AD and storage keys, DigitalOcean, Alibaba, Heroku, Fly.io, Render, Cloudflare), payments (Stripe webhook secrets, Square, PayPal Braintree, Razorpay, Flutterwave, Plaid, Paddle, Shopify), messaging and email (Slack, Discord and Teams webhooks, Discord and Telegram bots, Twilio, SendGrid, Mailgun, Mailchimp, Resend, Brevo), databases (URLs with a password, Supabase secret keys and access tokens, Neon, PlanetScale, Databricks, Airtable, FCM, Contentful), JWTs (Supabase `service_role` keys named as such), PGP, PuTTY and age keys, and developer platforms (GitLab, Bitbucket, Atlassian, npm, PyPI, Docker Hub, Vercel, Netlify, Linear, Notion, Postman, Figma, Sentry, New Relic, Grafana, Doppler, 1Password, Vault, Terraform Cloud, Pulumi, CircleCI, Buildkite, SonarQube, PostHog, Mapbox, Dropbox). The README lists them all.
+- **Keys with no fixed prefix** (Mistral, Cohere, Azure OpenAI, Deepgram, passwords): a secret-like name assigned a value that looks random (letters and digits, entropy of at least 3.5 bits per character, 3.0 for hex), that is not a placeholder, an env reference or a code identifier. High when the name names a provider, Medium otherwise; only in shared code, never in tests, docs or gitignored folders.
+- False-alarm guards for the new types: JWTs are decoded, so Supabase anon keys, Supabase's published local-dev keys, expired tokens and the jwt.io sample are skipped; database URLs to local hosts or with `${VAR}` passwords are skipped; Discord bot tokens must start with a base64 user ID; values after a key prefix that read as code identifiers (`hvs.calculateValue`, `npm_packagejson…`) are skipped.
+
+### Changed
+- **Faster file and history scan.** Each file, and the history patch, is now searched once for all patterns instead of once per pattern. Without gitleaks, on Windows (Git Bash, grep): the 10-tool test repo 26 s → 11 s, and three real repos 20 s → 8 s, 98 s → 36 s and 173 s → 43 s. The four key-sprawl searches are now one.
+- On the 10-tool benchmark test repo, the scanner alone (no gitleaks) now finds 15 of 15 keys (was 14: the Supabase `service_role` JWT), with 0 of 8 false alarms. On `benchmark/`'s corpus (now 111 cases), it finds 60 of 60 key types alone (was 24) with no new false alarm. Three real repos used for noise show no new finding.
+- gitleaks is no longer suggested when it is missing. If it is installed it still runs, and its findings on a line or commit the built-in patterns already reported are dropped (previously only for its generic rule).
+
 ## 1.1.0 — unreleased
 
 Fixes from internal testing of v1. On Ubuntu/Debian with ripgrep from apt, v1 caught 4 of 7 planted leaks and reported no errors. v1.1 catches 7 of 7 there, and with grep only.

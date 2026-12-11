@@ -126,7 +126,7 @@ PATTERNS=(
   "Google API key (Gemini/Maps/Firebase)|AIza[0-9A-Za-z_-]{35}|token"
   "Groq API key|gsk_[A-Za-z0-9]{40,}|token"
   "xAI API key|xai-[A-Za-z0-9]{60,}|token"
-  "AWS access key|(AKIA|ASIA)[0-9A-Z]{16}|token"
+  "AWS access key|(AKIA|ASIA|ABIA|ACCA)[0-9A-Z]{16}|token"
   "Hugging Face token|hf_[A-Za-z0-9]{30,}|token"
   "GitHub token|(gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{60,})|token"
   "Perplexity API key|pplx-[A-Za-z0-9]{40,}|token"
@@ -134,6 +134,96 @@ PATTERNS=(
   "Fireworks AI API key|fw_[A-Za-z0-9]{20,}|token"
   "LangSmith API key|lsv2_(pt|sk)_[a-f0-9]{32}_[a-f0-9]{10}|token"
   "Pinecone API key|pcsk_[A-Za-z0-9]{4,}_[A-Za-z0-9]{40,}|token"
+  # Written from each provider's published key format. Where two patterns match
+  # the same value, the one with the longest literal prefix names it.
+  # --- AI providers ---
+  "Langfuse secret key|sk-lf-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|token"
+  "Helicone API key|sk-helicone-[A-Za-z0-9-]{20,}|token"
+  "Cerebras API key|csk-[A-Za-z0-9]{40,}|token"
+  "Together AI API key|tgp_v1_[A-Za-z0-9_-]{40,}|token"
+  "NVIDIA API key|nvapi-[A-Za-z0-9_-]{60,}|token"
+  "Tavily API key|tvly-(dev-|prod-)?[A-Za-z0-9]{30,}|token"
+  "Firecrawl API key|fc-[0-9a-f]{32}|token"
+  "LlamaCloud API key|llx-[A-Za-z0-9]{40,}|token"
+  "E2B API key|e2b_[a-f0-9]{40}|token"
+  "RunPod API key|rpa_[A-Za-z0-9]{40,}|token"
+  "Browserbase API key|bb_live_[A-Za-z0-9_-]{20,}|token"
+  "Hugging Face token|api_org_[A-Za-z0-9]{30,}|token"
+  # --- Cloud ---
+  "AWS secret access key|[Aa][Ww][Ss][A-Za-z0-9_.-]{0,20}[Ss][Ee][Cc][Rr][Ee][Tt][A-Za-z0-9_.-]{0,20}[\"']?[[:space:]]*[:=>]{1,2}[[:space:]]*[\"']?[A-Za-z0-9/+]{40}|token"
+  "Google OAuth client secret|GOCSPX-[A-Za-z0-9_-]{28}|token"
+  "Google OAuth access token|ya29\.[A-Za-z0-9_-]{30,}|token"
+  "Azure AD client secret|[A-Za-z0-9_~.-]{3}[0-9]Q~[A-Za-z0-9_~.-]{31,34}|token"
+  "Azure storage account key|AccountKey=[A-Za-z0-9+/]{86}==|token"
+  "Azure shared access key|SharedAccessKey=[A-Za-z0-9+/]{42,43}=|token"
+  "DigitalOcean token|do[por]_v1_[a-f0-9]{64}|token"
+  "Alibaba Cloud access key ID|LTAI[A-Za-z0-9]{16,20}|token"
+  "Heroku API key|HRKU-AA[A-Za-z0-9_-]{58}|token"
+  "Fly.io token|(fo1_[A-Za-z0-9_-]{43}|fm[12][ar]?_[A-Za-z0-9+/]{100,}={0,3})|token"
+  "Render API key|rnd_[A-Za-z0-9]{32,}|token"
+  "Cloudflare origin CA key|v1\.0-[a-f0-9]{24}-[a-f0-9]{146}|token"
+  # --- Payments and commerce ---
+  "Stripe webhook secret|whsec_[A-Za-z0-9+/=]{32,}|token"
+  "Square access token|(EAAA[A-Za-z0-9_-]{60}([^A-Za-z0-9_+/=-]|$)|sq0(atp|csp)-[A-Za-z0-9_-]{22,})|token"
+  'PayPal Braintree access token|access_token\$production\$[a-z0-9]{16}\$[a-f0-9]{32}|token'
+  "Razorpay live key|rzp_live_[A-Za-z0-9]{14,}|token"
+  "Flutterwave secret key|FLWSECK-[a-f0-9]{32}-X|token"
+  "Plaid access token|access-(production|development)-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|token"
+  "Paddle API key|pdl_(live|sdbx)_apikey_[A-Za-z0-9_]{20,}|token"
+  "Shopify access token|shp(at|ca|pa|ss)_[a-fA-F0-9]{32}|token"
+  # --- Messaging and email ---
+  "Slack webhook URL|hooks\.slack\.com/(services|workflows|triggers)/[A-Za-z0-9+/_-]{30,}|token"
+  "Discord webhook URL|discord(app)?\.com/api/webhooks/[0-9]{17,20}/[A-Za-z0-9_-]{60,}|token"
+  "Discord bot token|[MNO][A-Za-z0-9_-]{23,25}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,40}|token"
+  "Telegram bot token|[0-9]{8,10}:AA[A-Za-z0-9_-]{33}|token"
+  "Twilio API key|SK[0-9a-f]{32}|token"
+  "SendGrid API key|SG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}|token"
+  "Mailgun API key|(key-[0-9a-f]{32}|[0-9a-f]{32}-[0-9a-f]{8}-[0-9a-f]{8})|token"
+  "Mailchimp API key|[0-9a-f]{32}-us[0-9]{1,2}|token"
+  "Resend API key|re_[A-Za-z0-9]{8}_[A-Za-z0-9]{24}|token"
+  "Brevo API key|x(keysib|smtpsib)-[a-f0-9]{64}-[A-Za-z0-9]{16}|token"
+  "Microsoft Teams webhook URL|webhook\.office\.com/webhookb2/[A-Za-z0-9@/-]{60,}|token"
+  # --- Databases and data platforms ---
+  "Database URL with password|(postgres(ql)?|mysql|mariadb|mongodb(\+srv)?|rediss?|amqps?|mssql|sqlserver|clickhouse|cockroachdb|neo4j(\+s)?)://[^:@/[:space:]\"'\`]+:[^@/[:space:]\"'\`]{3,}@[^/:?#[:space:]\"'\`]+|token"
+  "PlanetScale token|pscale_(tkn|pw|oauth)_[A-Za-z0-9_.=-]{32,}|token"
+  "Neon API key|napi_[A-Za-z0-9]{60,}|token"
+  "Supabase secret key|sb_secret_[A-Za-z0-9_-]{20,}|token"
+  "Supabase access token|sbp_(oauth_)?[a-f0-9]{40}|token"
+  "Databricks token|dapi[a-f0-9]{32}(-[0-9]+)?|token"
+  "Airtable token|pat[A-Za-z0-9]{14}\.[a-f0-9]{64}|token"
+  "Firebase Cloud Messaging server key|AAAA[A-Za-z0-9_-]{7}:APA91b[A-Za-z0-9_-]{100,}|token"
+  "Contentful token|CFPAT-[A-Za-z0-9_-]{43}|token"
+  "JSON Web Token|eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{16,}|token"
+  # --- Developer platforms ---
+  "GitLab token|gl(pat|dt|rt|ptt|cbt|soat|oas|imt|ft|agent|wt|ffct)-[A-Za-z0-9_.-]{20,}|token"
+  "Bitbucket app password|ATBB[A-Za-z0-9]{32}|token"
+  "Atlassian API token|AT(AT|CT)T3[A-Za-z0-9_=-]{100,}|token"
+  "npm access token|npm_[A-Za-z0-9]{36}|token"
+  "PyPI upload token|pypi-AgE[A-Za-z0-9_-]{50,}|token"
+  "Docker Hub token|dckr_(pat|oat)_[A-Za-z0-9_-]{27,}|token"
+  "Vercel token|vc[pikar]_[A-Za-z0-9]{24,}|token"
+  "Netlify token|nf[pcou]_[A-Za-z0-9]{36,}|token"
+  "Linear API key|lin_(api|oauth)_[A-Za-z0-9]{40,}|token"
+  "Notion token|ntn_[A-Za-z0-9]{40,}|token"
+  "Postman API key|PMAK-[a-f0-9]{24}-[a-f0-9]{34}|token"
+  "Figma token|figd_[A-Za-z0-9_-]{38,}|token"
+  "Sentry token|sntr(ys|yu)_[A-Za-z0-9+/=_-]{60,}|token"
+  "New Relic key|(NRAK-[A-Z0-9]{27}|NRII-[A-Za-z0-9_-]{32})|token"
+  "Grafana token|(glc_[A-Za-z0-9+/]{32,}={0,2}|glsa_[A-Za-z0-9]{32}_[a-f0-9]{8})|token"
+  "Doppler token|dp\.(pt|st|sa|ct|scim|audit)\.[A-Za-z0-9]{40,}|token"
+  "1Password service account token|ops_eyJ[A-Za-z0-9+/=_-]{100,}|token"
+  "HashiCorp Vault token|hv[sbr]\.[A-Za-z0-9_-]{24,}|token"
+  "Terraform Cloud token|[A-Za-z0-9]{14}\.atlasv1\.[A-Za-z0-9_=-]{60,}|token"
+  "Pulumi access token|pul-[a-f0-9]{40}|token"
+  "CircleCI token|CCIPAT_[A-Za-z0-9]{22}_[a-f0-9]{40}|token"
+  "Buildkite token|bkua_[a-f0-9]{40}|token"
+  "SonarQube token|sq[pua]_[a-f0-9]{40}|token"
+  "PostHog personal API key|phx_[A-Za-z0-9]{40,}|token"
+  "Mapbox secret token|sk\.eyJ[A-Za-z0-9_-]{50,}\.[A-Za-z0-9_-]{20,}|token"
+  "Dropbox access token|sl\.(u\.)?[A-Za-z0-9_-]{130,}|token"
+  "Age secret key|AGE-SECRET-KEY-1[0-9A-Z]{58}|token"
+  "PGP private key|-----BEGIN PGP PRIVATE KEY BLOCK-{5}[[:space:]]*$|marker"
+  "PuTTY private key|PuTTY-User-Key-File-[0-9]:|marker"
   "ElevenLabs API key|sk_[a-f0-9]{48}|token"
   "Stripe live secret key|(sk|rk)_live_[A-Za-z0-9]{20,}|token"
   "Slack token|(xox[abposr]-|xapp-)[A-Za-z0-9-]{20,}|token"
@@ -167,6 +257,159 @@ skip_val() {
 }
 describe() { # name kind value
   if [ "$2" = "token" ]; then echo "$1 ($(mask "$3"))"; else echo "$1"; fi
+}
+
+# ---------------------------------------------------------------------------
+# One pass for all patterns. Each file (and the history patch) is searched once
+# with every pattern; each match is then named by classify, which tries the
+# patterns in order of their literal prefix, longest first, so sk-ant-… is an
+# Anthropic key and sk-lf-… a Langfuse key, not an OpenAI one.
+# ---------------------------------------------------------------------------
+TAB=$(printf '\t')
+NL='
+'
+P_NAME=(); P_KIND=(); P_RX=(); P_ARX=(); P_PFX=()
+for p in "${PATTERNS[@]}"; do
+  r="${p#*|}"; r="${r%|*}"; k="${p##*|}"
+  P_NAME+=("${p%%|*}"); P_KIND+=("$k"); P_RX+=("$r")
+  if [ "$k" = "token" ]; then P_ARX+=("^($r)\$"); else P_ARX+=("$r"); fi
+  pf=""; q="$r"   # literal prefix: up to the first regex metacharacter
+  while [ -n "$q" ]; do case "${q:0:1}" in [A-Za-z0-9_-]) pf="$pf${q:0:1}"; q="${q:1}";; *) break;; esac; done
+  P_PFX+=("$pf")
+done
+P_ORDER=()
+while IFS= read -r i; do P_ORDER+=("$i"); done < <(
+  i=0; for pf in "${P_PFX[@]}"; do echo "${#pf} $i"; i=$((i+1)); done | sort -k1,1nr -k2,2n | cut -d' ' -f2)
+# SCAN_RX: all token patterns as one alternation on a token boundary, then
+# each marker on its own line (search takes several regexes, one per line).
+TOKEN_RX=""; SCAN_RX=""; marks=""
+for i in "${P_ORDER[@]}"; do
+  if [ "${P_KIND[i]}" = "token" ]; then TOKEN_RX="${TOKEN_RX:+$TOKEN_RX|}(${P_RX[i]})"
+  else marks="$marks$NL${P_RX[i]}"; fi
+done
+SCAN_RX="(^|[^A-Za-z0-9_-])($TOKEN_RX)$marks"
+
+classify() { # value -> sets C_I to the matching pattern's index; 1 if none
+  local i v="$1"
+  for i in "${P_ORDER[@]}"; do
+    case "$v" in "${P_PFX[i]}"*) ;; *) continue;; esac
+    if [[ $v =~ ${P_ARX[i]} ]]; then C_I=$i; return 0; fi
+  done
+  return 1
+}
+# Base64url text (a JWT part) -> decoded bytes. awk, so no base64 tool is needed.
+b64_decode() {
+  printf '%s\n' "$1" | LC_ALL=C awk 'BEGIN { a = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+      for (i = 1; i <= 62; i++) d[substr(a, i, 1)] = i - 1; d["-"] = d["+"] = 62; d["_"] = d["/"] = 63 }
+    { b = 0; n = 0; o = ""
+      for (i = 1; i <= length($0); i++) { c = substr($0, i, 1); if (!(c in d)) break
+        b = b * 64 + d[c]; n += 6
+        if (n >= 8) { n -= 8; v = int(b / 2 ^ n); b -= v * 2 ^ n; o = o sprintf("%c", v) } }
+      print o }'
+}
+NOW=$(date +%s 2>/dev/null); case "$NOW" in ''|*[!0-9]*) NOW=0;; esac
+# A code identifier after the prefix (fw_downloadFirmwareImage, hvs.get_values) is not a key.
+WORDLIKE_RX='^([a-z]+(_[a-z]+)*|[a-z]+([A-Z][a-z]+)+[0-9]?|[A-Z][a-z]+([A-Z][a-z]+)+)$'
+ROLE_SR_RX='"role"[[:space:]]*:[[:space:]]*"service_role"'
+SB_DEMO_RX='"iss"[[:space:]]*:[[:space:]]*"supabase-demo"'
+ROLE_ANON_RX='"role"[[:space:]]*:[[:space:]]*"anon"'
+EXP_RX='"exp"[[:space:]]*:[[:space:]]*([0-9]{1,12})[^0-9]'
+# post_check NAME VALUE: checks a pattern cannot express. Sets C_NAME (it may
+# rename the finding); returns 1 if the value is not a secret after all.
+post_check() {
+  C_NAME="$1"; local v="$2" j pw host rest
+  case "$1" in
+    "JSON Web Token")
+      rest="${v#*.}"; j=$(b64_decode "${rest%%.*}")
+      [[ $j =~ $SB_DEMO_RX ]] && return 1                   # Supabase's published local-dev keys
+      if [[ $j =~ $ROLE_SR_RX ]]; then C_NAME="Supabase service_role key (JWT)"; return 0; fi
+      [[ $j =~ $ROLE_ANON_RX ]] && return 1                 # Supabase anon key: public by design
+      if [[ "$j " =~ $EXP_RX ]] && [ "${BASH_REMATCH[1]}" -lt "$NOW" ]; then return 1; fi   # expired
+      is_placeholder "$j" && return 1;;                      # jwt.io sample and the like
+    "Database URL with password")
+      rest="${v#*://}"; pw="${rest%%@*}"; pw="${pw#*:}"; host="${rest#*@}"; host="${host%%[/:?#]*}"
+      case "$pw" in *'$'*|*'{'*|*'<'*|*'*'*|*'%s'*) return 1;; esac   # template or env reference
+      case "$(printf '%s' "$pw" | tr 'A-Z' 'a-z')" in
+        pass|passwd|password|postgres|root|secret|changeme|admin|test|user|example|mysql|redis|guest|mongo|pwd|dbpass) return 1;; esac
+      # Local services (localhost, docker-compose names like "db") are not a leak.
+      case "$host" in *.*) ;; *) return 1;; esac
+      case "$host" in 127.*|0.0.0.0|*.local|*.localhost|*.internal|*example.*|*.test|*.invalid) return 1;; esac;;
+    "AWS secret access key")   # a random 40-character value has a digit; a flag name does not
+      case "${v: -40}" in *[0-9]*) ;; *) return 1;; esac;;
+    "Discord bot token")   # its first part is a base64 user ID: digits only
+      j=$(b64_decode "${v%%.*}"); case "$j" in ''|*[!0-9]*) return 1;; esac;;
+  esac
+  # The part after the prefix: after its first . _ or - (hvs.x, fw_x, npm_x), else after the literal prefix.
+  rest="${v#"${P_PFX[C_I]}"}"
+  [[ $rest =~ $WORDLIKE_RX ]] && return 1
+  rest="${v#*[._-]}"
+  [ $(( ${#v} - ${#rest} )) -le 12 ] && [[ $rest =~ $WORDLIKE_RX ]] && return 1
+  return 0
+}
+# classify_hit MATCH -> sets H_NAME, H_KIND, H_VAL; 1 if the match is not a finding.
+# MATCH may start with the one boundary character the token regex captured.
+classify_hit() {
+  local raw="$1" v="$1"
+  case "$v" in [!A-Za-z0-9_-]*) v="${v#?}";; esac
+  if classify "$v"; then :; elif classify "$raw"; then v="$raw"; else return 1; fi
+  H_KIND="${P_KIND[C_I]}"
+  skip_val "${P_NAME[C_I]}" "$v" && return 1
+  if [ "$H_KIND" = "token" ]; then post_check "${P_NAME[C_I]}" "$v" || return 1; else C_NAME="${P_NAME[C_I]}"; fi
+  # A pattern may end on the character after the key (so it cannot match the
+  # start of a longer base64 run); that character is not part of the key.
+  case "$v" in *[!A-Za-z0-9_+/=.~:-]) v="${v%?}";; esac
+  H_NAME="$C_NAME"; H_VAL="$v"
+}
+
+# Keys with no fixed prefix (Mistral, Cohere, Azure, Deepgram, passwords…):
+# a secret-like name, then an assignment, then a long value. gen_filter keeps a
+# value only if it looks random (letters and digits, Shannon entropy >= 3.5, or 3.0 for hex)
+# and is not a placeholder, a reference (process.env.X, settings.KEY) or an
+# identifier. A provider word in the name (MISTRAL_API_KEY) names the finding.
+GEN_RX="(^|[^A-Za-z0-9])[A-Za-z0-9_.-]*([Kk][Ee][Yy]|[Ss][Ee][Cc][Rr][Ee][Tt]|[Tt][Oo][Kk][Ee][Nn]|[Pp][Aa][Ss][Ss][Ww]([Oo][Rr])?[Dd]|[Pp][Ww][Dd]|[Cc][Rr][Ee][Dd][Ee][Nn][Tt][Ii][Aa][Ll])[A-Za-z0-9_.-]*[\"']?[[:space:]]*(:=|=>|=|:)[[:space:]]*[\"'\`]?[A-Za-z0-9_+/=.~-]{20,}"
+gen_filter() { # files: file:line:match | hist: commit<TAB>file<TAB>match  ->  file<TAB>where<TAB>strong<TAB>label<TAB>name<TAB>value
+  LC_ALL=C awk -v mode="$1" '
+    BEGIN {
+      np = split("mistral=Mistral;cohere=Cohere;deepgram=Deepgram;assemblyai=AssemblyAI;assembly_ai=AssemblyAI;azure=Azure;wandb=Weights & Biases;twilio=Twilio;datadog=Datadog;dd_api=Datadog;dd_app=Datadog;cloudflare=Cloudflare;algolia=Algolia;postmark=Postmark;mailjet=Mailjet;pinecone=Pinecone;voyage=Voyage AI;jina=Jina AI;serpapi=SerpApi;serper=Serper;openweather=OpenWeather;heroku=Heroku;okta=Okta;auth0=Auth0;mixpanel=Mixpanel;amplitude=Amplitude;launchdarkly=LaunchDarkly;rollbar=Rollbar;bugsnag=Bugsnag;honeycomb=Honeycomb;upstash=Upstash;qdrant=Qdrant;weaviate=Weaviate;deepinfra=DeepInfra;deepseek=DeepSeek;ai21=AI21;elevenlabs=ElevenLabs;gemini=Gemini;openai=OpenAI;anthropic=Anthropic;claude=Anthropic;groq=Groq;replicate=Replicate;huggingface=Hugging Face;hf_token=Hugging Face;together=Together AI;fireworks=Fireworks AI;perplexity=Perplexity;openrouter=OpenRouter;langsmith=LangSmith;langchain=LangSmith;supabase=Supabase;firebase=Firebase;stripe=Stripe;paypal=PayPal;braintree=Braintree;sendgrid=SendGrid;mailgun=Mailgun;slack=Slack;discord=Discord;telegram=Telegram;github=GitHub;gitlab=GitLab;vercel=Vercel;netlify=Netlify;sentry=Sentry;newrelic=New Relic;new_relic=New Relic;aws=AWS;digitalocean=DigitalOcean;notion=Notion;airtable=Airtable;shopify=Shopify;resend=Resend;brevo=Brevo;clerk=Clerk;pusher=Pusher;mapbox=Mapbox;tavily=Tavily;firecrawl=Firecrawl;stability=Stability AI;cerebras=Cerebras;nvidia=NVIDIA", P, ";")
+      for (i = 1; i <= np; i++) { k = index(P[i], "="); pw[i] = substr(P[i], 1, k - 1); pn[i] = substr(P[i], k + 1) }
+      Q = "[\"\047`]"
+    }
+    function entropy(s,   n, i, c, cnt, h, k, p) {
+      n = length(s); split("", cnt)
+      for (i = 1; i <= n; i++) cnt[substr(s, i, 1)]++
+      h = 0; for (k in cnt) { p = cnt[k] / n; h -= p * log(p) / log(2) }
+      return h
+    }
+    function placeholder(s,   i, run) {
+      if (s ~ /0123456789|1234567890|abcdefghij|ABCDEFGHIJ/) return 1
+      run = 1; for (i = 2; i <= length(s); i++) { if (substr(s, i, 1) == substr(s, i - 1, 1)) { if (++run >= 6) return 1 } else run = 1 }
+      return 0
+    }
+    {
+      if (mode == "files") { i = index($0, ":"); f = substr($0, 1, i - 1); r = substr($0, i + 1)
+                             i = index(r, ":"); w = substr(r, 1, i - 1); m = substr(r, i + 1) }
+      else { split($0, t, "\t"); w = t[1]; f = t[2]; m = substr($0, length(t[1]) + length(t[2]) + 3) }
+      if (m ~ /^[^A-Za-z0-9]/) m = substr(m, 2)
+      i = match(m, /[:=]/); if (!i) next
+      name = substr(m, 1, i - 1); gsub("[\"\047` \t]", "", name)
+      v = substr(m, i); sub("^(:=|=>|=|:)[ \t]*" Q "?", "", v)
+      ln = tolower(name); lv = tolower(v)
+      if (ln ~ /public|publishable|pubkey|pub_key|_id$|id$|ids$|name|type|url|uri|path|file|dir$|prefix|suffix|(^|[_.-])len|size|count|(^|[_.-])(max|min)([_.-]|$)|limit|cache|sort|partition|primary|foreign|idempot|hash|header|field|column|ref$|tokeniz|anon|site_?key|format|version|mode$|expir|ttl|timeout|kind|label|placeholder|example|sample|default|policy|_at$|keyboard|keyword|monkey|turkey|hotkey|donkey|keychain|keystore|keyspace|keyframe|keypair|key_pair|csrf|nonce|salt|test|mock|fake|dummy|lookup|bucket|region|endpoint/) next
+      if (v !~ /[0-9]/ || v !~ /[A-Za-z]/) next
+      if (lv ~ /example|placeholder|your|xxxx|changeme|dummy|sample|redacted|test|fake|todo|replace|insert|enter|secret|password|token|undefined|null/) next
+      if (v ~ /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)+$/) next     # settings.API_KEY
+      if (v ~ /^[A-Z0-9_]+$/ && v ~ /_/) next                                 # ENV_VAR_NAME
+      if (lv ~ /^[a-z]+([_-][a-z0-9]+)+$/) next                               # snake or kebab words
+      if (v ~ /^[a-z]+([A-Z][a-z]+)+[0-9]*$/) next                            # camelCase
+      if (v ~ /\// && v ~ /\./) next                                          # a path
+      if (lv ~ /\.(js|ts|py|json|png|jpe?g|gif|svg|html|css|md|txt|ya?ml|pem|key|crt|cer|p12|pfx|env|sh|exe|dll|so|zip|gz)$/) next
+      # Hex has only 16 symbols, so a random 32-hex key (Azure OpenAI) often scores under 3.5.
+      if (placeholder(v) || entropy(v) < ((v ~ /^[0-9a-fA-F]+$/) ? 3.0 : 3.5)) next
+      if ((f SUBSEP w) in done) next; done[f, w] = 1
+      strong = 0; label = "Possible secret in " name " (no known key format; confirm it is real)"
+      for (i = 1; i <= np; i++) if (index(ln, pw[i])) { strong = 1; label = pn[i] " key (no fixed prefix; named by its variable " name ")"; break }
+      print f "\t" w "\t" strong "\t" label "\t" name "\t" v
+    }'
 }
 
 # --context FILE:LINE prints the lines around a finding, every one masked, so a
@@ -212,29 +455,35 @@ _finish() { local rc=$1
   if [ -s "$WORK/err" ] && ! grep -qviE 'permission denied|no such file|not a directory|operation not permitted' "$WORK/err"; then return 0; fi
   return $rc
 }
+# search, search_raw and search_file take one regex, or several on separate
+# lines: each file is then read once for all of them.
+_rx_args() { RXA=(); local r; while IFS= read -r r; do [ -n "$r" ] && RXA+=(-e "$r"); done <<< "$1"; }
 # search REGEX PATH...  -> file:line:match   (source tree, exclusions applied)
 search() {
   local rx="$1"; shift; local args=() l
+  _rx_args "$rx"
   if [ "$ENGINE" = "rg" ]; then
     while IFS= read -r l; do args+=("$l"); done < <(rg_args)
-    rg "${args[@]}" -e "$rx" -- "$@" 2> "$WORK/err"
+    rg "${args[@]}" "${RXA[@]}" -- "$@" 2> "$WORK/err"
   else
     while IFS= read -r l; do args+=("$l"); done < <(gr_args)
-    grep "${args[@]}" -e "$rx" -- "$@" 2> "$WORK/err"
+    grep "${args[@]}" "${RXA[@]}" -- "$@" 2> "$WORK/err"
   fi
   _finish $?
 }
 # search_raw REGEX PATH...  -> file:line:match   (no exclusions; for build dirs)
 search_raw() {
   local rx="$1"; shift
-  if [ "$ENGINE" = "rg" ]; then rg --no-heading --with-filename -n -o --hidden --no-ignore -e "$rx" -- "$@" 2> "$WORK/err"
-  else grep -rHnoEI -e "$rx" -- "$@" 2> "$WORK/err"; fi
+  _rx_args "$rx"
+  if [ "$ENGINE" = "rg" ]; then rg --no-heading --with-filename -n -o --hidden --no-ignore "${RXA[@]}" -- "$@" 2> "$WORK/err"
+  else grep -rHnoEI "${RXA[@]}" -- "$@" 2> "$WORK/err"; fi
   _finish $?
 }
 # search_file REGEX FILE  -> line:match
 search_file() {
-  if [ "$ENGINE" = "rg" ]; then rg --no-heading --no-filename -n -o -e "$1" -- "$2" 2> "$WORK/err"
-  else grep -hnoE -e "$1" -- "$2" 2> "$WORK/err"; fi
+  _rx_args "$1"
+  if [ "$ENGINE" = "rg" ]; then rg --no-heading --no-filename -n -o "${RXA[@]}" -- "$2" 2> "$WORK/err"
+  else grep -hnoE "${RXA[@]}" -- "$2" 2> "$WORK/err"; fi
   _finish $?
 }
 
@@ -321,7 +570,7 @@ GITLEAKS_STATE="no"; GL_READY=0
 if [ $USE_GITLEAKS -eq 0 ]; then
   GITLEAKS_STATE="off"
 elif ! command -v gitleaks >/dev/null 2>&1; then
-  info "gitleaks" "gitleaks not installed; built-in patterns only (install gitleaks for ~150 more key types in files and history)"
+  :   # not installed: the built-in patterns cover the key types on their own
 elif ! command -v python3 >/dev/null 2>&1; then
   GITLEAKS_STATE="failed"; fail "gitleaks" "python3 is needed to read gitleaks output; gitleaks skipped"
 else
@@ -383,9 +632,9 @@ for f in data:
     where = str(f.get("StartLine", "")) if mode == "dir" else f.get("Commit", "")
     if (MAP.get(rule), path, where) in seen:
         continue
-    # The generic rule also fires on keys a built-in pattern already named
-    # (OPENAI_API_KEY = "sk-…"). Drop it where a built-in finding exists.
-    if rule == "generic-api-key" and (path, where) in seen_at:
+    # Where a built-in pattern already reported a key (same line, or same file
+    # and commit), gitleaks adds nothing: drop its finding there.
+    if (path, where) in seen_at:
         continue
     desc = " ".join(str(f.get("Description") or rule).split())
     out.add((path.replace("\t", " "), where, f"{desc} (gitleaks rule {rule}; value redacted)"))
@@ -404,21 +653,41 @@ grade_file() { # file -> sets $sev and $note
   elif path_is_test "$1"; then sev="MEDIUM"; note=" (test/example path; confirm it is fake)"
   else sev="HIGH"; note=""; fi
 }
-FILE_SEEN="$WORK/files.keys"; : > "$FILE_SEEN"
-for p in "${PATTERNS[@]}"; do
-  name=$(p_name "$p"); kind=$(p_kind "$p")
-  hits=$(search "$(p_full_rx "$p")" .) || { fail "secret-in-file" "search failed for $name"; continue; }
+FILE_SEEN="$WORK/files.keys"; : > "$FILE_SEEN"; SEEN_AT="$NL"
+if hits=$(search "$SCAN_RX" .); then
   prime_hits "$hits"
   while IFS= read -r hit; do
     [ -z "$hit" ] && continue
-    file="${hit%%:*}"; rest="${hit#*:}"; line="${rest%%:*}"; val=$(clean_val "${rest#*:}")
-    skip_val "$name" "$val" && continue
+    file="${hit%%:*}"; rest="${hit#*:}"; line="${rest%%:*}"
+    classify_hit "${rest#*:}" || continue
     file="${file#./}"
-    printf '%s\t%s\t%s\n' "$name" "$file" "$line" >> "$FILE_SEEN"
+    printf '%s\t%s\t%s\n' "$H_NAME" "$file" "$line" >> "$FILE_SEEN"; SEEN_AT="$SEEN_AT$file:$line$NL"
     grade_file "$file"
-    emit "$sev" "secret-in-file" "$file:$line" "$(describe "$name" "$kind" "$val")$note"
+    emit "$sev" "secret-in-file" "$file:$line" "$(describe "$H_NAME" "$H_KIND" "$H_VAL")$note"
   done <<< "$hits"
-done
+else fail "secret-in-file" "search failed"; fi
+# Keys with no fixed prefix. Only in shared code: in test files and gitignored
+# folders an unprefixed value is almost always fake or someone else's.
+skip_generic_path() {
+  is_doc "$1" || path_is_test "$1" && return 0
+  case "$1" in *.lock|*-lock.json|*.lock.json|*.min.js|*.map|*.svg) return 0;; esac
+  return 1
+}
+if hits=$(search "$GEN_RX" .); then
+  hits=$(printf '%s\n' "$hits" | grep -v '^$' | gen_filter files)
+  prime_hits "$(printf '%s\n' "$hits" | cut -f1)"
+  while IFS="$TAB" read -r file line strong label gname val; do
+    [ -n "$file" ] || continue; file="${file#./}"
+    skip_generic_path "$file" && continue
+    is_ignored "$file" && continue
+    case "$SEEN_AT" in *"$NL$file:$line$NL"*) continue;; esac   # a named key is already reported here
+    [[ $val =~ $TOKEN_RX ]] && continue                          # a known format: its own pattern decides
+    is_placeholder "$val" && continue
+    printf '%s\t%s\t%s\n' "generic" "$file" "$line" >> "$FILE_SEEN"; SEEN_AT="$SEEN_AT$file:$line$NL"
+    if [ "$strong" = 1 ]; then sev="HIGH"; else sev="MEDIUM"; fi
+    emit "$sev" "secret-in-file" "$file:$line" "$label ($(mask "$val"))"
+  done <<< "$hits"
+else fail "secret-in-file" "search failed for keys with no fixed prefix"; fi
 # gitleaks on the files as they are now. Same folders as the built-in scan:
 # dependency and build folders are skipped (build output is check 3).
 if [ $GL_READY -eq 1 ] && gitleaks_scan dir "$FILE_SEEN"; then
@@ -446,27 +715,44 @@ if [ $IS_GIT -eq 1 ]; then
       emit "HIGH" "secret-in-git-history" "$1@${2:0:8}" "$3 — in history even if the file was deleted later"
     fi
   }
+  # hist_map HITS: commit<TAB>file<TAB>match for the oldest added line holding each value.
+  hist_map() {
+    awk -v OFS='\t' '
+      NR==FNR { i=index($0,":"); ln=substr($0,1,i-1); v=substr($0,i+1); if (ln in h) h[ln]=h[ln] SUBSEP v; else h[ln]=v; next }
+      /^commit [0-9a-f]+$/ { c=$2; next }
+      /^\+\+\+ b\// { f=substr($0,7); next }
+      (FNR in h) && /^\+/ && !/^\+\+\+/ {
+        n=split(h[FNR], vs, SUBSEP)
+        for (k=1;k<=n;k++) { v=vs[k]; if (v ~ /^[^A-Za-z0-9_-]/) v=substr(v,2)
+          key=(v ~ /-----BEGIN|service_account|PuTTY-User-Key/)? f SUBSEP v : v
+          if (!(key in seen)) { seen[key]=1; print c, f, vs[k] } }
+      }' "$1" "$LOG"
+  }
   if git log --all -p --reverse --no-color --no-ext-diff --format='commit %H' > "$LOG" 2>/dev/null; then
-    for p in "${PATTERNS[@]}"; do
-      name=$(p_name "$p"); kind=$(p_kind "$p")
-      search_file "$(p_full_rx "$p")" "$LOG" > "$WORK/hits" || { fail "secret-in-git-history" "search failed for $name"; continue; }
-      [ -s "$WORK/hits" ] || continue
-      # Output: commit<TAB>file<TAB>value for the oldest added line holding each value.
-      awk -v OFS='\t' -v kind="$kind" '
-        NR==FNR { i=index($0,":"); ln=substr($0,1,i-1); v=substr($0,i+1); if (ln in h) h[ln]=h[ln] SUBSEP v; else h[ln]=v; next }
-        /^commit [0-9a-f]+$/ { c=$2; next }
-        /^\+\+\+ b\// { f=substr($0,7); next }
-        (FNR in h) && /^\+/ && !/^\+\+\+/ {
-          n=split(h[FNR], vs, SUBSEP)
-          for (k=1;k<=n;k++) { key=(kind=="marker")? f SUBSEP vs[k] : vs[k]
-            if (!(key in seen)) { seen[key]=1; print c, f, vs[k] } }
-        }' "$WORK/hits" "$LOG" > "$WORK/hist"
-      while IFS="$(printf '\t')" read -r c f val; do
-        val=$(clean_val "$val"); [ -z "$val" ] && continue; skip_val "$name" "$val" && continue
-        printf '%s\t%s\t%s\n' "$name" "$f" "$c" >> "$SEEN"
-        emit_history "$f" "$c" "$(describe "$name" "$kind" "$val")"
+    if search_file "$SCAN_RX" "$LOG" > "$WORK/hits"; then
+      [ -s "$WORK/hits" ] && hist_map "$WORK/hits" > "$WORK/hist"
+      [ -f "$WORK/hist" ] && while IFS="$TAB" read -r c f val; do
+        [ -n "$val" ] || continue
+        classify_hit "$val" || continue
+        printf '%s\t%s\t%s\n' "$H_NAME" "$f" "$c" >> "$SEEN"
+        emit_history "$f" "$c" "$(describe "$H_NAME" "$H_KIND" "$H_VAL")"
       done < "$WORK/hist"
-    done
+    else fail "secret-in-git-history" "search failed"; fi
+    # Keys with no fixed prefix, as in the files check: shared code only.
+    if search_file "$GEN_RX" "$LOG" > "$WORK/hits"; then
+      rm -f "$WORK/hist"
+      [ -s "$WORK/hits" ] && hist_map "$WORK/hits" | gen_filter hist > "$WORK/hist"
+      [ -f "$WORK/hist" ] && while IFS="$TAB" read -r f c strong label gname val; do
+        [ -n "$f" ] || continue
+        skip_generic_path "$f" && continue
+        grep -qF "$TAB$f$TAB$c" "$SEEN" && continue
+        [[ $val =~ $TOKEN_RX ]] && continue
+        is_placeholder "$val" && continue
+        printf '%s\t%s\t%s\n' "generic" "$f" "$c" >> "$SEEN"
+        if [ "$strong" = 1 ]; then emit "HIGH" "secret-in-git-history" "$f@${c:0:8}" "$label ($(mask "$val")) — in history even if the file was deleted later"
+        else emit "MEDIUM" "secret-in-git-history" "$f@${c:0:8}" "$label ($(mask "$val")) — in history"; fi
+      done < "$WORK/hist"
+    else fail "secret-in-git-history" "search failed for keys with no fixed prefix"; fi
   else
     fail "secret-in-git-history" "git log failed; history not scanned"
   fi
@@ -567,33 +853,29 @@ while IFS= read -r d; do
   fi
 done < <(find "${find_args[@]}" 2>/dev/null)
 if [ ${#OTHER_BUILD_DIRS[@]} -gt 0 ]; then
-  for p in "${PATTERNS[@]}"; do
-    name=$(p_name "$p"); kind=$(p_kind "$p")
-    hits=$(search_raw "$(p_full_rx "$p")" "${OTHER_BUILD_DIRS[@]}") || { fail "secret-in-file" "search failed for $name in build folders"; continue; }
+  if hits=$(search_raw "$SCAN_RX" "${OTHER_BUILD_DIRS[@]}"); then
     prime_hits "$hits"
     while IFS= read -r hit; do
       [ -z "$hit" ] && continue
-      file="${hit%%:*}"; rest="${hit#*:}"; line="${rest%%:*}"; val=$(clean_val "${rest#*:}")
-      skip_val "$name" "$val" && continue
+      file="${hit%%:*}"; rest="${hit#*:}"; line="${rest%%:*}"
+      classify_hit "${rest#*:}" || continue
       file="${file#./}"
       if is_ignored "$file"; then sev="LOW"; note=" (build output, not website files; $IGNORED_NOTE)"
       elif path_is_test "$file"; then sev="MEDIUM"; note=" (test/example path; confirm it is fake)"
       else sev="HIGH"; note=" (build output, not website files)"; fi
-      emit "$sev" "secret-in-file" "$file:$line" "$(describe "$name" "$kind" "$val")$note"
+      emit "$sev" "secret-in-file" "$file:$line" "$(describe "$H_NAME" "$H_KIND" "$H_VAL")$note"
     done <<< "$hits"
-  done
+  else fail "secret-in-file" "search failed in build folders"; fi
 fi
 if [ ${#BUILD_DIRS[@]} -gt 0 ]; then
-  for p in "${PATTERNS[@]}"; do
-    name=$(p_name "$p"); kind=$(p_kind "$p")
-    hits=$(search_raw "$(p_full_rx "$p")" "${BUILD_DIRS[@]}") || { fail "secret-in-build-output" "search failed for $name"; continue; }
+  if hits=$(search_raw "$SCAN_RX" "${BUILD_DIRS[@]}"); then
     while IFS= read -r hit; do
       [ -z "$hit" ] && continue
-      file="${hit%%:*}"; rest="${hit#*:}"; val=$(clean_val "${rest#*:}")
-      skip_val "$name" "$val" && continue
-      emit "HIGH" "secret-in-build-output" "${file#./}" "$(describe "$name" "$kind" "$val") — shipped in built assets"
+      file="${hit%%:*}"; rest="${hit#*:}"
+      classify_hit "${rest#*:}" || continue
+      emit "HIGH" "secret-in-build-output" "${file#./}" "$(describe "$H_NAME" "$H_KIND" "$H_VAL") — shipped in built assets"
     done <<< "$hits"
-  done
+  else fail "secret-in-build-output" "search failed"; fi
   if hits=$(search_raw "$BROWSER_RX" "${BUILD_DIRS[@]}"); then
     while IFS= read -r hit; do
       [ -z "$hit" ] && continue
@@ -697,16 +979,20 @@ if hits=$(search "$LOG_RX" .); then
 else fail "logs-env" "search failed"; fi
 
 # ---------- 7. Key-sharing hygiene ----------
-for v in ANTHROPIC_API_KEY OPENAI_API_KEY GEMINI_API_KEY GOOGLE_API_KEY; do
-  hits=$(search "(^|[^A-Za-z0-9_])$v([^A-Za-z0-9_]|$)" .) || { fail "key-sprawl" "search failed"; break; }
-  prime_hits "$hits"
-  n=0
-  while IFS= read -r f; do
-    [ -z "$f" ] && continue; f="${f#./}"
-    is_doc "$f" || path_is_test "$f" || is_ignored "$f" || n=$((n+1))
-  done < <(printf '%s\n' "$hits" | cut -d: -f1 | sort -u)
-  [ "$n" -ge 4 ] && emit "LOW" "key-sprawl" "$n files" "$v referenced in $n files — consider one key per service so a leak has a smaller blast radius"
-done
+# One search for all four names; each match line is then counted per name.
+# (A function, not an inline loop: bash 3.2 cannot parse "case" inside <(...).)
+sprawl_files() { local hit; while IFS= read -r hit; do case "${hit#*:*:}" in *"$1"*) echo "${hit%%:*}";; esac; done <<< "$sprawl"; }
+if sprawl=$(search "(^|[^A-Za-z0-9_])(ANTHROPIC_API_KEY|OPENAI_API_KEY|GEMINI_API_KEY|GOOGLE_API_KEY)([^A-Za-z0-9_]|$)" .); then
+  prime_hits "$sprawl"
+  for v in ANTHROPIC_API_KEY OPENAI_API_KEY GEMINI_API_KEY GOOGLE_API_KEY; do
+    n=0
+    while IFS= read -r f; do
+      [ -z "$f" ] && continue; f="${f#./}"
+      is_doc "$f" || path_is_test "$f" || is_ignored "$f" || n=$((n+1))
+    done < <(sprawl_files "$v" | sort -u)
+    [ "$n" -ge 4 ] && emit "LOW" "key-sprawl" "$n files" "$v referenced in $n files — consider one key per service so a leak has a smaller blast radius"
+  done
+else fail "key-sprawl" "search failed"; fi
 
 # ---------- Output ----------
 # By severity, then by text, so the same repo always gives the same output.

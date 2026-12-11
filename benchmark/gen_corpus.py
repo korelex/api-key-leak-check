@@ -76,6 +76,40 @@ class Keys:
     def stripe(self):      return "sk" + "_live_" + "51" + self.s(ALNUM, 97)
     def slack(self):       return "xo" + "xb-" + self.s("0123456789", 12) + "-" + self.s("0123456789", 13) + "-" + self.s(ALNUM, 24)
 
+    # Key types added with the standalone pattern set (v1.2).
+    def langfuse(self):    return "sk-" + "lf-" + "-".join(self.s(HEX, n) for n in (8, 4, 4, 4, 12))
+    def cerebras(self):    return "cs" + "k-" + self.s("abcdefghijklmnopqrstuvwxyz0123456789", 48)
+    def together_v1(self): return "tgp" + "_v1_" + self.s(URLSAFE, 43)
+    def nvidia(self):      return "nv" + "api-" + self.s(URLSAFE, 64)
+    def tavily(self):      return "tv" + "ly-dev-" + self.s(ALNUM, 32)
+    def google_oauth(self): return "GOC" + "SPX-" + self.s(URLSAFE, 28)
+    def azure_storage(self): return "AccountName=demo;Account" + "Key=" + self.s(B64, 86) + "=="
+    def digitalocean(self): return "do" + "p_v1_" + self.s(HEX, 64)
+    def stripe_webhook(self): return "wh" + "sec_" + self.s(ALNUM, 32)
+    def shopify(self):     return "sh" + "pat_" + self.s(HEX, 32)
+    def slack_webhook(self): return "https://hooks." + "slack.com/services/T" + self.s(UPPERDIG, 8) + "/B" + self.s(UPPERDIG, 8) + "/" + self.s(ALNUM, 24)
+    def discord_webhook(self): return "https://discord.com/api/" + "webhooks/" + self.s("0123456789", 18) + "/" + self.s(URLSAFE, 68)
+    def telegram(self):    return self.s("123456789", 10) + ":" + "AA" + self.s(URLSAFE, 33)
+    def twilio(self):      return "S" + "K" + self.s(HEX, 32)
+    def sendgrid(self):    return "S" + "G." + self.s(URLSAFE, 22) + "." + self.s(URLSAFE, 43)
+    def mailgun(self):     return "ke" + "y-" + self.s(HEX, 32)
+    def resend(self):      return "r" + "e_" + self.s(ALNUM, 8) + "_" + self.s(ALNUM, 24)
+    def db_url(self):      return "postgres" + "://app:" + self.s(ALNUM, 24) + "@db." + self.s("abcdefghijklmnop", 12) + ".supabase.co:5432/postgres"
+    def supabase_secret(self): return "sb" + "_secret_" + self.s(URLSAFE, 31)
+    def neon(self):        return "na" + "pi_" + self.s("abcdefghijklmnopqrstuvwxyz0123456789", 64)
+    def planetscale(self): return "psc" + "ale_tkn_" + self.s(URLSAFE, 43)
+    def gitlab(self):      return "gl" + "pat-" + self.s(URLSAFE, 20)
+    def npm(self):         return "np" + "m_" + self.s(ALNUM, 36)
+    def pypi(self):        return "py" + "pi-AgE" + self.s(URLSAFE, 120)
+    def dockerhub(self):   return "dc" + "kr_pat_" + self.s(URLSAFE, 27)
+    def vercel(self):      return "vc" + "p_" + self.s(ALNUM, 56)
+    def netlify(self):     return "nf" + "p_" + self.s(ALNUM, 36)
+    def linear(self):      return "lin" + "_api_" + self.s(ALNUM, 40)
+    def notion(self):      return "nt" + "n_" + self.s(ALNUM, 46)
+    def sentry(self):      return "sntr" + "yu_" + self.s(HEX, 64)
+    def vault(self):       return "hv" + "s." + self.s(URLSAFE, 90)
+    def postgres_pw(self): return self.s(ALNUM, 24)
+
     def jwt(self, payload):
         enc = lambda d: base64.urlsafe_b64encode(json.dumps(d, separators=(",", ":")).encode()).decode().rstrip("=")
         return enc({"alg": "HS256", "typ": "JWT"}) + "." + enc(payload) + "." + self.s(URLSAFE, 43)
@@ -140,6 +174,24 @@ def build_cases(k):
     det("D24", "GitHub", "GITHUB_TOKEN", k.github())
     det("D25", "Stripe live", "STRIPE_SECRET_KEY", k.stripe())
     det("D26", "Slack bot", "SLACK_BOT_TOKEN", k.slack())
+    for cid, provider, var, fn in (
+            ("D29", "Langfuse", "LANGFUSE_SECRET_KEY", k.langfuse), ("D30", "Cerebras", "CEREBRAS_API_KEY", k.cerebras),
+            ("D31", "Together AI (tgp_v1)", "TOGETHER_API_KEY", k.together_v1), ("D32", "NVIDIA", "NVIDIA_API_KEY", k.nvidia),
+            ("D33", "Tavily", "TAVILY_API_KEY", k.tavily), ("D34", "Google OAuth client secret", "GOOGLE_CLIENT_SECRET", k.google_oauth),
+            ("D35", "Azure storage connection string", "AZURE_STORAGE_CONNECTION_STRING", k.azure_storage),
+            ("D36", "DigitalOcean", "DIGITALOCEAN_TOKEN", k.digitalocean), ("D37", "Stripe webhook secret", "STRIPE_WEBHOOK_SECRET", k.stripe_webhook),
+            ("D38", "Shopify", "SHOPIFY_ACCESS_TOKEN", k.shopify), ("D39", "Slack webhook", "SLACK_WEBHOOK_URL", k.slack_webhook),
+            ("D40", "Discord webhook", "DISCORD_WEBHOOK_URL", k.discord_webhook), ("D41", "Telegram bot", "TELEGRAM_BOT_TOKEN", k.telegram),
+            ("D42", "Twilio API key", "TWILIO_API_KEY", k.twilio), ("D43", "SendGrid", "SENDGRID_API_KEY", k.sendgrid),
+            ("D44", "Mailgun", "MAILGUN_API_KEY", k.mailgun), ("D45", "Resend", "RESEND_API_KEY", k.resend),
+            ("D46", "Postgres URL with password", "DATABASE_URL", k.db_url), ("D47", "Supabase secret key", "SUPABASE_SECRET_KEY", k.supabase_secret),
+            ("D48", "Neon", "NEON_API_KEY", k.neon), ("D49", "PlanetScale", "PLANETSCALE_TOKEN", k.planetscale),
+            ("D50", "GitLab", "GITLAB_TOKEN", k.gitlab), ("D51", "npm", "NPM_TOKEN", k.npm), ("D52", "PyPI", "PYPI_TOKEN", k.pypi),
+            ("D53", "Docker Hub", "DOCKERHUB_TOKEN", k.dockerhub), ("D54", "Vercel", "VERCEL_TOKEN", k.vercel),
+            ("D55", "Netlify", "NETLIFY_AUTH_TOKEN", k.netlify), ("D56", "Linear", "LINEAR_API_KEY", k.linear),
+            ("D57", "Notion", "NOTION_TOKEN", k.notion), ("D58", "Sentry", "SENTRY_AUTH_TOKEN", k.sentry),
+            ("D59", "HashiCorp Vault", "VAULT_TOKEN", k.vault), ("D60", "Database password (no prefix)", "DB_PASSWORD", k.postgres_pw)):
+        det(cid, provider, var, fn())
     pem = rsa_pem()
     sa = {"type": "service_" + "account", "project_id": "demo-proj-123", "private_key_id": k.s(HEX, 40),
           "private_key": pem, "client_email": "bench@demo-proj-123.iam.gserviceaccount.com",
@@ -300,6 +352,18 @@ def build_cases(k):
     C.append(case("N15", N, "clean", "server-side Vercel AI SDK app with typed env schema",
                   commits=[{"env.ts": 'import { z } from "zod";\nexport const env = z.object({ OPENAI_API_KEY: z.string().min(1), ANTHROPIC_API_KEY: z.string().min(1) }).parse(process.env);\n',
                             "app/api/route.ts": 'import { env } from "../../env";\nimport { anthropic } from "@ai-sdk/anthropic";\nexport const model = anthropic("claude-sonnet-4-5");\n'}]))
+
+    C.append(case("N16", N, "clean", "Supabase anon key in server code (public by design)",
+                  commits=[{"lib/supabase.ts": f'export const supabase = createClient("https://demo.supabase.co", "{k.supabase_anon()}");\n'}]))
+    C.append(case("N17", N, "clean", "local database URLs and URLs built from env vars",
+                  commits=[{"docker-compose.yml": "services:\n  api:\n    environment:\n      DATABASE_URL: postgres://postgres:postgres@db:5432/app\n      REDIS_URL: redis://default:" + k.s(ALNUM, 16) + "@redis:6379\n",
+                            "app/db.py": 'URL = f"postgresql://{USER}:{PASSWORD}@{HOST}/app"\nTEST_URL = "postgres://app:${DB_PASSWORD}@db.acme.io/app"\n'}]))
+    C.append(case("N18", N, "clean", "code identifiers that start like key prefixes",
+                  commits=[{"src/util.py": "import re\nx = re_validate_emailaddressespatternsnowok\ny = npm_packagejsonversionnumberforbuildxx\nz = hvs.calculateTheAverageValueForAll\n"
+                            "cache_key = \"" + k.s("ab12", 4) + "-sessions-v2-" + k.s(HEX, 8) + "\"\nnonce = \"" + k.s(ALNUM, 32) + "\"\n"}]))
+    C.append(case("N19", N, "clean", "expired JWT in a fixture and the jwt.io sample",
+                  commits=[{"src/auth.ts": f'export const EXPIRED = "{k.jwt({"sub": "u_" + k.s(ALNUM, 8), "exp": 1500000000})}";\n'
+                            f'export const SAMPLE = "{k.jwt({"sub": "1234567890", "name": "John Doe", "iat": 1516239022})}";\n'}]))
 
     I = "I"  # judgment calls: reported, not scored
     a10 = k.anthropic()

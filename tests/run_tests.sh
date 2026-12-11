@@ -41,6 +41,12 @@ plain_key() { local L D i s=""
   L=$(letters 16); D=$(digits 16)
   for i in 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do s="$s${L:$i:1}${D:$i:1}"; done
   echo "$s"; }
+upd()  { LC_ALL=C tr -dc 'A-Z0-9' < /dev/urandom | head -c "$1"; }
+lan()  { LC_ALL=C tr -dc 'a-z0-9' < /dev/urandom | head -c "$1"; }
+b64s() { LC_ALL=C tr -dc 'A-Za-z0-9+/' < /dev/urandom | head -c "$1"; }
+b64u() { base64 | tr '+/' '-_' | tr -d '=\n'; }
+# jwt PAYLOAD_JSON -> a JWT with that payload (random signature)
+jwt() { echo "$(printf '{"alg":"HS256","typ":"JWT"}' | b64u).$(printf '%s' "$1" | b64u).$(rand 43)"; }
 
 new_repo() { local d="$BASE/$1"; mkdir -p "$d"; git -C "$d" init -q; git -C "$d" config user.email t@example.com; git -C "$d" config user.name test; echo "$d"; }
 commit()   { git -C "$1" add -A && git -C "$1" commit -qm "${2:-c}"; }
@@ -307,9 +313,11 @@ if command -v gitleaks >/dev/null 2>&1; then
   printf 'local/\n.env\n' > "$R/.gitignore"; commit "$R"
   scan "$R"
   if grep -q 'gitleaks=yes' <<< "$OUTPUT"; then
-    expect secret-in-file "src/app.py:1" HIGH                       # SendGrid: gitleaks only
-    expect_has "gitleaks rule sendgrid-api-token"
-    expect secret-in-file "src/app.py:3" HIGH                       # plain key: gitleaks generic rule
+    expect secret-in-file "src/app.py:1" HIGH                       # SendGrid: now built in
+    expect_has "src/app.py:1 | SendGrid API key"
+    expect_lines "secret-in-file | src/app.py:1 |" 1                # gitleaks' sendgrid rule not repeated
+    expect secret-in-file "src/app.py:3" HIGH                       # plain key: built in, named by its variable
+    expect_lines "secret-in-file | src/app.py:3 |" 1
     expect secret-in-file "tests/test_x.py:1" MEDIUM
     expect secret-in-file "local/k.py:1" LOW
     expect_lines "secret-in-file | src/app.py:4 |" 1                # built-in and gitleaks: listed once
@@ -338,6 +346,146 @@ expect_masked "$K"; expect_masked "$KL"
 OUTPUT=$("${BASH_BIN:-bash}" "$SCAN" --context src/c.py "$R" 2>&1); RC=$?; expect_rc 2
 OUTPUT=$("${BASH_BIN:-bash}" "$SCAN" --context nope.py:1 "$R" 2>&1); RC=$?; expect_rc 2
 OUTPUT=$("${BASH_BIN:-bash}" "$SCAN" --context "src/c.py@1234abcd" "$R" 2>&1); RC=$?; expect_rc 2
+
+# --- 20. Every built-in key type, with no other scanner ---
+# One key per type, built at runtime in the provider's published format.
+# Each must be found under its own name, in files and in history, and masked.
+CASE="coverage"; R=$(new_repo coverage); mkdir -p "$R/src" "$R/keys"
+NAMES=(); VALS=()
+add() { NAMES+=("$1"); VALS+=("$2"); }
+add "Langfuse secret key"        "sk-lf-$(hexs 8)-$(hexs 4)-$(hexs 4)-$(hexs 4)-$(hexs 12)"
+add "Helicone API key"           "sk-helicone-$(lan 7)-$(lan 7)-$(lan 7)-$(lan 7)"
+add "Cerebras API key"           "csk-$(lan 48)"
+add "Together AI API key"        "tgp_v1_$(rand 43)"
+add "NVIDIA API key"             "nvapi-$(rand 64)"
+add "Tavily API key"             "tvly-dev-$(rand 32)"
+add "Firecrawl API key"          "fc-$(hexs 32)"
+add "LlamaCloud API key"         "llx-$(rand 48)"
+add "E2B API key"                "e2b_$(hexs 40)"
+add "RunPod API key"             "rpa_$(upd 48)"
+add "Browserbase API key"        "bb_""live_$(rand 27)"
+add "Hugging Face token"         "api_org_$(rand 34)"
+add "Google OAuth client secret" "GOCSPX-$(rand 28)"
+add "Google OAuth access token"  "ya29.$(rand 60)"
+add "Azure AD client secret"     "$(rand 3)$(digits 1)Q~$(rand 34)"
+add "Azure storage account key"  "AccountKey=$(b64s 86)=="
+add "Azure shared access key"    "SharedAccessKey=$(b64s 43)="
+add "DigitalOcean token"         "dop_v1_$(hexs 64)"
+add "Alibaba Cloud access key"   "LTAI$(rand 20)"
+add "Heroku API key"             "HRKU-AA$(rand 58)"
+add "Fly.io token"               "fo1_$(rand 43)"
+add "Render API key"             "rnd_$(rand 32)"
+add "Cloudflare origin CA key"   "v1.0-$(hexs 24)-$(hexs 146)"
+add "Stripe webhook secret"      "whsec_$(rand 32)"
+add "Square access token"        "sq0atp-$(rand 22)"
+add "Square access token"        "EAAA$(rand 60)"
+add "PayPal Braintree access token" "access_token\$production\$$(lan 16)\$$(hexs 32)"
+add "Razorpay live key"          "rzp_""live_$(rand 14)"
+add "Flutterwave secret key"     "FLWSECK-$(hexs 32)-X"
+add "Plaid access token"         "access-production-$(hexs 8)-$(hexs 4)-$(hexs 4)-$(hexs 4)-$(hexs 12)"
+add "Paddle API key"             "pdl_""live_apikey_$(rand 30)"
+add "Shopify access token"       "shpat_$(hexs 32)"
+add "Slack webhook URL"          "https://hooks.slack.com/services/T$(upd 8)/B$(upd 8)/$(rand 24)"
+add "Discord webhook URL"        "https://discord.com/api/webhooks/$(digits 18)/$(rand 68)"
+add "Discord bot token"          "$(printf '%s' "$(digits 18)" | b64u).$(rand 6).$(rand 38)"
+add "Telegram bot token"         "$(digits 10):AA$(rand 33)"
+add "Twilio API key"             "SK$(hexs 32)"
+add "SendGrid API key"           "$(sendgrid_key)"
+add "Mailgun API key"            "key-$(hexs 32)"
+add "Mailchimp API key"          "$(hexs 32)-us$(digits 1)"
+add "Resend API key"             "re_$(rand 8)_$(rand 24)"
+add "Brevo API key"              "xkeysib-$(hexs 64)-$(rand 16)"
+add "Microsoft Teams webhook URL" "https://acme.webhook.office.com/webhookb2/$(rand 70)"
+add "Database URL with password" "postgres://app:$(rand 20)@db.$(lan 10).supabase.co:5432/postgres"
+add "PlanetScale token"          "pscale_tkn_$(rand 43)"
+add "Neon API key"               "napi_$(lan 64)"
+add "Supabase secret key"        "sb_secret_$(rand 31)"
+add "Supabase access token"      "sbp_$(hexs 40)"
+add "Databricks token"           "dapi$(hexs 32)"
+add "Airtable token"             "pat$(rand 14).$(hexs 64)"
+add "Firebase Cloud Messaging server key" "AAAA$(rand 7):APA91b$(rand 134)"
+add "Contentful token"           "CFPAT-$(rand 43)"
+add "JSON Web Token"             "$(jwt '{"sub":"u_'"$(rand 8)"'","exp":4102444800}')"
+add "Supabase service_role key"  "$(jwt '{"iss":"supabase","ref":"'"$(lan 20)"'","role":"service_role","exp":4102444800}')"
+add "GitLab token"               "glpat-$(rand 20)"
+add "Bitbucket app password"     "ATBB$(rand 32)"
+add "Atlassian API token"        "ATATT3$(rand 180)"
+add "npm access token"           "npm_$(rand 36)"
+add "PyPI upload token"          "pypi-AgE$(rand 80)"
+add "Docker Hub token"           "dckr_pat_$(rand 27)"
+add "Vercel token"               "vcp_$(rand 56)"
+add "Netlify token"              "nfp_$(rand 36)"
+add "Linear API key"             "lin_api_$(rand 40)"
+add "Notion token"               "ntn_$(rand 46)"
+add "Postman API key"            "PMAK-$(hexs 24)-$(hexs 34)"
+add "Figma token"                "figd_$(rand 40)"
+add "Sentry token"               "sntryu_$(hexs 64)"
+add "New Relic key"              "NRAK-$(upd 27)"
+add "Grafana token"              "glsa_$(rand 32)_$(hexs 8)"
+add "Doppler token"              "dp.pt.$(rand 43)"
+add "1Password service account token" "ops_eyJ$(rand 200)"
+add "HashiCorp Vault token"      "hvs.$(rand 90)"
+add "Terraform Cloud token"      "$(rand 14).atlasv1.$(rand 67)"
+add "Pulumi access token"        "pul-$(hexs 40)"
+add "CircleCI token"             "CCIPAT_$(rand 22)_$(hexs 40)"
+add "Buildkite token"            "bkua_$(hexs 40)"
+add "SonarQube token"            "squ_$(hexs 40)"
+add "PostHog personal API key"   "phx_$(rand 43)"
+add "Mapbox secret token"        "sk.eyJ$(rand 60).$(rand 22)"
+add "Dropbox access token"       "sl.$(rand 140)"
+add "Age secret key"             "AGE-SECRET-KEY-1$(upd 58)"
+n=0; for v in "${VALS[@]}"; do n=$((n+1)); printf 'k%d = "%s"\n' "$n" "$v"; done > "$R/src/all.py"
+KAWS=$(b64s 40); KMI=$(plain_key); KPW=$(plain_key); KAZ=$(hexs 32)
+printf 'aws_secret_access_key = "%s"\nMISTRAL_API_KEY = "%s"\ndb_password = "%s"\nAZURE_OPENAI_API_KEY = "%s"\n' "$KAWS" "$KMI" "$KPW" "$KAZ" > "$R/src/named.py"
+printf -- '-----BEGIN PGP PRIVATE KEY BLOCK-----\n%s\n' "$(b64s 64)" > "$R/keys/team.asc"
+printf 'PuTTY-User-Key-File-3: ssh-ed25519\n' > "$R/keys/id.ppk"
+printf '.env\n' > "$R/.gitignore"; commit "$R"
+scan "$R" --no-gitleaks
+i=0; for nm in "${NAMES[@]}"; do i=$((i+1)); expect_has "HIGH | secret-in-file | src/all.py:$i | $nm"; done
+expect_lines "secret-in-file | src/all.py:" ${#VALS[@]}             # one finding per line, no duplicates
+expect_has "HIGH | secret-in-file | src/named.py:1 | AWS secret access key"
+expect_has "HIGH | secret-in-file | src/named.py:2 | Mistral key"
+expect_has "MEDIUM | secret-in-file | src/named.py:3 | Possible secret in db_password"
+expect_has "HIGH | secret-in-file | src/named.py:4 | Azure key"
+expect secret-in-file "keys/team.asc:1" HIGH
+expect secret-in-file "keys/id.ppk:1" HIGH
+expect_lines "secret-in-git-history | src/all.py@" ${#VALS[@]}
+expect_has "HIGH | secret-in-git-history | src/named.py@"
+for v in "${VALS[@]}" "$KAWS" "$KMI" "$KPW" "$KAZ"; do expect_masked "$v"; done
+if grep -qE '^ERROR ' <<< "$OUTPUT"; then bad "$CASE: no errors" "$OUTPUT"; else ok "$CASE: no errors"; fi
+
+# Look-alikes: the same shapes in code, tests, docs and references stay quiet.
+CASE="look-alikes"; R=$(new_repo lookalikes); mkdir -p "$R/src" "$R/tests"
+{
+  echo 'x1 = re.compile(re_validate_emailaddressespatternsnowok)'
+  echo 'x2 = npm_packagejsonversionnumberforbuildxx'
+  echo 'x3 = hvs.calculateTheAverageValueForAll'
+  echo "x4 = \"$(jwt '{"iss":"supabase","ref":"'"$(lan 20)"'","role":"anon","exp":4102444800}')\""   # anon: public by design
+  echo "x5 = \"$(jwt '{"sub":"u_'"$(rand 8)"'","exp":1500000000}')\""                               # expired
+  echo "x6 = \"$(jwt '{"sub":"1234567890","name":"John Doe","iat":1516239022}')\""                  # the jwt.io sample
+  echo "x6b = \"$(jwt '{"iss":"supabase-demo","role":"service_role","exp":1983812996}')\""                  # Supabase local-dev key, published
+  echo 'x7 = "postgres://postgres:postgres@localhost:5432/app"'
+  echo 'x8 = "postgres://app:${DB_PASSWORD}@db.acme.io:5432/app"'
+  echo "x9 = \"mysql://root:$(rand 16)@db:3306/app\""                                               # docker-compose service
+  echo "x10 = \"MyApplicationServerNameHere.$(rand 6).$(rand 30)\""                                  # Discord shape, not an ID
+  echo 'api_key = os.environ["API_KEY"]'
+  echo 'token = settings.GITHUB_TOKEN_V2'
+  echo 'password = "your-password-here-1234"'
+  echo "cache_key = \"$(plain_key)\""
+  echo "nonce = \"$(plain_key)\""
+  echo 'model_token = "gpt-4o-mini-2024-07-18-preview"'
+  echo 'SECRET_KEY_NAME = "OPENAI_API_KEY_FOR_PROD_2"'
+  echo "x11 = \"SKU$(hexs 31)\""
+  echo "EAAA$(rand 72)"                                                                             # start of a base64 run, not a token
+  echo "x12 = \"$(hexs 40)\""                                                                       # a git SHA, no keyword
+} > "$R/src/near.py"
+echo "MISTRAL_API_KEY = \"$(plain_key)\"" > "$R/tests/test_cfg.py"   # unprefixed value in a test: not reported
+printf 'Set `MISTRAL_API_KEY=%s` in .env\n' "$(plain_key)" > "$R/README.md"
+printf '.env\n' > "$R/.gitignore"; commit "$R"
+scan "$R" --no-gitleaks
+expect_not secret-in-file ""
+expect_not secret-in-git-history ""
+expect_rc 0
 
 # --- 18. Benchmark-driven fixes: placeholders, AI key prefixes, logging, Supabase ---
 CASE="placeholders"; R=$(new_repo placeholders); mkdir -p "$R/src"
