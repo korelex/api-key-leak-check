@@ -5,6 +5,12 @@
 Fixes from internal testing of v1. On Ubuntu/Debian with ripgrep from apt, v1 caught 4 of 7 planted leaks and reported no errors. v1.1 catches 7 of 7 there, and with grep only.
 
 ### Fixed
+- **Review of the benchmark noise fixes** (each case is in `tests/run_tests.sh`, case 19):
+  - Real private keys were missed: a JSON key using `\r\n` escapes and a PEM written on one line. Both are reported again; code that only checks for the header still is not.
+  - Secrets behind a public prefix were downgraded to LOW as "public by design" when the name matched a public-key service, such as `NEXT_PUBLIC_FIREBASE_PRIVATE_KEY`, `VITE_POSTHOG_PERSONAL_API_KEY` and `NEXT_PUBLIC_MAPBOX_SECRET_TOKEN`. Names with PRIVATE, SECRET, PERSONAL, ADMIN, SERVICE_ACCOUNT or MANAGEMENT stay HIGH.
+  - `logs-env` flagged an env lookup of a harmless name when "key" or "token" appeared anywhere on the line (`print(os.getenv("MODEL_NAME"), token_count)`). The looked-up name itself must now be a key.
+  - `logs-env` read `{…}` in any string as code, so `print("Set {OPENAI_API_KEY} first")` was flagged. Only interpolated strings count now: Python f-strings, JS and Kotlin `${}`, Ruby `#{}`, C# `$""`.
+  - Code identifiers such as `fw_downloadFirmwareImage` were reported as HIGH Fireworks API keys, in files and history. Values shaped like a word or camelCase name are skipped.
 - **Two false alarms on harmless look-alikes** (the practice-project benchmark, Dec 2026):
   - A private-key header over a sample body (`-----BEGIN PRIVATE KEY-----` then `abc`, `...` or `<your key here>`) was reported as a private key. A header now counts only when real key data follows it (base64 DER, OpenSSH or an encrypted-key header), on disk, in build output and in git history. A real key added later to the same file is still reported.
   - A Stripe test-mode key (`sk_test_…`, `rk_test_…`) was reported HIGH through gitleaks' Stripe rule. Test keys cannot move real money, so they are no longer reported. Live keys still are, and the built-in pattern now also knows `sk_prod_` / `rk_prod_`.

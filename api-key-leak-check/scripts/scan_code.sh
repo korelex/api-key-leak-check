@@ -138,10 +138,11 @@ PATTERNS=(
   "Stripe live secret key|(sk|rk)_(live|prod)_[A-Za-z0-9]{20,}|token"
   "Slack token|(xox[abposr]-|xapp-)[A-Za-z0-9-]{20,}|token"
   "GCP service-account JSON|\"type\"[[:space:]]*:[[:space:]]*\"service_account\"|marker"
-  "Private key|-----BEGIN ([A-Z]+ )?PRIVATE KEY-----([[:space:]]*$|(\\\\)+n)|marker"
+  "Private key|-----BEGIN ([A-Z]+ )?PRIVATE KEY-----([[:space:]]*$|(\\\\)+[nr]|[[:space:]]*[A-Za-z0-9+/]{20})|marker"
 )
-# The private-key marker must end its line or be followed by an escaped
-# newline (a key inside JSON), so code that only checks for the header
+# The private-key marker must end its line, be followed by an escaped newline
+# (\n or \r\n: a key inside JSON), or be followed by the key itself (a PEM on
+# one line). So code that only checks for the header
 # (if "-----BEGIN PRIVATE KEY-----" in s) is not a finding.
 p_name() { echo "${1%%|*}"; }
 p_rx()   { local r="${1#*|}"; echo "${r%|*}"; }
@@ -160,8 +161,14 @@ is_placeholder() {
   case "$1" in *[Ee][Xx][Aa][Mm][Pp][Ll][Ee]*|*[Pp][Ll][Aa][Cc][Ee][Hh][Oo][Ll][Dd][Ee][Rr]*|*[Yy][Oo][Uu][Rr][_-][Kk][Ee][Yy]*|*0123456789*|*1234567890*|*abcdefghij*|*ABCDEFGHIJ*) return 0;; esac
   printf '%s\n' "$1" | grep -qE '(.)\1{7}'
 }
+# A code identifier (fw_downloadFirmwareImage, fw_DOWNLOADS…) is all lower case,
+# all upper case or camelCase words. A random key almost never has that shape.
+is_identifier() {
+  [[ "$1" =~ ^([a-z]+|[A-Z]+|[A-Za-z][a-z]+([A-Z][a-z]+)+[0-9]?)$ ]]
+}
 skip_val() {
   [ "$1" = "OpenAI API key" ] && case "$2" in sk-ant-*|sk-or-*) return 0;; esac
+  [ "$1" = "Fireworks AI API key" ] && is_identifier "${2#fw_}" && return 0
   case "$2" in -----BEGIN*|*'"service_account"'*|*"'service_account'"*) return 1;; esac
   is_placeholder "$2"
 }
@@ -568,6 +575,8 @@ if hits=$(search "$PUB_RX" .); then
     case "$var" in
       *SERVICE_ROLE*|*SERVICE_KEY*)
         emit "HIGH" "public-env-prefix" "$file:$line" "$var — a service-role key in browser code bypasses Row Level Security; use it only on the server"; continue;;
+      # A private, secret, personal or admin key of a public-key service is still a secret.
+      *PRIVATE*|*SECRET*|*PERSONAL*|*ADMIN*|*SERVICE_ACCOUNT*|*MANAGEMENT*) ;;
       *SUPABASE*ANON*|*ANON_KEY*) pub_note="Supabase anon keys are public by design; safe only if Row Level Security is on for every table";;
       *FIREBASE*) pub_note="Firebase web keys are public by design; restrict the key in Google Cloud, and note it can call Gemini if that API is enabled on the project";;
       *PUBLISHABLE*|*SITE_KEY*|*POSTHOG*|*SEARCH_ONLY*|*SEARCH_KEY*|*MAPBOX*|*MAPS*) pub_note="meant to be public; check it is the public variant of the key";;
@@ -689,14 +698,16 @@ LOG_CALL='(console\.[a-z]+|(^|[^A-Za-z0-9_.])(print|println|printf|pprint|puts)|
 LOG_RX="$LOG_CALL.*(process\.env|os\.environ|getenv|[Aa][Pp][Ii]_?[Kk][Ee][Yy]|SECRET|[Ss]ecret[A-Z_]|_TOKEN|ANTHROPIC|OPENAI_API|GEMINI_API)"
 log_filter() { # file:line:match lines on stdin -> the ones that really log a secret
   awk '
-    function strip(s,   o, i, n, c, q, d) {
+    # Only interpolated parts survive: f"{x}" and $"{x}" (Python, C#), ${x} (JS
+    # templates, Kotlin) and #{x} (Ruby). Braces in a plain string are text.
+    function strip(s,   o, i, n, c, q, d, fs, pc) {
       o = ""; q = ""; d = 0; n = length(s)
       for (i = 1; i <= n; i++) {
-        c = substr(s, i, 1)
-        if (q == "") { if (c == "\"" || c == "\047" || c == "`") { q = c; o = o " " } else o = o c; continue }
+        c = substr(s, i, 1); pc = (i > 1) ? substr(s, i - 1, 1) : ""
+        if (q == "") { if (c == "\"" || c == "\047" || c == "`") { q = c; fs = (pc ~ /[fF$]/); o = o " " } else o = o c; continue }
         if (c == "\\") { i++; continue }
         if (d > 0) { if (c == "}") { d--; o = o " " } else o = o c; continue }
-        if (c == "{") { d++; o = o " "; continue }
+        if (c == "{" && (fs || pc == "$" || pc == "#")) { d++; o = o " "; continue }
         if (c == q) { q = ""; o = o " " }
       }
       return o
@@ -716,7 +727,9 @@ log_filter() { # file:line:match lines on stdin -> the ones that really log a se
       raw = substr(t, RSTART); s = strip(raw)
       if (s ~ /[Aa][Pp][Ii]_?[Kk][Ee][Yy]|SECRET|[Ss]ecret[A-Z_]|_TOKEN|ANTHROPIC|OPENAI_API|GEMINI_API/) return 1
       if (s ~ /(process\.env|os\.environ)[ \t]*([),}]|$)/) return 1
-      if (s ~ /getenv|environ(\[|\.get)|process\.env\[/ && raw ~ /KEY|SECRET|TOKEN|[Kk]ey|[Ss]ecret|[Tt]oken/) return 1
+      # An env lookup counts when the name it looks up is a key: getenv("API_KEY"),
+      # not getenv("MODEL"), even if "token" appears elsewhere on the line.
+      if (s ~ /getenv|environ(\[|\.get)|process\.env\[/ && raw ~ /(getenv[ \t]*\(|environ[ \t]*\[|environ\.get[ \t]*\(|process\.env\[)[^])]*(KEY|SECRET|TOKEN|[Kk]ey|[Ss]ecret|[Tt]oken)/) return 1
       return 0
     }'
 }
