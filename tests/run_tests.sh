@@ -257,7 +257,7 @@ if [ $same -eq 1 ]; then ok "$CASE: same output on every run"; else bad "$CASE: 
 
 # --- 13. Only folders with web files count as shipped build output ---
 CASE="build-kinds"; R=$(new_repo buildkinds); mkdir -p "$R/tool/build" "$R/site/dist"
-printf -- '-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----\n' > "$R/tool/build/results.json"
+printf -- '-----BEGIN PRIVATE KEY-----\nMIIEv%s\n-----END PRIVATE KEY-----\n' "$(rand 59)" > "$R/tool/build/results.json"
 K=$(anthropic_key); printf 'var k="%s";\n' "$K" > "$R/site/dist/main.js"
 printf 'build/\ndist/\n.env\n' > "$R/.gitignore"; commit "$R"
 scan "$R" --no-gitleaks
@@ -377,6 +377,46 @@ printf 'const o = process.env.NEXT_PUBLIC_OPENAI_ORGANIZATION_ID\nconst u = impo
 printf '.env\n' > "$R/.gitignore"; commit "$R"
 scan "$R" --no-gitleaks
 expect_not public-env-prefix "src/cfg.ts:1"; expect_not public-env-prefix "src/cfg.ts:2"; expect public-env-prefix "src/cfg.ts:3" HIGH
+
+# --- 19. Look-alikes from the practice project: neither is a key ---
+# The two false alarms in the Dec 2026 benchmark: a private-key header over a
+# sample body, and a Stripe test-mode key (reported through gitleaks' rule).
+CASE="sample-private-key"; R=$(new_repo samplepk); mkdir -p "$R/docs" "$R/config" "$R/keys"
+printf -- '-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----\n' > "$R/docs/setup.txt"
+printf -- '-----BEGIN RSA PRIVATE KEY-----\n...\n-----END RSA PRIVATE KEY-----\n' > "$R/docs/rsa.txt"
+printf -- '{"private_key": "-----BEGIN PRIVATE KEY-----\\n<your key here>\\n-----END PRIVATE KEY-----\\n"}\n' > "$R/config/sample.json"
+printf -- '-----BEGIN PRIVATE KEY-----\n<paste key>\n-----END PRIVATE KEY-----\n' > "$R/docs/old.txt"
+printf '.env\n' > "$R/.gitignore"; commit "$R" samples
+git -C "$R" rm -q docs/old.txt; commit "$R" remove
+# Real-shaped keys next to them must still be found, on disk and in history.
+printf -- '-----BEGIN PRIVATE KEY-----\nMIIEv%s\n-----END PRIVATE KEY-----\n' "$(rand 59)" > "$R/keys/server.key"
+printf -- '{"private_key": "-----BEGIN PRIVATE KEY-----\\nMIIEv%s\\n-----END PRIVATE KEY-----\\n"}\n' "$(rand 59)" > "$R/config/sa.json"
+printf -- '-----BEGIN PRIVATE KEY-----\nMIIEv%s\n-----END PRIVATE KEY-----\n' "$(rand 59)" > "$R/docs/old.txt"
+commit "$R" real
+scan "$R" --no-gitleaks
+expect_not secret-in-file "docs/setup.txt"; expect_not secret-in-file "docs/rsa.txt"; expect_not secret-in-file "config/sample.json"
+expect_not secret-in-git-history "docs/setup.txt"; expect_not secret-in-git-history "docs/rsa.txt"; expect_not secret-in-git-history "config/sample.json"
+expect secret-in-file "keys/server.key:1" HIGH; expect secret-in-file "config/sa.json:1" HIGH; expect secret-in-file "docs/old.txt:1" HIGH
+expect secret-in-git-history "keys/server.key@" HIGH; expect secret-in-git-history "config/sa.json@" HIGH
+expect secret-in-git-history "docs/old.txt@" HIGH          # the real key added after a sample in the same file
+if command -v gitleaks >/dev/null 2>&1; then
+  CASE="stripe-test-key"; R=$(new_repo stripetest); mkdir -p "$R/src"
+  KS=$(stripe_key); KT="sk_""test_$(rand 99)"; KRT="rk_""test_$(rand 99)"
+  printf 'const live = "%s";\n' "$KS" > "$R/src/pay.js"
+  printf 'const stripe = require("stripe")("%s");\nconst r = "%s";\n' "$KT" "$KRT" > "$R/src/checkout.test-mode.js"
+  printf '.env\n' > "$R/.gitignore"; commit "$R"
+  scan "$R"
+  if grep -q 'gitleaks=yes' <<< "$OUTPUT"; then
+    expect_not secret-in-file "src/checkout.test-mode.js"; expect_not secret-in-git-history "src/checkout.test-mode.js"
+    expect secret-in-file "src/pay.js:1" HIGH; expect secret-in-git-history "src/pay.js@" HIGH
+    expect_lines "secret-in-file | src/pay.js:1 |" 1
+  else
+    expect gitleaks "" ERROR
+  fi
+  expect_masked "$KS"; expect_masked "$KT"
+else
+  echo "  skip stripe-test-key case (gitleaks not installed)"
+fi
 
 # --- 9. Clean repo and non-git folder ---
 CASE="clean"; R=$(new_repo clean); printf '.env\n' > "$R/.gitignore"; echo 'print("hi")' > "$R/main.py"; commit "$R"
