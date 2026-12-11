@@ -47,7 +47,7 @@ Every type is built in. No other scanner is needed.
 ## Install
 
 ```bash
-git clone https://github.com/Korelex-AI-Org/api-key-leak-check.git
+git clone https://github.com/korelex/api-key-leak-check.git
 cp -r api-key-leak-check/api-key-leak-check ~/.claude/skills/
 ```
 

@@ -225,7 +225,7 @@ PATTERNS=(
   "PGP private key|-----BEGIN PGP PRIVATE KEY BLOCK-{5}[[:space:]]*$|marker"
   "PuTTY private key|PuTTY-User-Key-File-[0-9]:|marker"
   "ElevenLabs API key|sk_[a-f0-9]{48}|token"
-  "Stripe live secret key|(sk|rk)_live_[A-Za-z0-9]{20,}|token"
+  "Stripe live secret key|(sk|rk)_(live|prod)_[A-Za-z0-9]{20,}|token"
   "Slack token|(xox[abposr]-|xapp-)[A-Za-z0-9-]{20,}|token"
   "GCP service-account JSON|\"type\"[[:space:]]*:[[:space:]]*\"service_account\"|marker"
   "Private key|-----BEGIN ([A-Z]+ )?PRIVATE KEY-----([[:space:]]*$|(\\\\)+[nr]|[[:space:]]*[A-Za-z0-9+/]{20})|marker"
@@ -261,6 +261,39 @@ skip_val() {
   [ "$1" = "Fireworks AI API key" ] && is_identifier "${2#fw_}" && return 0
   case "$2" in -----BEGIN*|*'"service_account"'*|*"'service_account'"*) return 1;; esac
   is_placeholder "$2"
+}
+# A private-key header is only a key if real key data follows it. Real PEM
+# bodies are base64 DER (starts with M: MII…, MHc…, MC4…), OpenSSH (b3Bl…),
+# an encrypted key's Proc-Type header, or a long base64 run. A sample like
+# "abc", "..." or "<your key here>" under the header is documentation.
+pem_body_ok() {
+  case "$1" in M*|b3Bl*|Proc-Type*) return 0;; esac
+  [[ $1 =~ ^[A-Za-z0-9+/=]{40,} ]]
+}
+# pem_body_of_line LINE NEXT_LINE -> sets $PEM_BODY to the first piece of key
+# data: on the same line (a one-line PEM, or after escaped \n / \r\n inside
+# JSON or an env string), else the next line. Never printed.
+pem_body_of_line() {
+  local b="${1#*PRIVATE KEY-----}"
+  while :; do
+    case "$b" in
+      '\'*) b="${b#"${b%%[!\\]*}"}"; case "$b" in [nr]*) b="${b#?}";; esac;;
+      *) break;;
+    esac
+  done
+  # Nothing but quotes or punctuation left ("-----\n" +): the data is on the next line.
+  case "$b" in *[A-Za-z0-9]*) ;; *) b="$2";; esac
+  b="${b#"${b%%[![:space:]\"\'\`]*}"}"
+  PEM_BODY="$b"
+}
+# pk_sample_in_file FILE LINE: true if the private-key header found there
+# (H_NAME is "Private key") has no key data under it.
+pk_sample_in_file() {
+  [ "$H_NAME" = "Private key" ] || return 1
+  local l n
+  l=$(sed -n "${2}p" "$1" 2>/dev/null); n=$(sed -n "$(($2 + 1))p" "$1" 2>/dev/null)
+  pem_body_of_line "$l" "$n"
+  ! pem_body_ok "$PEM_BODY"
 }
 describe() { # name kind value
   if [ "$2" = "token" ]; then echo "$1 ($(mask "$3"))"; else echo "$1"; fi
@@ -639,6 +672,11 @@ for f in data:
     where = str(f.get("StartLine", "")) if mode == "dir" else f.get("Commit", "")
     if (MAP.get(rule), path, where) in seen:
         continue
+    # gitleaks' Stripe rule also matches test-mode keys (sk_test_, rk_test_),
+    # which cannot touch real money. The built-in pattern already reports every
+    # live key, so a Stripe hit it did not report is a test key: not a finding.
+    if rule == "stripe-access-token":
+        continue
     # Where a built-in pattern already reported a key (same line, or same file
     # and commit), gitleaks adds nothing: drop its finding there.
     if (path, where) in seen_at:
@@ -667,6 +705,7 @@ if hits=$(search "$SCAN_RX" .); then
     [ -z "$hit" ] && continue
     file="${hit%%:*}"; rest="${hit#*:}"; line="${rest%%:*}"
     classify_hit "${rest#*:}" || continue
+    pk_sample_in_file "$file" "$line" && continue
     file="${file#./}"
     printf '%s\t%s\t%s\n' "$H_NAME" "$file" "$line" >> "$FILE_SEEN"; SEEN_AT="$SEEN_AT$file:$line$NL"
     grade_file "$file"
@@ -723,24 +762,37 @@ if [ $IS_GIT -eq 1 ]; then
     fi
   }
   # hist_map HITS: commit<TAB>file<TAB>match for the oldest added line holding each value.
+  # A private-key header is printed for every commit that adds it, with its line
+  # and the line after it (to check key data follows; never printed), and is
+  # de-duplicated per file only after that check. So a real key added to a file
+  # that once held a sample is still found.
   hist_map() {
     awk -v OFS='\t' '
       NR==FNR { i=index($0,":"); ln=substr($0,1,i-1); v=substr($0,i+1); if (ln in h) h[ln]=h[ln] SUBSEP v; else h[ln]=v; next }
+      pend != "" { nx=$0; sub(/^[+ ]/, "", nx); gsub(/\t/, " ", nx); print pend, nx; pend="" }
       /^commit [0-9a-f]+$/ { c=$2; next }
       /^\+\+\+ b\// { f=substr($0,7); next }
       (FNR in h) && /^\+/ && !/^\+\+\+/ {
         n=split(h[FNR], vs, SUBSEP)
         for (k=1;k<=n;k++) { v=vs[k]; if (v ~ /^[^A-Za-z0-9_-]/) v=substr(v,2)
+          if (v ~ /^-----BEGIN ([A-Z]+ )?PRIVATE KEY-----/) { cur=substr($0,2); gsub(/\t/, " ", cur); pend=c OFS f OFS vs[k] OFS cur; continue }
           key=(v ~ /-----BEGIN|service_account|PuTTY-User-Key/)? f SUBSEP v : v
           if (!(key in seen)) { seen[key]=1; print c, f, vs[k] } }
-      }' "$1" "$LOG"
+      }
+      END { if (pend != "") print pend, "" }' "$1" "$LOG"
   }
   if git log --all -p --reverse --no-color --no-ext-diff --format='commit %H' > "$LOG" 2>/dev/null; then
     if search_file "$SCAN_RX" "$LOG" > "$WORK/hits"; then
       [ -s "$WORK/hits" ] && hist_map "$WORK/hits" > "$WORK/hist"
-      [ -f "$WORK/hist" ] && while IFS="$TAB" read -r c f val; do
+      PK_SEEN=""
+      [ -f "$WORK/hist" ] && while IFS="$TAB" read -r c f val cur nx; do
         [ -n "$val" ] || continue
         classify_hit "$val" || continue
+        if [ "$H_NAME" = "Private key" ]; then
+          pem_body_of_line "$cur" "$nx"; pem_body_ok "$PEM_BODY" || continue
+          case "$PK_SEEN" in *"|$f|$H_VAL|"*) continue;; esac
+          PK_SEEN="$PK_SEEN|$f|$H_VAL|"
+        fi
         printf '%s\t%s\t%s\n' "$H_NAME" "$f" "$c" >> "$SEEN"
         emit_history "$f" "$c" "$(describe "$H_NAME" "$H_KIND" "$H_VAL")"
       done < "$WORK/hist"
@@ -868,6 +920,7 @@ if [ ${#OTHER_BUILD_DIRS[@]} -gt 0 ]; then
       [ -z "$hit" ] && continue
       file="${hit%%:*}"; rest="${hit#*:}"; line="${rest%%:*}"
       classify_hit "${rest#*:}" || continue
+      pk_sample_in_file "$file" "$line" && continue
       file="${file#./}"
       if is_ignored "$file"; then sev="LOW"; note=" (build output, not website files; $IGNORED_NOTE)"
       elif path_is_test "$file"; then sev="MEDIUM"; note=" (test/example path; confirm it is fake)"
@@ -882,6 +935,7 @@ if [ ${#BUILD_DIRS[@]} -gt 0 ]; then
       [ -z "$hit" ] && continue
       file="${hit%%:*}"; rest="${hit#*:}"
       classify_hit "${rest#*:}" || continue
+      pk_sample_in_file "$file" "${rest%%:*}" && continue
       emit "HIGH" "secret-in-build-output" "${file#./}" "$(describe "$H_NAME" "$H_KIND" "$H_VAL") — shipped in built assets"
     done <<< "$hits"
   else fail "secret-in-build-output" "search failed"; fi
