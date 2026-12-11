@@ -635,6 +635,72 @@ else
   echo "  skip stripe-test-key case (gitleaks not installed)"
 fi
 
+# --- 9. .dev.vars treated like .env ---
+CASE="dev-vars"; R=$(new_repo devvars)
+printf 'OPENAI_API_KEY=%s\n' "$(openai_key)" > "$R/.dev.vars"
+commit "$R" add
+git -C "$R" rm -q .dev.vars; commit "$R" remove
+scan "$R" --no-gitleaks
+expect env-file-in-git-history ".dev.vars" HIGH
+expect_not env-file-in-git ".dev.vars"
+expect_rc 1
+
+CASE="dev-vars-tracked"; R=$(new_repo devvars-tracked)
+printf 'OPENAI_API_KEY=%s\n' "$(openai_key)" > "$R/.dev.vars"
+commit "$R" add
+scan "$R" --no-gitleaks
+expect env-file-in-git ".dev.vars" HIGH
+expect_rc 1
+
+CASE="dev-vars-gitignore"; R=$(new_repo devvars-ignore)
+printf '.env\n' > "$R/.gitignore"
+printf 'OPENAI_API_KEY=%s\n' "$(openai_key)" > "$R/.dev.vars"
+commit "$R" add-ignore
+scan "$R" --no-gitleaks
+expect gitignore ".gitignore" MEDIUM
+# only warning when present; check message mentions dev.vars
+if grep -qF '.dev.vars is not ignored by git' <<< "$OUTPUT"; then ok "$CASE: dev.vars gitignore warning"; else bad "$CASE: dev.vars gitignore warning" "$OUTPUT"; fi
+
+# --- 9b. Expo app config extra secrets ---
+CASE="expo-extra"; R=$(new_repo expoextra); mkdir -p "$R"
+K=$(openai_key); G=$(google_key)
+cat > "$R/app.json" <<JSON
+{
+  "expo": {
+    "name": "demo",
+    "extra": {
+      "apiUrl": "https://example.com",
+      "OPENAI_API_KEY": "$K",
+      "firebaseApiKey": "$G",
+      "publicName": "ok"
+    }
+  }
+}
+JSON
+printf '.env\n.dev.vars\n' > "$R/.gitignore"; commit "$R"
+scan "$R" --no-gitleaks
+expect public-env-prefix "app.json" HIGH
+if grep -q 'OPENAI_API_KEY' <<< "$OUTPUT"; then ok "$CASE: OPENAI_API_KEY flagged"; else bad "$CASE: OPENAI_API_KEY flagged" "$OUTPUT"; fi
+if grep -q 'firebaseApiKey' <<< "$OUTPUT"; then ok "$CASE: firebaseApiKey flagged"; else bad "$CASE: firebaseApiKey flagged" "$OUTPUT"; fi
+expect_not public-env-prefix "publicName"
+
+CASE="expo-config-js"; R=$(new_repo expoconfig); 
+cat > "$R/app.config.js" <<'JS'
+export default {
+  expo: {
+    extra: {
+      MY_SECRET_TOKEN: "abc123",
+      SERVICE_URL: "https://example.com"
+    }
+  }
+};
+JS
+printf '.env\n.dev.vars\n' > "$R/.gitignore"; commit "$R"
+scan "$R" --no-gitleaks
+expect public-env-prefix "app.config.js" HIGH
+if grep -q 'MY_SECRET_TOKEN' <<< "$OUTPUT"; then ok "$CASE: MY_SECRET_TOKEN flagged"; else bad "$CASE: MY_SECRET_TOKEN flagged" "$OUTPUT"; fi
+expect_not public-env-prefix "SERVICE_URL"
+
 # --- 9. Clean repo and non-git folder ---
 CASE="clean"; R=$(new_repo clean); printf '.env\n' > "$R/.gitignore"; echo 'print("hi")' > "$R/main.py"; commit "$R"
 scan "$R" --no-gitleaks; expect_rc 0

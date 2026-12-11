@@ -14,18 +14,18 @@ Built by [Korelex](https://korelex.ai/?utm_source=github&utm_medium=readme&utm_c
 |---|---|---|
 | `secret-in-file` | High / Medium / Low | Over 100 key types, built in (list below), plus keys with no fixed prefix (Mistral, Cohere, Azure OpenAI, Deepgram, passwords) when a secret-like name is assigned a random-looking value. Placeholders such as `sk-xxxx…`, code identifiers, env references and Supabase anon keys are skipped |
 | `secret-in-git-history` | High | Keys in any commit, even if the file was deleted later |
-| `env-file-in-git`, `env-file-in-git-history` | High | `.env` files that are, or ever were, committed |
+| `env-file-in-git`, `env-file-in-git-history` | High | `.env` / `.dev.vars` files that are, or ever were, committed |
 | `public-env-prefix` | High / Low | Secret-looking `VITE_`, `NEXT_PUBLIC_`, `REACT_APP_`, `EXPO_PUBLIC_` and similar variables, which are inlined into browser code. Keys that are public by design (Supabase anon, Stripe publishable, Firebase web) are Low, with what to check; a Supabase `service_role` key is High |
 | `llm-call-from-browser` | High | `dangerouslyAllowBrowser: true` in source or built bundles |
 | `secret-in-build-output` | High | Keys inside `dist/`, `build/`, `.next/` and other build output, including monorepo sub-apps |
-| `docker-copies-env` | High | `COPY . .` (with or without flags) and no `.env` in `.dockerignore` |
+| `docker-copies-env` | High | `COPY . .` (with or without flags) and no `.env` / `.dev.vars` in `.dockerignore` |
 | `docker-secret-in-layer` | Medium | Secrets passed through `ENV` or `ARG` |
 | `ci-may-print-secrets` | Medium | `printenv`, `env`, `set -x` or echoing secrets in CI config |
 | `logs-env` | Medium | Logging `process.env`, `os.environ`, a key variable or an env lookup of a key. A message that only names the variable (`"OPENAI_API_KEY is not set"`) is not a finding |
-| `gitignore` | Medium | `.env` not ignored by git |
+| `gitignore` | Medium | `.env` / `.dev.vars` not ignored by git |
 | `key-sprawl` | Low | The same key variable used in many files |
 
-Severity for `secret-in-file` and `secret-in-git-history`: High in source, Medium in test or example paths. Keys in gitignored local files are Low. The frontend, Docker and logging checks drop to Low in test paths and gitignored folders, except `.env` files, whose public-prefix values are bundled even when gitignored. A folder named `build/`, `out/` or `dist/` counts as website output only if it holds `.js` or `.html` files; otherwise it is scanned as ordinary files. Every line the scanner prints is masked, including quoted CI commands.
+Severity for `secret-in-file` and `secret-in-git-history`: High in source, Medium in test or example paths. Keys in gitignored local files are Low. The frontend, Docker and logging checks drop to Low in test paths and gitignored folders, except `.env` / `.dev.vars` files, whose values may still be bundled or used locally. A folder named `build/`, `out/` or `dist/` counts as website output only if it holds `.js` or `.html` files; otherwise it is scanned as ordinary files. Every line the scanner prints is masked, including quoted CI commands.
 
 See [`api-key-leak-check/reference.md`](api-key-leak-check/reference.md) for why each check matters and how to fix it.
 
