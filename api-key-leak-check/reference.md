@@ -14,6 +14,7 @@
 | logs-env | Medium (Low in test or gitignored paths) | Logging env or key variables puts secrets in log storage and error trackers (Sentry etc.). | Remove the log line; scrub secrets in logger config. |
 | gitignore | Medium | `.env` isn't ignored, so the next `git add .` commits it. | Add `.env` and `.env.*` (keep `!.env.example`). |
 | key-sprawl | Low | One key used everywhere means one leak takes down everything and you can't tell which service leaked. | One key per service and environment, with spend limits on each. |
+| secret-in-k8s | High (Low in test paths) | A `kind: Secret` manifest with non-empty `data:` or `stringData:` stores API keys and other secrets base64-encoded, invisible to standard key scanners. Rotate the keys and move them to a secret manager or out-of-band configuration. | One key per service and environment, with spend limits on each. |
 
 ## Provider notes
 - **Anthropic:** set spend limits per workspace in the Console; check Usage grouped by API key after any suspected leak.

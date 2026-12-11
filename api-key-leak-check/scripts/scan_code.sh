@@ -1061,6 +1061,37 @@ if sprawl=$(search "(^|[^A-Za-z0-9_])(ANTHROPIC_API_KEY|OPENAI_API_KEY|GEMINI_AP
   done
 else fail "key-sprawl" "search failed"; fi
 
+# ---------- 8. Kubernetes Secret manifests ----------
+# A kind: Secret manifest stores values base64-encoded under data: or stringData,
+# so key patterns can't see them. Flag committed Secret manifests with non-empty
+# data: or stringData: (HIGH in source, LOW in test paths).
+K8S_SECRETS_RX='kind:[[:space:]]+Secret'
+if hits=$(search "$K8S_SECRETS_RX" .); then
+  prime_hits "$hits"
+  while IFS= read -r hit; do
+    [ -z "$hit" ] && continue
+    file="${hit%%:*}"; rest="${hit#*:}"; line="${rest%%:*}"
+    [ -n "$file" ] || continue
+    file="${file#./}"
+    # Check if the file has non-empty data: or stringData:
+    has_k8s_data=false
+    if grep -qE '^(data|stringData):[[:space:]]+[^[:space:]#]' "$file" 2>/dev/null; then
+      has_k8s_data=true
+    elif grep -qE '^(data|stringData):$' "$file" 2>/dev/null && \
+         grep -qE '^[[:space:]]{2,}[^[:space:]]' "$file" 2>/dev/null; then
+      has_k8s_data=true
+    fi
+    if [ "$has_k8s_data" = true ]; then
+      if path_is_test "$file"; then
+        sev="LOW"
+      else
+        sev="HIGH"
+      fi
+      emit "$sev" "secret-in-k8s" "$file:$line" "Kubernetes Secret manifest with non-empty data: or stringData:"
+    fi
+  done <<< "$hits"
+else fail "secret-in-k8s" "search failed"; fi
+
 # ---------- Output ----------
 # By severity, then by text, so the same repo always gives the same output.
 # Duplicates are dropped first, and the SUMMARY counts the lines actually shown.
