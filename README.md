@@ -15,6 +15,7 @@ Built by [Korelex](https://korelex.ai/?utm_source=github&utm_medium=readme&utm_c
 | `secret-in-file` | High / Medium / Low | Over 100 key types, built in (list below), plus keys with no fixed prefix (Mistral, Cohere, Azure OpenAI, Deepgram, passwords) when a secret-like name is assigned a random-looking value. Placeholders such as `sk-xxxx…`, code identifiers, env references and Supabase anon keys are skipped |
 | `secret-in-git-history` | High | Keys in any commit, even if the file was deleted later |
 | `env-file-in-git`, `env-file-in-git-history` | High | `.env` files that are, or ever were, committed |
+| `tfstate-in-git`, `tfstate-in-git-history` | High | Terraform state files (`*.tfstate`, `*.tfstate.backup`) that are, or ever were, committed |
 | `public-env-prefix` | High / Low | Secret-looking `VITE_`, `NEXT_PUBLIC_`, `REACT_APP_`, `EXPO_PUBLIC_` and similar variables, which are inlined into browser code. Keys that are public by design (Supabase anon, Stripe publishable, Firebase web) are Low, with what to check; a Supabase `service_role` key is High |
 | `llm-call-from-browser` | High | `dangerouslyAllowBrowser: true` in source or built bundles |
 | `secret-in-build-output` | High | Keys inside `dist/`, `build/`, `.next/` and other build output, including monorepo sub-apps |

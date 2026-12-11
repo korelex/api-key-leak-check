@@ -635,6 +635,35 @@ else
   echo "  skip stripe-test-key case (gitleaks not installed)"
 fi
 
+# --- 22. Terraform state files committed to git ---
+# State is plain JSON with resolved secrets, so it is flagged by name alone,
+# like a committed .env file: tracked now, or present only in history.
+CASE="tfstate"; R=$(new_repo tfstate); mkdir -p "$R/infra" "$R/tests/fixtures"
+printf '{"version":4,"resources":[]}\n' > "$R/infra/terraform.tfstate"
+printf '{"version":4,"resources":[]}\n' > "$R/infra/terraform.tfstate.backup"
+printf '{"version":4,"resources":[]}\n' > "$R/infra/old.tfstate"
+printf '{"version":4,"resources":[]}\n' > "$R/tests/fixtures/sample.tfstate"
+printf '{"version":4,"resources":[]}\n' > "$R/tests/fixtures/old-sample.tfstate"
+printf '{}\n' > "$R/infra/example.tfstate.example"
+printf '# not a state file\n' > "$R/infra/main.tf"
+printf '.env\n' > "$R/.gitignore"
+commit "$R" tfstate
+git -C "$R" rm -q infra/old.tfstate tests/fixtures/old-sample.tfstate; commit "$R" remove-old
+# A local, untracked state file is normal Terraform working state: not flagged.
+printf '{"version":4,"resources":[]}\n' > "$R/infra/local.tfstate"
+scan "$R" --no-gitleaks
+expect tfstate-in-git "infra/terraform.tfstate" HIGH
+expect tfstate-in-git "infra/terraform.tfstate.backup" HIGH
+expect_count tfstate-in-git 2
+expect tfstate-in-git-history "infra/old.tfstate" HIGH
+expect_count tfstate-in-git-history 1
+expect_not tfstate-in-git-history "infra/terraform.tfstate"
+expect_not tfstate-in-git "infra/local.tfstate"
+expect_not tfstate-in-git "tests/fixtures/sample.tfstate"
+expect_not tfstate-in-git-history "tests/fixtures/old-sample.tfstate"
+expect_not tfstate-in-git "example.tfstate.example"
+expect_rc 1
+
 # --- 9. Clean repo and non-git folder ---
 CASE="clean"; R=$(new_repo clean); printf '.env\n' > "$R/.gitignore"; echo 'print("hi")' > "$R/main.py"; commit "$R"
 scan "$R" --no-gitleaks; expect_rc 0
