@@ -635,6 +635,23 @@ else
   echo "  skip stripe-test-key case (gitleaks not installed)"
 fi
 
+# --- 9. Kubernetes Secret manifests ---
+CASE="k8s-secret-positive"; R=$(new_repo k8ssecretpos); mkdir -p "$R/cfg"
+printf 'apiVersion: v1\nkind: Secret\nmetadata:\n  name: my-secret\ntype: Opaque\ndata:\n  username: cGFzc3dvcmQ=\n' > "$R/cfg/my-secret.yaml"; commit "$R"
+scan "$R" --no-gitleaks
+expect secret-in-k8s "cfg/my-secret.yaml:2" HIGH
+expect_masked "cGFzc3dvcmQ="
+
+CASE="k8s-secret-negative"; R=$(new_repo k8ssecretneg); mkdir -p "$R/cfg"
+printf 'apiVersion: v1\nkind: Secret\nmetadata:\n  name: empty-secret\ntype: Opaque\ndata: \n' > "$R/cfg/empty-secret.yaml"; commit "$R"
+scan "$R" --no-gitleaks
+expect_not secret-in-k8s ""
+
+CASE="k8s-secret-test-path"; R=$(new_repo k8ssectestpath); mkdir -p "$R/tests"
+printf 'apiVersion: v1\nkind: Secret\nmetadata:\n  name: test-secret\ntype: Opaque\nstringData:\n  username: admin\n' > "$R/tests/test-secret.yaml"; commit "$R"
+scan "$R" --no-gitleaks
+expect secret-in-k8s "tests/test-secret.yaml:2" LOW
+
 # --- 9. Clean repo and non-git folder ---
 CASE="clean"; R=$(new_repo clean); printf '.env\n' > "$R/.gitignore"; echo 'print("hi")' > "$R/main.py"; commit "$R"
 scan "$R" --no-gitleaks; expect_rc 0
