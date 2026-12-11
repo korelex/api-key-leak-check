@@ -12,7 +12,7 @@ Built by [Korelex](https://korelex.ai/?utm_source=github&utm_medium=readme&utm_c
 
 | Check | Severity | Finds |
 |---|---|---|
-| `secret-in-file` | High / Medium / Low | Over 100 key types, built in (list below), plus keys with no fixed prefix (Mistral, Cohere, Azure OpenAI, Deepgram, passwords) when a secret-like name is assigned a random-looking value. Placeholders such as `sk-xxxx…`, code identifiers, env references and Supabase anon keys are skipped |
+| `secret-in-file` | High / Medium / Low | Over 100 key types, built in (list below), plus keys with no fixed prefix (Mistral, Cohere, Azure OpenAI, Deepgram, Twitch, passwords) when a secret-like name is assigned a random-looking value. Placeholders such as `sk-xxxx…`, code identifiers, env references and Supabase anon keys are skipped |
 | `secret-in-git-history` | High | Keys in any commit, even if the file was deleted later |
 | `env-file-in-git`, `env-file-in-git-history` | High | `.env` files that are, or ever were, committed |
 | `public-env-prefix` | High / Low | Secret-looking `VITE_`, `NEXT_PUBLIC_`, `REACT_APP_`, `EXPO_PUBLIC_` and similar variables, which are inlined into browser code. Keys that are public by design (Supabase anon, Stripe publishable, Firebase web) are Low, with what to check; a Supabase `service_role` key is High |
@@ -42,7 +42,7 @@ Every type is built in. No other scanner is needed.
 | Databases and data | Database URLs with a password (Postgres, MySQL, MongoDB, Redis, AMQP, SQL Server, ClickHouse and others; local hosts and `${VAR}` passwords skipped), Supabase service-role JWT, secret key and access token, Neon, PlanetScale, Databricks, Airtable, Firebase Cloud Messaging, Contentful |
 | Tokens and keys | JSON Web Tokens (expired ones, Supabase anon keys and the jwt.io sample skipped), RSA / EC / OpenSSH / PGP / PuTTY private keys, age secret keys |
 | Developer platforms | GitHub, GitLab, Bitbucket, Atlassian, npm, PyPI, Docker Hub, Vercel, Netlify, Linear, Notion, Postman, Figma, Sentry, New Relic, Grafana, Doppler, 1Password service accounts, HashiCorp Vault, Terraform Cloud, Pulumi, CircleCI, Buildkite, SonarQube, PostHog personal keys, Mapbox secret tokens, Dropbox |
-| No fixed prefix | A secret-like name (`*_KEY`, `*SECRET*`, `*TOKEN*`, `*PASSWORD*`) assigned a random-looking value: letters and digits, high entropy, not a placeholder, reference or identifier. High when the name names a provider (`MISTRAL_API_KEY`), Medium otherwise. Reported only in shared code, not in tests, docs or gitignored folders |
+| No fixed prefix | A secret-like name (`*_KEY`, `*SECRET*`, `*TOKEN*`, `*PASSWORD*`) assigned a random-looking value: letters and digits, high entropy, not a placeholder, reference or identifier. High when the name names a provider (`MISTRAL_API_KEY`, `TWITCH_CLIENT_SECRET`), Medium otherwise. Reported only in shared code, not in tests, docs or gitignored folders |
 
 ## Install
 
