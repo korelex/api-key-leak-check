@@ -4,15 +4,15 @@
 |---|---|---|---|
 | secret-in-file | High (Medium in test/example paths, Low in gitignored files) | A real key is sitting in source. Anyone with repo access, or any leak of the repo, has it. A gitignored local file is only a risk if it gets copied (images, backups). | Rotate the key. Move it to a secret manager or server-side env var. |
 | secret-in-git-history | High (Medium in test/example paths) | Deleting a file doesn't remove the key; it stays in every clone and fork. | Rotate the key (required). Optionally purge history with `git filter-repo`. |
-| env-file-in-git / env-file-in-git-history | High | `.env` files usually hold every secret at once — one leak exposes all of them. | Rotate everything that was in it. `git rm --cached .env`, add to `.gitignore`. |
-| public-env-prefix | High (Low in test paths, and in gitignored files other than `.env` files) | `NEXT_PUBLIC_`, `VITE_`, `REACT_APP_`, `EXPO_PUBLIC_` etc. are inlined into browser JS. Anyone can read them in DevTools. | Call the LLM from your backend; keep the key in a server-only variable. |
+| env-file-in-git / env-file-in-git-history | High | `.env` / `.dev.vars` files usually hold every secret at once — one leak exposes all of them. | Rotate everything that was in it. `git rm --cached <file>`, add `.env*` and `.dev.vars*` to `.gitignore`. |
+| public-env-prefix | High (Low in test paths, and in gitignored files other than env files) | `NEXT_PUBLIC_`, `VITE_`, `REACT_APP_`, `EXPO_PUBLIC_` etc. are inlined into browser JS. Values under `expo.extra` in `app.json` / `app.config.*` are bundled into mobile apps too. | Call the LLM/service from your backend; keep the secret in a server-only variable or secret store. |
 | llm-call-from-browser | High (Low in test or gitignored paths) | `dangerouslyAllowBrowser: true` sends the API key to every visitor. | Proxy requests through your backend with auth and rate limits. |
 | secret-in-build-output | High | The key is in the website files you deploy (a `dist/`, `build/`, `out/`, `.next/` … folder holding `.js` or `.html` files; other build folders are scanned as `secret-in-file`). This is exactly what scrapers harvest. | Rotate. Remove from client code, rebuild, redeploy. |
-| docker-copies-env | High (Low in gitignored folders) | `COPY . .` without `.dockerignore` bakes `.env` into the image; anyone who pulls it gets the keys. | Add `.env*` to `.dockerignore`. Inject secrets at runtime. |
+| docker-copies-env | High (Low in gitignored folders) | `COPY . .` without `.dockerignore` bakes `.env` / `.dev.vars` into the image; anyone who pulls it gets the keys. | Add `.env*` and `.dev.vars*` to `.dockerignore`. Inject secrets at runtime. |
 | docker-secret-in-layer | Medium (Low in gitignored folders) | `ENV`/`ARG` values are stored in image metadata (`docker history`). | Use runtime env vars or BuildKit secrets (`--mount=type=secret`). |
 | ci-may-print-secrets | Medium | `printenv`, `set -x`, or echoing secrets writes them into CI logs that many people can read. | Remove the command; rely on the CI tool's secret masking. |
 | logs-env | Medium (Low in test or gitignored paths) | Logging env or key variables puts secrets in log storage and error trackers (Sentry etc.). | Remove the log line; scrub secrets in logger config. |
-| gitignore | Medium | `.env` isn't ignored, so the next `git add .` commits it. | Add `.env` and `.env.*` (keep `!.env.example`). |
+| gitignore | Medium | `.env` / `.dev.vars` isn't ignored, so the next `git add .` commits it. | Add `.env`, `.env.*`, `.dev.vars`, `.dev.vars.*` (keep `!.env.example`). |
 | key-sprawl | Low | One key used everywhere means one leak takes down everything and you can't tell which service leaked. | One key per service and environment, with spend limits on each. |
 
 ## Provider notes

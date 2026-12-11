@@ -592,8 +592,8 @@ is_ignored() {
   git check-ignore -q -- "$1" 2>/dev/null
 }
 IGNORED_NOTE="gitignored local file; only a risk if it is copied, built or deployed from this machine"
-# .env files feed the build: Vite/Next inline their public-prefix values even when the file is gitignored.
-is_env_file() { case "${1##*/}" in .env|.env.*) return 0;; esac; return 1; }
+# .env/.dev.vars files feed builds or local runtimes: treat as env files (bundled/secret-bearing).
+is_env_file() { case "${1##*/}" in .env|.env.*|.dev.vars|.dev.vars.*) return 0;; esac; return 1; }
 
 is_doc() { case "$1" in *.md|*.mdx|*.txt|*.rst|*.adoc) return 0;; esac; return 1; }
 # Saved data, not code that runs in a browser (eval results, scraped snippets).
@@ -825,8 +825,8 @@ if [ $IS_GIT -eq 1 ]; then
     rm -f "$WORK/gl.tsv"
   fi
 
-  # .env files tracked by git now, or added at any point in history
-  ENV_RX='(^|/)\.env(\..*)?$'
+  # .env/.dev.vars files tracked by git now, or added at any point in history
+  ENV_RX='(^|/)(\.env(\..*)?|\.dev\.vars(\..*)?)$'
   while IFS= read -r f; do
     [ -z "$f" ] && continue
     path_is_test "$f" && continue
@@ -839,13 +839,80 @@ if [ $IS_GIT -eq 1 ]; then
     emit "HIGH" "env-file-in-git-history" "$f" "env file was committed in the past (deleted, but still in history)"
   done < <(git log --all --diff-filter=A --name-only --format= 2>/dev/null | grep -E "$ENV_RX" | sort -u)
 
-  # Ask git itself whether .env would be ignored (covers *.env, .env*, **/.env, global excludes).
+  # Ask git itself whether .env/.dev.vars would be ignored (covers global excludes).
   if ! git check-ignore -q --no-index -- .env 2>/dev/null; then
     emit "MEDIUM" "gitignore" ".gitignore" ".env is not ignored by git; the next 'git add .' would commit it"
+  fi
+  if [ -f .dev.vars ] || git ls-files --error-unmatch -- .dev.vars >/dev/null 2>&1 || git log --all --diff-filter=A --name-only --format= 2>/dev/null | grep -qE '(^|/)\.dev\.vars(\..*)?$'; then
+    if ! git check-ignore -q --no-index -- .dev.vars 2>/dev/null; then
+      emit "MEDIUM" "gitignore" ".gitignore" ".dev.vars is not ignored by git; the next 'git add .' would commit it"
+    fi
   fi
 fi
 
 # ---------- 3. Frontend exposure ----------
+# Expo app config extra values are bundled into the mobile app.
+is_expo_config() {
+  case "${1##*/}" in app.json|app.config.js|app.config.ts|app.config.mjs|app.config.cjs) return 0;; esac
+  return 1
+}
+scan_expo_extra() {
+  local f="$1" sev note
+  [ -f "$f" ] || return 0
+  is_expo_config "$f" || return 0
+  is_doc "$f" && return 0
+  while IFS="$(printf '\t')" read -r ln key val; do
+    [ -n "$ln" ] || continue
+    case "$val" in
+      ""|'${'*|'$'*|*process.env*|*import.meta.env*|*Constants.expoConfig*|*extra.*) continue;;
+    esac
+    case "$key" in
+      *PUBLIC_KEY*|*publicKey*|*publishable*|*PUBLISHABLE*|*Publishable*|*clientId*|*CLIENT_ID*) continue;;
+    esac
+    sev="HIGH"; note=" — expo app config extra values are bundled into the app; keep secrets on the server"
+    if path_is_test "$f"; then sev="LOW"; note=" (test/example path)"
+    elif ! is_env_file "$f" && is_ignored "$f"; then sev="LOW"; note=" ($IGNORED_NOTE)"; fi
+    emit "$sev" "public-env-prefix" "$f:$ln" "$key$note"
+  done < <(awk '
+    function countch(s,c,  t,n){ t=s; n=gsub(c,"",t); return n }
+    {
+      line=$0
+      if (in_extra==0 && line ~ /(^|[^A-Za-z0-9_"\047])(extra|["\047]extra["\047])[[:space:]]*:/) {
+        if (line ~ /\{/) { in_extra=1; depth=countch(line,"{")-countch(line,"}") }
+        else { pending_extra=1 }
+        next
+      }
+      if (pending_extra==1) {
+        if (line ~ /\{/) { in_extra=1; depth=countch(line,"{")-countch(line,"}"); pending_extra=0; next }
+        else if (line ~ /[^[:space:]]/) { pending_extra=0 }
+      }
+      if (in_extra==1) {
+        key=""; val=""
+        lowline=tolower(line)
+        if (match(lowline, /["\047]?[a-z0-9_.-]*(key|secret|token|password|passwd|private)[a-z0-9_.-]*["\047]?[[:space:]]*:[[:space:]]*["\047]/)) {
+          seg=substr(line, RSTART, RLENGTH)
+          k=seg; sub(/^[[:space:]]*["\047]?/, "", k); sub(/["\047]?[[:space:]]*:[[:space:]]*["\047]$/, "", k); key=k
+          rest=substr(line, RSTART+RLENGTH)
+          i=index(rest, "\""); j=index(rest, "\047")
+          if (i>0 && (j==0 || i<j)) { val=substr(rest,1,i-1) }
+          else if (j>0) { val=substr(rest,1,j-1) }
+          if (key != "" && val != "") {
+            lk=tolower(key)
+            if (lk ~ /(key|secret|token|password|passwd|private)/) print NR "\t" key "\t" val
+          }
+        }
+        depth += countch(line,"{")-countch(line,"}")
+        if (depth <= 0) { in_extra=0; depth=0 }
+      }
+    }
+  ' "$f")
+}
+
+while IFS= read -r f; do
+  [ -n "$f" ] || continue
+  scan_expo_extra "$f"
+done < <(find . \( -name node_modules -o -name .git \) -prune -o -type f \( -name 'app.json' -o -name 'app.config.js' -o -name 'app.config.ts' -o -name 'app.config.mjs' -o -name 'app.config.cjs' \) -print 2>/dev/null)
+
 # Secret-looking env vars with public prefixes (inlined into client JS at build time)
 PUB_RX='(^|[^A-Za-z0-9_])(NEXT_PUBLIC|VITE|REACT_APP|EXPO_PUBLIC|NUXT_PUBLIC|PUBLIC|GATSBY)_[A-Z0-9_]*(KEY|SECRET|TOKEN|ANTHROPIC|OPENAI|GEMINI|CLAUDE)[A-Z0-9_]*'
 if hits=$(search "$PUB_RX" .); then
@@ -958,8 +1025,8 @@ while IFS= read -r df; do
   else dsev_copy="HIGH"; dsev_layer="MEDIUM"; dnote=""; fi
   if grep -qiE "$COPY_ALL_RX" "$df"; then
     dir=$(dirname "$df")
-    if [ ! -f "$dir/.dockerignore" ] || ! grep -qE '\.env' "$dir/.dockerignore"; then
-      emit "$dsev_copy" "docker-copies-env" "$df" "copies the whole folder without .env in .dockerignore — env files get baked into the image$dnote"
+    if [ ! -f "$dir/.dockerignore" ] || ! grep -qE '(\.env|\.dev\.vars)' "$dir/.dockerignore"; then
+      emit "$dsev_copy" "docker-copies-env" "$df" "copies the whole folder without .env/.dev.vars in .dockerignore — env files get baked into the image$dnote"
     fi
   fi
   grep -niE '^[[:space:]]*(ENV|ARG)[[:space:]]+[A-Za-z0-9_]*(KEY|SECRET|TOKEN|PASSWORD)[A-Za-z0-9_]*' "$df" 2>/dev/null | while IFS= read -r l; do
