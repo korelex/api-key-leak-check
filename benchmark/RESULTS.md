@@ -12,7 +12,7 @@ Since this benchmark, the scanner became standalone: over 100 key types are buil
 | Leak paths found (of 30) | **30** | 16 |
 | Clean cases flagged (of 19) | 1 (N04: the intended LOW note on public-by-design keys) | |
 
-The gitleaks column is from the run in [PR #7](https://github.com/korelex/api-key-leak-check/pull/7). The sections below are the original 2026-12-09 run on 1.1.0, when the scanner could optionally use gitleaks for key types it did not know. They are kept as published.
+The gitleaks column is from the same corpus, run when the built-in patterns were added. The sections below are the original 2026-12-09 run on 1.1.0, when the scanner could optionally use gitleaks for key types it did not know. They are kept as published.
 
 ## After the fixes
 
