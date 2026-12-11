@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **`tfstate-in-git` / `tfstate-in-git-history` (High):** Terraform state files (`*.tfstate`, `*.tfstate.backup`) that are, or ever were, committed are flagged, like committed `.env` files. State is plain JSON holding provider credentials and resource secrets, so a committed state file is a leak even when no known key pattern matches a value in it.
+
 ## 1.2.0 — 2026-12-11
 
 First public release. Includes the 1.1.0 fixes below, which were not released on their own.

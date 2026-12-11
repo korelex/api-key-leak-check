@@ -839,6 +839,23 @@ if [ $IS_GIT -eq 1 ]; then
     emit "HIGH" "env-file-in-git-history" "$f" "env file was committed in the past (deleted, but still in history)"
   done < <(git log --all --diff-filter=A --name-only --format= 2>/dev/null | grep -E "$ENV_RX" | sort -u)
 
+  # Terraform state files tracked by git now, or added at any point in history.
+  # State is plain JSON holding resolved resource attributes, including
+  # provider credentials and resource secrets, so a committed state file
+  # exposes them even when no known key pattern matches a value in it.
+  TFSTATE_RX='(^|/)[^/]*\.tfstate(\.backup)?$'
+  while IFS= read -r f; do
+    [ -z "$f" ] && continue
+    path_is_test "$f" && continue
+    emit "HIGH" "tfstate-in-git" "$f" "Terraform state file is tracked by git"
+  done < <(git ls-files 2>/dev/null | grep -E "$TFSTATE_RX")
+  while IFS= read -r f; do
+    [ -z "$f" ] && continue
+    path_is_test "$f" && continue
+    git ls-files --error-unmatch -- "$f" >/dev/null 2>&1 && continue
+    emit "HIGH" "tfstate-in-git-history" "$f" "Terraform state file was committed in the past (deleted, but still in history)"
+  done < <(git log --all --diff-filter=A --name-only --format= 2>/dev/null | grep -E "$TFSTATE_RX" | sort -u)
+
   # Ask git itself whether .env would be ignored (covers *.env, .env*, **/.env, global excludes).
   if ! git check-ignore -q --no-index -- .env 2>/dev/null; then
     emit "MEDIUM" "gitignore" ".gitignore" ".env is not ignored by git; the next 'git add .' would commit it"
