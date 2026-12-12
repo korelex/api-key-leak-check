@@ -5,6 +5,9 @@
 ### Added
 - **`tfstate-in-git` / `tfstate-in-git-history` (High):** Terraform state files (`*.tfstate`, `*.tfstate.backup`) that are, or ever were, committed are flagged, like committed `.env` files. State is plain JSON holding provider credentials and resource secrets, so a committed state file is a leak even when no known key pattern matches a value in it.
 
+### Fixed
+- **Self-scan failed when gitleaks is installed.** `tests/run_all.sh` scans the repo itself, and gitleaks' private-key rule matched a comment in `scan_code.sh` and two CHANGELOG lines that quote a full PEM header. They now describe the header without writing it out, so the self-scan reports `findings=0` again with gitleaks installed. No scanner behaviour changed.
+
 ## 1.2.0 — 2026-12-11
 
 First public release. Includes the 1.1.0 fixes below, which were not released on their own.
@@ -28,7 +31,7 @@ Fixes from internal testing of v1. On Ubuntu/Debian with ripgrep from apt, v1 ca
 
 ### Fixed
 - **Two false alarms on harmless look-alikes** (the practice-project benchmark, Dec 2026; `tests/run_tests.sh`, case 21):
-  - A private-key header over a sample body (`-----BEGIN PRIVATE KEY-----` then `abc`, `...` or `<your key here>`) was reported as a private key. A header now counts only when real key data follows it (base64 DER, OpenSSH, an encrypted-key header or a long base64 run), on the next line, on the same line, or after an escaped `\n` / `\r\n`. Checked on disk, in build output and in git history; a real key added later to a file that once held a sample is still reported.
+  - A private-key header over a sample body (a `BEGIN PRIVATE KEY` header line, then `abc`, `...` or `<your key here>`) was reported as a private key. A header now counts only when real key data follows it (base64 DER, OpenSSH, an encrypted-key header or a long base64 run), on the next line, on the same line, or after an escaped `\n` / `\r\n`. Checked on disk, in build output and in git history; a real key added later to a file that once held a sample is still reported.
   - With gitleaks installed, a Stripe test-mode key (`sk_test_…`, `rk_test_…`) was reported HIGH through gitleaks' Stripe rule. Test keys cannot move real money, so they are no longer reported. Live keys still are, and the built-in pattern now also knows `sk_prod_` / `rk_prod_`.
 - **Review of the benchmark noise fixes** (each case is in `tests/run_tests.sh`, case 19):
   - Real private keys were missed: a JSON key using `\r\n` escapes and a PEM written on one line. Both are reported again; code that only checks for the header still is not.
@@ -40,7 +43,7 @@ Fixes from internal testing of v1. On Ubuntu/Debian with ripgrep from apt, v1 ca
   - Placeholder keys (`sk-xxxx…`, `sk-proj-XXXXXXXX…`, `…EXAMPLE`, counting sequences) were reported as real keys. They are now skipped.
   - `logs-env` flagged messages that only name a key variable, such as `print("OPENAI_API_KEY is not set")` and help text. It now flags a log call only when it logs the env object, a key variable, or an env lookup of a key. It now also knows loggers named `log`, and lower-case `api_key` / `apiKey`.
   - Public-by-design keys behind a public prefix (Supabase anon, Stripe publishable, Firebase web config, PostHog, map and search keys) were HIGH. They are now LOW, with what to check (Row Level Security for Supabase, key restrictions for Firebase). A Supabase `service_role` key behind a public prefix stays HIGH.
-  - The private-key marker matched code that only checks for the header (`if "-----BEGIN PRIVATE KEY-----" in s`). A header must now end its line or be followed by an escaped newline.
+  - The private-key marker matched code that only checks for the header (`if header in s`, where the header is the PEM `BEGIN PRIVATE KEY` line). A header must now end its line or be followed by an escaped newline.
   - `dangerouslyAllowBrowser` in saved data (`.json`, `.jsonl`, `.csv`, `.ipynb`, logs) is no longer reported as browser code.
   - The SUMMARY count included duplicate lines that the output itself dropped. It now counts the lines shown.
 - **The Claude skill read flagged files, so full keys reached the model.** Step 4 told Claude to open each HIGH finding. Claude now checks findings only through `scan_code.sh --context`, which masks every line, and is told never to open flagged files or commits. The README now says what Claude sees instead of "nothing leaves your machine".

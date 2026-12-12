@@ -233,7 +233,7 @@ PATTERNS=(
 # The private-key marker must end its line, be followed by an escaped newline
 # (\n or \r\n: a key inside JSON), or be followed by the key itself (a PEM on
 # one line). So code that only checks for the header
-# (if "-----BEGIN PRIVATE KEY-----" in s) is not a finding.
+# (if "-----BEGIN " + "PRIVATE KEY-----" in s) is not a finding.
 p_name() { echo "${1%%|*}"; }
 p_rx()   { local r="${1#*|}"; echo "${r%|*}"; }
 p_kind() { echo "${1##*|}"; }
